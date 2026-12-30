@@ -36,6 +36,17 @@
 
 ---
 
+## Installation (Windows 10/11 x64)
+
+Download the latest release from **[GitHub Releases](https://github.com/cosmic-raz/FocusView/releases/latest)**:
+
+- **Windows Installer (`FocusView-1.0.0-Setup.exe`) — *Recommended***
+  - Installs cleanly for your user account (no administrator prompt required), adds Start Menu & optional Desktop shortcuts, appears in **Windows Settings → Apps → Installed apps** with 1-click uninstall, and registers FocusView in **Windows Default Apps** & **Open with** so you can set it as your default image viewer.
+- **Portable Archive (`FocusView-1.0.0-win64-portable.zip`)**
+  - Extract anywhere and run `FocusView.exe` with zero installation.
+
+---
+
 ## Privacy & Updates
 
 - **Zero telemetry and zero background network calls.**
