@@ -1,0 +1,23 @@
+[package]
+name = "focusview-erase"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Lazy bounded LaMa inference and local erase composition"
+
+[dependencies]
+focusview-analysis = { path = "../focusview-analysis" }
+focusview-image-output = { path = "../focusview-image-output" }
+focusview-matte = { path = "../focusview-matte" }
+focusview-models = { path = "../focusview-models" }
+focusview-onnx = { path = "../focusview-onnx" }
+focusview-raster = { path = "../focusview-raster" }
+
+[dev-dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["png"] }
+focusview-edit = { path = "../focusview-edit" }
+png = "0.18"
+sha2 = "0.10"
+serde_json = "=1.0.149"

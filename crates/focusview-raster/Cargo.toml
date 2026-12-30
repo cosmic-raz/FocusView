@@ -1,0 +1,27 @@
+[package]
+name = "focusview-raster"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Bounded read-only raster decoding and Q8 image operations shared by local adapters"
+[dependencies]
+jxl-oxide = { version = "=0.12.6", default-features = false, features = ["moxcms"] }
+moxcms = "=0.8.1"
+sha2 = "0.10"
+focusview-edit = { path = "../focusview-edit" }
+focusview-analysis = { path = "../focusview-analysis" }
+focusview-file-identity = { path = "../focusview-file-identity" }
+gif = "=0.14.2"
+zune-core = "=0.5.3"
+zune-jpeg = "=0.5.15"
+turbojpeg = { version = "=1.5.1", default-features = false, features = ["cmake"] }
+tiff = "=0.11.3"
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp", "tiff", "ico"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", features = ["Foundation", "Graphics_Imaging", "Storage", "Storage_Streams", "Win32_System_WinRT"] }
+windows-future = "=0.3.2"
+avif-parse = "=2.1.0"
+rav1d = { version = "=1.1.0", default-features = false, features = ["bitdepth_8", "bitdepth_16"] }

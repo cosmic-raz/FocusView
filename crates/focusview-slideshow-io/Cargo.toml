@@ -1,0 +1,10 @@
+[package]
+name = "focusview-slideshow-io"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Explicit cancellable local playlist availability checks, independent of GUI and codecs"
+[dependencies]
+focusview-slideshow = { path = "../focusview-slideshow" }

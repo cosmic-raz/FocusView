@@ -1,0 +1,26 @@
+[package]
+name = "focusview-media"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+focusview-file-identity = { path = "../focusview-file-identity" }
+focusview-models = { path = "../focusview-models" }
+focusview-model-http = { path = "../focusview-model-http" }
+focusview-model-package = { path = "../focusview-model-package" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "=1.0.149"
+sha2 = "0.10"
+tracing = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }

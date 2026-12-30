@@ -1,0 +1,600 @@
+[
+  {
+    "name": "original-existing",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive",
+      "C:\\USERS\\ADA\\ONEDRIVE",
+      "C:\\Users\\Ada\\OneDrive - Work",
+      null,
+      ""
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive\\Pictures",
+      "C:\\Users\\Ada\\OneDrive\\Photos",
+      "C:\\Users\\Ada\\OneDrive - Work\\Camera Roll",
+      "C:\\Users\\Ada\\Pictures\\iCloud Photos",
+      "C:\\Users\\Ada\\Pictures\\iCloud Photos\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - Work Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - Work\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive\\Pictures"
+      },
+      {
+        "provider": 1,
+        "name": "iCloud Photos",
+        "path": "C:\\Users\\Ada\\Pictures\\iCloud Photos\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "original-malformed",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "relative-pictures",
+    "roots": [
+      "relative-onedrive",
+      "\u0000bad"
+    ],
+    "existing": [],
+    "sources": []
+  },
+  {
+    "name": "original-no-root",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive",
+      "C:\\Users\\Ada\\OneDrive\\Photos",
+      "C:\\Users\\Ada\\OneDrive\\Pictures"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "original-nested",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive",
+      "C:\\Users\\Ada\\OneDrive\\Pictures"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive\\Pictures",
+      "C:\\Users\\Ada\\OneDrive\\Pictures\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "icloud-container",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [],
+    "existing": [
+      "C:\\Users\\Ada\\Pictures\\iCloud Photos"
+    ],
+    "sources": [
+      {
+        "provider": 1,
+        "name": "iCloud Photos",
+        "path": "C:\\Users\\Ada\\Pictures\\iCloud Photos"
+      }
+    ]
+  },
+  {
+    "name": "icloud-profile",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [],
+    "existing": [
+      "C:\\Users\\Ada\\iCloudPhotos\\Photos",
+      "C:\\Users\\Ada\\iCloud Photos\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 1,
+        "name": "iCloud Photos",
+        "path": "C:\\Users\\Ada\\iCloud Photos\\Photos"
+      },
+      {
+        "provider": 1,
+        "name": "iCloud Photos",
+        "path": "C:\\Users\\Ada\\iCloudPhotos\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "null",
+    "profile": null,
+    "pictures": null,
+    "roots": [],
+    "existing": [],
+    "sources": []
+  },
+  {
+    "name": "relative",
+    "profile": "C:relative",
+    "pictures": "\\relative",
+    "roots": [
+      "C:OneDrive",
+      "\\OneDrive",
+      "",
+      "   "
+    ],
+    "existing": [],
+    "sources": []
+  },
+  {
+    "name": "trim-root",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive\\",
+      "C:\\Users\\Ada\\OneDrive/"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "lexical",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive\\one\\..\\.",
+      "C:\\Users\\Ada\\OneDrive\\..\\OneDrive"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "separators",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:/Users/Ada/OneDrive//"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "volume-root",
+    "profile": null,
+    "pictures": null,
+    "roots": [
+      "C:\\"
+    ],
+    "existing": [
+      "C:\\Photos",
+      "C:\\Pictures",
+      "C:\\Camera Roll"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Camera Roll",
+        "path": "C:\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "C:\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "C:\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "unc-root",
+    "profile": null,
+    "pictures": null,
+    "roots": [
+      "\\\\owned-server\\owned-share\\OneDrive\\"
+    ],
+    "existing": [
+      "\\\\owned-server\\owned-share\\OneDrive\\Photos",
+      "\\\\owned-server\\owned-share\\OneDrive\\Pictures"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "\\\\owned-server\\owned-share\\OneDrive\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "\\\\owned-server\\owned-share\\OneDrive\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "extended",
+    "profile": null,
+    "pictures": null,
+    "roots": [
+      "\\\\?\\C:\\owned\\OneDrive"
+    ],
+    "existing": [
+      "\\\\?\\C:\\owned\\OneDrive\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "\\\\?\\C:\\owned\\OneDrive\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "different-provider-overlap",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\OneDrive",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive\\Pictures",
+      "C:\\Users\\Ada\\OneDrive\\iCloud Photos\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive\\Pictures"
+      },
+      {
+        "provider": 1,
+        "name": "iCloud Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\iCloud Photos\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "global-dedup",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\OneDrive",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive\\iCloud Photos"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive\\iCloud Photos\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "iCloud Photos Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\iCloud Photos\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "boundary",
+    "profile": null,
+    "pictures": null,
+    "roots": [
+      "C:\\owned\\OneDrive",
+      "C:\\owned\\OneDrive\\PicturesExtra"
+    ],
+    "existing": [
+      "C:\\owned\\OneDrive\\Pictures",
+      "C:\\owned\\OneDrive\\PicturesExtra\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "C:\\owned\\OneDrive\\Pictures"
+      },
+      {
+        "provider": 0,
+        "name": "PicturesExtra Photos",
+        "path": "C:\\owned\\OneDrive\\PicturesExtra\\Photos"
+      }
+    ]
+  },
+  {
+    "name": "unicode-OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE",
+      "C:\\USERS\\ADA\\ONEDRIVE - \u09AC\u09BE\u0982\u09B2\u09BE"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE\\Photos",
+      "C:\\Users\\Ada\\OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE\\Pictures",
+      "C:\\Users\\Ada\\OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE\\Camera Roll"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE Photos",
+        "path": "C:\\Users\\Ada\\OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive - \u09AC\u09BE\u0982\u09B2\u09BE\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "unicode-OneDrive - \u4E2D",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive - \u4E2D",
+      "C:\\USERS\\ADA\\ONEDRIVE - \u4E2D"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive - \u4E2D\\Photos",
+      "C:\\Users\\Ada\\OneDrive - \u4E2D\\Pictures",
+      "C:\\Users\\Ada\\OneDrive - \u4E2D\\Camera Roll"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - \u4E2D Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - \u4E2D\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u4E2D Photos",
+        "path": "C:\\Users\\Ada\\OneDrive - \u4E2D\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u4E2D Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive - \u4E2D\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "unicode-OneDrive - \uD83D\uDE00",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive - \uD83D\uDE00",
+      "C:\\USERS\\ADA\\ONEDRIVE - \uD83D\uDE00"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive - \uD83D\uDE00\\Photos",
+      "C:\\Users\\Ada\\OneDrive - \uD83D\uDE00\\Pictures",
+      "C:\\Users\\Ada\\OneDrive - \uD83D\uDE00\\Camera Roll"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - \uD83D\uDE00 Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - \uD83D\uDE00\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \uD83D\uDE00 Photos",
+        "path": "C:\\Users\\Ada\\OneDrive - \uD83D\uDE00\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \uD83D\uDE00 Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive - \uD83D\uDE00\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "unicode-OneDrive - \u1E9E",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive - \u1E9E",
+      "C:\\USERS\\ADA\\ONEDRIVE - \u1E9E"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive - \u1E9E\\Photos",
+      "C:\\Users\\Ada\\OneDrive - \u1E9E\\Pictures",
+      "C:\\Users\\Ada\\OneDrive - \u1E9E\\Camera Roll"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - \u1E9E Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - \u1E9E\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u1E9E Photos",
+        "path": "C:\\Users\\Ada\\OneDrive - \u1E9E\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u1E9E Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive - \u1E9E\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "unicode-OneDrive - \u0131",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive - \u0131",
+      "C:\\USERS\\ADA\\ONEDRIVE - \u0131"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive - \u0131\\Photos",
+      "C:\\Users\\Ada\\OneDrive - \u0131\\Pictures",
+      "C:\\Users\\Ada\\OneDrive - \u0131\\Camera Roll"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - \u0131 Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - \u0131\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u0131 Photos",
+        "path": "C:\\Users\\Ada\\OneDrive - \u0131\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u0131 Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive - \u0131\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "unicode-OneDrive - \u017F",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive - \u017F",
+      "C:\\USERS\\ADA\\ONEDRIVE - S"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive - \u017F\\Photos",
+      "C:\\Users\\Ada\\OneDrive - \u017F\\Pictures",
+      "C:\\Users\\Ada\\OneDrive - \u017F\\Camera Roll"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - \u017F Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - \u017F\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u017F Photos",
+        "path": "C:\\Users\\Ada\\OneDrive - \u017F\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - \u017F Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive - \u017F\\Pictures"
+      }
+    ]
+  },
+  {
+    "name": "provider-order",
+    "profile": "C:\\Users\\Ada",
+    "pictures": "C:\\Users\\Ada\\Pictures",
+    "roots": [
+      "C:\\Users\\Ada\\OneDrive - Work",
+      "C:\\Users\\Ada\\OneDrive"
+    ],
+    "existing": [
+      "C:\\Users\\Ada\\OneDrive - Work\\Photos",
+      "C:\\Users\\Ada\\OneDrive - Work\\Pictures",
+      "C:\\Users\\Ada\\OneDrive - Work\\Camera Roll",
+      "C:\\Users\\Ada\\OneDrive\\Photos",
+      "C:\\Users\\Ada\\OneDrive\\Pictures",
+      "C:\\Users\\Ada\\OneDrive\\Camera Roll",
+      "C:\\Users\\Ada\\iCloudPhotos\\Photos",
+      "C:\\Users\\Ada\\Pictures\\iCloud Photos\\Photos"
+    ],
+    "sources": [
+      {
+        "provider": 0,
+        "name": "OneDrive - Work Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive - Work\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - Work Photos",
+        "path": "C:\\Users\\Ada\\OneDrive - Work\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive - Work Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive - Work\\Pictures"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Camera Roll",
+        "path": "C:\\Users\\Ada\\OneDrive\\Camera Roll"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Photos",
+        "path": "C:\\Users\\Ada\\OneDrive\\Photos"
+      },
+      {
+        "provider": 0,
+        "name": "OneDrive Pictures",
+        "path": "C:\\Users\\Ada\\OneDrive\\Pictures"
+      },
+      {
+        "provider": 1,
+        "name": "iCloud Photos",
+        "path": "C:\\Users\\Ada\\iCloudPhotos\\Photos"
+      },
+      {
+        "provider": 1,
+        "name": "iCloud Photos",
+        "path": "C:\\Users\\Ada\\Pictures\\iCloud Photos\\Photos"
+      }
+    ]
+  }
+]

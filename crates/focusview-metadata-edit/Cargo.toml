@@ -1,0 +1,11 @@
+[package]
+name = "focusview-metadata-edit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "GUI-free Info formatting, captured metadata targets and bounded edit values"
+
+[dependencies]
+focusview-ordering = { path = "../focusview-ordering" }

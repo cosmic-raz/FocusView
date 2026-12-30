@@ -1,0 +1,27 @@
+name: Windows Rust verification
+# Deliberately manual-only: hosted runs are disabled because account billing blocks jobs.
+# Local CI replaces this workflow; see docs/LOCAL-CI.md.
+on:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Unit tests
+        run: cargo test --all-targets --locked
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Release build
+        run: cargo build --release --locked
+      - name: Upload development executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusViewRust-windows-x64-dev
+          path: target/release/focusview-rust.exe
+          if-no-files-found: error

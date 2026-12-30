@@ -1,0 +1,19 @@
+[package]
+name = "turbojpeg-sys"
+version = "1.2.0"
+edition = "2021"
+publish = false
+links = "turbojpeg"
+license = "MIT OR Unlicense"
+description = "Upstream TurboJPEG bindings with verified libjpeg-turbo 3.2.1 source build"
+[dependencies]
+libc = "0.2"
+[build-dependencies]
+cmake = "0.1"
+sha2 = "0.10"
+[features]
+default = ["cmake"]
+cmake = []
+pkg-config = []
+require-simd = []
+bindgen = []

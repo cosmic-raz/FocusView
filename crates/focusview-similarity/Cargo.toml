@@ -1,0 +1,15 @@
+[package]
+name = "focusview-similarity"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "GUI-free bounded image preprocessing for FocusView average-hash similarity"
+[dependencies]
+focusview-analysis = { path = "../focusview-analysis" }
+focusview-raster = { path = "../focusview-raster" }
+[dev-dependencies]
+gif = "=0.14.2"
+tiff = "=0.11.3"
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp", "tiff", "ico"] }

@@ -1,0 +1,15 @@
+IS-Net / Highly Accurate Dichotomous Image Segmentation (ECCV 2022)
+Authors: Xuebin Qin, Hang Dai, Xiaobin Hu, Deng-Ping Fan, Ling Shao, Luc Van Gool.
+Official project: https://github.com/xuebinqin/DIS
+License: Apache License 2.0; see DIS-LICENSE.txt.
+
+FocusView uses the unmodified ONNX artifact distributed by x-Liola-x:
+https://huggingface.co/x-Liola-x/isnet-general-use-onnx
+Pinned model revision: 892a1bf4b12e74aa38a5e0d5e1e28ab9748beaed
+File: isnet-general-use.onnx (176,213,804 bytes)
+SHA256: 4c56bbc21588459dda11efba5a4a8ee163969da109ae170fb1988c1c2ea4a90a
+The pinned distributor model card identifies Apache-2.0 and an unofficial ONNX
+implementation of the official project. No dataset is bundled or downloaded.
+Model bits remain private optional data, separate from the application source.
+No upstream affiliation or endorsement is claimed.
+The retained license copy normalizes terminal blank lines only; all terms remain intact.

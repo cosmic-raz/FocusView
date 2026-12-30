@@ -1,0 +1,938 @@
+{
+  "source": "020831ed3254c1b60ac652f96bedd3c50aab40b0",
+  "scope": "Actual extracted original helpers and full section projection after original OrdinalIgnoreCase HashSet admission. Synthetic strings only, no file lookups.",
+  "folders": [
+    "C:\\One\\same",
+    "C:\\Two\\same",
+    "C:\\",
+    "\\\\server\\share\\"
+  ],
+  "files": [
+    "C:\\Favorites\\a.png",
+    "C:\\Favorites\\z.png",
+    "C:\\Favorites\\\u00E4.png",
+    "C:\\Favorites\\a-b.png",
+    "C:\\Favorites\\ab.png",
+    "C:\\Favorites\\a b.png",
+    "C:\\Favorites\\\u00E6.png",
+    "C:\\Favorites\\ae.png",
+    "C:\\Favorites\\\u00DF.png",
+    "C:\\Favorites\\SS.png",
+    "C:\\Favorites\\I.png",
+    "C:\\Favorites\\\u0130.png",
+    "C:\\Favorites\\\u0131.png",
+    "C:\\Favorites\\\u03A3.png",
+    "C:\\Favorites\\\u212A.png",
+    "C:\\Favorites\\K.png",
+    "C:\\Favorites\\\u00E9.png",
+    "C:\\Favorites\\e\u0301.png",
+    "C:\\Favorites\\\u4E2D\u6587.png",
+    "C:\\Favorites\\\u09AC\u09BE\u0982\u09B2\u09BE.png",
+    "C:\\Favorites\\\u30AB\u30BF\u30AB\u30CA.png",
+    "C:\\Favorites\\\u304B\u305F\u304B\u306A.png",
+    "C:\\Favorites\\\uFF21.png",
+    "C:\\Favorites\\2.png",
+    "C:\\Favorites\\10.png",
+    "C:\\Other\\a.png",
+    "C:\\Other\\\u4E2D\u6587.png"
+  ],
+  "lexical": [
+    {
+      "path": "C:\\",
+      "displayName": "C:\\",
+      "parent": "C:\\"
+    },
+    {
+      "path": "C:\\\\",
+      "displayName": "C:\\\\",
+      "parent": "C:\\\\"
+    },
+    {
+      "path": "C:\\one\\",
+      "displayName": "one",
+      "parent": "C:\\"
+    },
+    {
+      "path": "C:\\one\\\\",
+      "displayName": "C:\\one\\\\",
+      "parent": "C:\\one"
+    },
+    {
+      "path": "C:\\one\\.",
+      "displayName": ".",
+      "parent": "C:\\one"
+    },
+    {
+      "path": "C:\\one\\..",
+      "displayName": "..",
+      "parent": "C:\\one"
+    },
+    {
+      "path": "C:\\one\\two\\..\\",
+      "displayName": "..",
+      "parent": "C:\\one\\two"
+    },
+    {
+      "path": "C:/one/two/",
+      "displayName": "two",
+      "parent": "C:\\one"
+    },
+    {
+      "path": "\\\\server\\share\\",
+      "displayName": "\\\\server\\share\\",
+      "parent": "\\\\server\\share\\"
+    },
+    {
+      "path": "\\\\server\\share\\\\",
+      "displayName": "\\\\server\\share\\\\",
+      "parent": "\\\\server\\share"
+    },
+    {
+      "path": "C:\\one\\   ",
+      "displayName": "C:\\one\\   ",
+      "parent": "C:\\one"
+    },
+    {
+      "path": "C:\\one\\.\\same.png",
+      "displayName": "same.png",
+      "parent": "C:\\one\\."
+    },
+    {
+      "path": "\\\\?\\C:\\",
+      "displayName": "\\\\?\\C:\\",
+      "parent": "\\\\?\\C:\\"
+    },
+    {
+      "path": "\\\\?\\C:\\one\\two\\",
+      "displayName": "two",
+      "parent": "\\\\?\\C:\\one"
+    },
+    {
+      "path": "\\\\?\\UNC\\server\\share\\",
+      "displayName": "\\\\?\\UNC\\server\\share\\",
+      "parent": "\\\\?\\UNC\\server\\share\\"
+    },
+    {
+      "path": "\\\\.\\C:\\",
+      "displayName": "\\\\.\\C:\\",
+      "parent": "\\\\.\\C:\\"
+    },
+    {
+      "path": "C:\\one\\\\two\\file.png",
+      "displayName": "file.png",
+      "parent": "C:\\one\\two"
+    }
+  ],
+  "results": [
+    {
+      "culture": "en-US",
+      "folders": [
+        {
+          "path": "\\\\server\\share\\",
+          "displayName": "\\\\server\\share\\",
+          "label": "\\\\server\\share\\"
+        },
+        {
+          "path": "C:\\",
+          "displayName": "C:\\",
+          "label": "C:\\"
+        },
+        {
+          "path": "C:\\One\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\One"
+        },
+        {
+          "path": "C:\\Two\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\Two"
+        }
+      ],
+      "files": [
+        {
+          "path": "C:\\Favorites\\10.png",
+          "displayName": "10.png",
+          "label": "10.png"
+        },
+        {
+          "path": "C:\\Favorites\\2.png",
+          "displayName": "2.png",
+          "label": "2.png"
+        },
+        {
+          "path": "C:\\Favorites\\a b.png",
+          "displayName": "a b.png",
+          "label": "a b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a-b.png",
+          "displayName": "a-b.png",
+          "label": "a-b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Other"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E4.png",
+          "displayName": "\u00E4.png",
+          "label": "\u00E4.png"
+        },
+        {
+          "path": "C:\\Favorites\\ab.png",
+          "displayName": "ab.png",
+          "label": "ab.png"
+        },
+        {
+          "path": "C:\\Favorites\\ae.png",
+          "displayName": "ae.png",
+          "label": "ae.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E6.png",
+          "displayName": "\u00E6.png",
+          "label": "\u00E6.png"
+        },
+        {
+          "path": "C:\\Favorites\\\uFF21.png",
+          "displayName": "\uFF21.png",
+          "label": "\uFF21.png"
+        },
+        {
+          "path": "C:\\Favorites\\e\u0301.png",
+          "displayName": "e\u0301.png",
+          "label": "e\u0301.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E9.png",
+          "displayName": "\u00E9.png",
+          "label": "\u00E9.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\I.png",
+          "displayName": "I.png",
+          "label": "I.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0130.png",
+          "displayName": "\u0130.png",
+          "label": "\u0130.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0131.png",
+          "displayName": "\u0131.png",
+          "label": "\u0131.png"
+        },
+        {
+          "path": "C:\\Favorites\\K.png",
+          "displayName": "K.png",
+          "label": "K.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u212A.png",
+          "displayName": "\u212A.png",
+          "label": "\u212A.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\SS.png",
+          "displayName": "SS.png",
+          "label": "SS.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00DF.png",
+          "displayName": "\u00DF.png",
+          "label": "\u00DF.png"
+        },
+        {
+          "path": "C:\\Favorites\\z.png",
+          "displayName": "z.png",
+          "label": "z.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u03A3.png",
+          "displayName": "\u03A3.png",
+          "label": "\u03A3.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "displayName": "\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "label": "\u09AC\u09BE\u0982\u09B2\u09BE.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u304B\u305F\u304B\u306A.png",
+          "displayName": "\u304B\u305F\u304B\u306A.png",
+          "label": "\u304B\u305F\u304B\u306A.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u30AB\u30BF\u30AB\u30CA.png",
+          "displayName": "\u30AB\u30BF\u30AB\u30CA.png",
+          "label": "\u30AB\u30BF\u30AB\u30CA.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Other"
+        }
+      ]
+    },
+    {
+      "culture": "tr-TR",
+      "folders": [
+        {
+          "path": "\\\\server\\share\\",
+          "displayName": "\\\\server\\share\\",
+          "label": "\\\\server\\share\\"
+        },
+        {
+          "path": "C:\\",
+          "displayName": "C:\\",
+          "label": "C:\\"
+        },
+        {
+          "path": "C:\\One\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\One"
+        },
+        {
+          "path": "C:\\Two\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\Two"
+        }
+      ],
+      "files": [
+        {
+          "path": "C:\\Favorites\\10.png",
+          "displayName": "10.png",
+          "label": "10.png"
+        },
+        {
+          "path": "C:\\Favorites\\2.png",
+          "displayName": "2.png",
+          "label": "2.png"
+        },
+        {
+          "path": "C:\\Favorites\\a b.png",
+          "displayName": "a b.png",
+          "label": "a b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a-b.png",
+          "displayName": "a-b.png",
+          "label": "a-b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Other"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E4.png",
+          "displayName": "\u00E4.png",
+          "label": "\u00E4.png"
+        },
+        {
+          "path": "C:\\Favorites\\ab.png",
+          "displayName": "ab.png",
+          "label": "ab.png"
+        },
+        {
+          "path": "C:\\Favorites\\ae.png",
+          "displayName": "ae.png",
+          "label": "ae.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E6.png",
+          "displayName": "\u00E6.png",
+          "label": "\u00E6.png"
+        },
+        {
+          "path": "C:\\Favorites\\\uFF21.png",
+          "displayName": "\uFF21.png",
+          "label": "\uFF21.png"
+        },
+        {
+          "path": "C:\\Favorites\\e\u0301.png",
+          "displayName": "e\u0301.png",
+          "label": "e\u0301.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E9.png",
+          "displayName": "\u00E9.png",
+          "label": "\u00E9.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\I.png",
+          "displayName": "I.png",
+          "label": "I.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u0131.png",
+          "displayName": "\u0131.png",
+          "label": "\u0131.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u0130.png",
+          "displayName": "\u0130.png",
+          "label": "\u0130.png"
+        },
+        {
+          "path": "C:\\Favorites\\K.png",
+          "displayName": "K.png",
+          "label": "K.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u212A.png",
+          "displayName": "\u212A.png",
+          "label": "\u212A.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\SS.png",
+          "displayName": "SS.png",
+          "label": "SS.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00DF.png",
+          "displayName": "\u00DF.png",
+          "label": "\u00DF.png"
+        },
+        {
+          "path": "C:\\Favorites\\z.png",
+          "displayName": "z.png",
+          "label": "z.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u03A3.png",
+          "displayName": "\u03A3.png",
+          "label": "\u03A3.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "displayName": "\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "label": "\u09AC\u09BE\u0982\u09B2\u09BE.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u304B\u305F\u304B\u306A.png",
+          "displayName": "\u304B\u305F\u304B\u306A.png",
+          "label": "\u304B\u305F\u304B\u306A.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u30AB\u30BF\u30AB\u30CA.png",
+          "displayName": "\u30AB\u30BF\u30AB\u30CA.png",
+          "label": "\u30AB\u30BF\u30AB\u30CA.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Other"
+        }
+      ]
+    },
+    {
+      "culture": "de-DE",
+      "folders": [
+        {
+          "path": "\\\\server\\share\\",
+          "displayName": "\\\\server\\share\\",
+          "label": "\\\\server\\share\\"
+        },
+        {
+          "path": "C:\\",
+          "displayName": "C:\\",
+          "label": "C:\\"
+        },
+        {
+          "path": "C:\\One\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\One"
+        },
+        {
+          "path": "C:\\Two\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\Two"
+        }
+      ],
+      "files": [
+        {
+          "path": "C:\\Favorites\\10.png",
+          "displayName": "10.png",
+          "label": "10.png"
+        },
+        {
+          "path": "C:\\Favorites\\2.png",
+          "displayName": "2.png",
+          "label": "2.png"
+        },
+        {
+          "path": "C:\\Favorites\\a b.png",
+          "displayName": "a b.png",
+          "label": "a b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a-b.png",
+          "displayName": "a-b.png",
+          "label": "a-b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Other"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E4.png",
+          "displayName": "\u00E4.png",
+          "label": "\u00E4.png"
+        },
+        {
+          "path": "C:\\Favorites\\ab.png",
+          "displayName": "ab.png",
+          "label": "ab.png"
+        },
+        {
+          "path": "C:\\Favorites\\ae.png",
+          "displayName": "ae.png",
+          "label": "ae.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E6.png",
+          "displayName": "\u00E6.png",
+          "label": "\u00E6.png"
+        },
+        {
+          "path": "C:\\Favorites\\\uFF21.png",
+          "displayName": "\uFF21.png",
+          "label": "\uFF21.png"
+        },
+        {
+          "path": "C:\\Favorites\\e\u0301.png",
+          "displayName": "e\u0301.png",
+          "label": "e\u0301.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E9.png",
+          "displayName": "\u00E9.png",
+          "label": "\u00E9.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\I.png",
+          "displayName": "I.png",
+          "label": "I.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0130.png",
+          "displayName": "\u0130.png",
+          "label": "\u0130.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0131.png",
+          "displayName": "\u0131.png",
+          "label": "\u0131.png"
+        },
+        {
+          "path": "C:\\Favorites\\K.png",
+          "displayName": "K.png",
+          "label": "K.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u212A.png",
+          "displayName": "\u212A.png",
+          "label": "\u212A.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\SS.png",
+          "displayName": "SS.png",
+          "label": "SS.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00DF.png",
+          "displayName": "\u00DF.png",
+          "label": "\u00DF.png"
+        },
+        {
+          "path": "C:\\Favorites\\z.png",
+          "displayName": "z.png",
+          "label": "z.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u03A3.png",
+          "displayName": "\u03A3.png",
+          "label": "\u03A3.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "displayName": "\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "label": "\u09AC\u09BE\u0982\u09B2\u09BE.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u304B\u305F\u304B\u306A.png",
+          "displayName": "\u304B\u305F\u304B\u306A.png",
+          "label": "\u304B\u305F\u304B\u306A.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u30AB\u30BF\u30AB\u30CA.png",
+          "displayName": "\u30AB\u30BF\u30AB\u30CA.png",
+          "label": "\u30AB\u30BF\u30AB\u30CA.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Other"
+        }
+      ]
+    },
+    {
+      "culture": "bn-BD",
+      "folders": [
+        {
+          "path": "\\\\server\\share\\",
+          "displayName": "\\\\server\\share\\",
+          "label": "\\\\server\\share\\"
+        },
+        {
+          "path": "C:\\",
+          "displayName": "C:\\",
+          "label": "C:\\"
+        },
+        {
+          "path": "C:\\One\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\One"
+        },
+        {
+          "path": "C:\\Two\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\Two"
+        }
+      ],
+      "files": [
+        {
+          "path": "C:\\Favorites\\10.png",
+          "displayName": "10.png",
+          "label": "10.png"
+        },
+        {
+          "path": "C:\\Favorites\\2.png",
+          "displayName": "2.png",
+          "label": "2.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "displayName": "\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "label": "\u09AC\u09BE\u0982\u09B2\u09BE.png"
+        },
+        {
+          "path": "C:\\Favorites\\a b.png",
+          "displayName": "a b.png",
+          "label": "a b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a-b.png",
+          "displayName": "a-b.png",
+          "label": "a-b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Other"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E4.png",
+          "displayName": "\u00E4.png",
+          "label": "\u00E4.png"
+        },
+        {
+          "path": "C:\\Favorites\\ab.png",
+          "displayName": "ab.png",
+          "label": "ab.png"
+        },
+        {
+          "path": "C:\\Favorites\\ae.png",
+          "displayName": "ae.png",
+          "label": "ae.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E6.png",
+          "displayName": "\u00E6.png",
+          "label": "\u00E6.png"
+        },
+        {
+          "path": "C:\\Favorites\\\uFF21.png",
+          "displayName": "\uFF21.png",
+          "label": "\uFF21.png"
+        },
+        {
+          "path": "C:\\Favorites\\e\u0301.png",
+          "displayName": "e\u0301.png",
+          "label": "e\u0301.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E9.png",
+          "displayName": "\u00E9.png",
+          "label": "\u00E9.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\I.png",
+          "displayName": "I.png",
+          "label": "I.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0130.png",
+          "displayName": "\u0130.png",
+          "label": "\u0130.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0131.png",
+          "displayName": "\u0131.png",
+          "label": "\u0131.png"
+        },
+        {
+          "path": "C:\\Favorites\\K.png",
+          "displayName": "K.png",
+          "label": "K.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u212A.png",
+          "displayName": "\u212A.png",
+          "label": "\u212A.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\SS.png",
+          "displayName": "SS.png",
+          "label": "SS.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00DF.png",
+          "displayName": "\u00DF.png",
+          "label": "\u00DF.png"
+        },
+        {
+          "path": "C:\\Favorites\\z.png",
+          "displayName": "z.png",
+          "label": "z.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u03A3.png",
+          "displayName": "\u03A3.png",
+          "label": "\u03A3.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u304B\u305F\u304B\u306A.png",
+          "displayName": "\u304B\u305F\u304B\u306A.png",
+          "label": "\u304B\u305F\u304B\u306A.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u30AB\u30BF\u30AB\u30CA.png",
+          "displayName": "\u30AB\u30BF\u30AB\u30CA.png",
+          "label": "\u30AB\u30BF\u30AB\u30CA.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Other"
+        }
+      ]
+    },
+    {
+      "culture": "ja-JP",
+      "folders": [
+        {
+          "path": "\\\\server\\share\\",
+          "displayName": "\\\\server\\share\\",
+          "label": "\\\\server\\share\\"
+        },
+        {
+          "path": "C:\\",
+          "displayName": "C:\\",
+          "label": "C:\\"
+        },
+        {
+          "path": "C:\\One\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\One"
+        },
+        {
+          "path": "C:\\Two\\same",
+          "displayName": "same",
+          "label": "same \u2014 C:\\Two"
+        }
+      ],
+      "files": [
+        {
+          "path": "C:\\Favorites\\10.png",
+          "displayName": "10.png",
+          "label": "10.png"
+        },
+        {
+          "path": "C:\\Favorites\\2.png",
+          "displayName": "2.png",
+          "label": "2.png"
+        },
+        {
+          "path": "C:\\Favorites\\a b.png",
+          "displayName": "a b.png",
+          "label": "a b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a-b.png",
+          "displayName": "a-b.png",
+          "label": "a-b.png"
+        },
+        {
+          "path": "C:\\Favorites\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\a.png",
+          "displayName": "a.png",
+          "label": "a.png \u2014 C:\\Other"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E4.png",
+          "displayName": "\u00E4.png",
+          "label": "\u00E4.png"
+        },
+        {
+          "path": "C:\\Favorites\\ab.png",
+          "displayName": "ab.png",
+          "label": "ab.png"
+        },
+        {
+          "path": "C:\\Favorites\\ae.png",
+          "displayName": "ae.png",
+          "label": "ae.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E6.png",
+          "displayName": "\u00E6.png",
+          "label": "\u00E6.png"
+        },
+        {
+          "path": "C:\\Favorites\\\uFF21.png",
+          "displayName": "\uFF21.png",
+          "label": "\uFF21.png"
+        },
+        {
+          "path": "C:\\Favorites\\e\u0301.png",
+          "displayName": "e\u0301.png",
+          "label": "e\u0301.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u00E9.png",
+          "displayName": "\u00E9.png",
+          "label": "\u00E9.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\I.png",
+          "displayName": "I.png",
+          "label": "I.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0130.png",
+          "displayName": "\u0130.png",
+          "label": "\u0130.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u0131.png",
+          "displayName": "\u0131.png",
+          "label": "\u0131.png"
+        },
+        {
+          "path": "C:\\Favorites\\K.png",
+          "displayName": "K.png",
+          "label": "K.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\\u212A.png",
+          "displayName": "\u212A.png",
+          "label": "\u212A.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Favorites\\SS.png",
+          "displayName": "SS.png",
+          "label": "SS.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u00DF.png",
+          "displayName": "\u00DF.png",
+          "label": "\u00DF.png"
+        },
+        {
+          "path": "C:\\Favorites\\z.png",
+          "displayName": "z.png",
+          "label": "z.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u304B\u305F\u304B\u306A.png",
+          "displayName": "\u304B\u305F\u304B\u306A.png",
+          "label": "\u304B\u305F\u304B\u306A.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u30AB\u30BF\u30AB\u30CA.png",
+          "displayName": "\u30AB\u30BF\u30AB\u30CA.png",
+          "label": "\u30AB\u30BF\u30AB\u30CA.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Favorites"
+        },
+        {
+          "path": "C:\\Other\\\u4E2D\u6587.png",
+          "displayName": "\u4E2D\u6587.png",
+          "label": "\u4E2D\u6587.png \u2014 C:\\Other"
+        },
+        {
+          "path": "C:\\Favorites\\\u03A3.png",
+          "displayName": "\u03A3.png",
+          "label": "\u03A3.png"
+        },
+        {
+          "path": "C:\\Favorites\\\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "displayName": "\u09AC\u09BE\u0982\u09B2\u09BE.png",
+          "label": "\u09AC\u09BE\u0982\u09B2\u09BE.png"
+        }
+      ]
+    }
+  ]
+}

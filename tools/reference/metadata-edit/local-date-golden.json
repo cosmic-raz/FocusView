@@ -1,0 +1,1139 @@
+{
+  "timezone": "Bangladesh Standard Time",
+  "cases": [
+    {
+      "culture": "en-US",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "27.08.2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "27/08/2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134118315000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110134539000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "en-US",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "de-DE",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "fr-FR",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "bn-BD",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "-37049362800000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "-37032120000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "120574251000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "128148075000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "-37031444988765433",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "-37031444988765432",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "-37031444988765432",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "-37031444980000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "-42455466000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "-42286986000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "th-TH",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2479113863999999999",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "27.08.2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "27/08/2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "127550187000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "134899371000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "ar-SA",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[package]
+name = "focusview-analysis"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Optional local text/similarity analysis model, private cache and worker; no GUI or OS OCR dependency"
+[dependencies]
+focusview-file-identity = { path = "../focusview-file-identity" }
+focusview-storage = { path = "../focusview-storage" }
+serde = { version = "1", features = ["derive"] }
+ron = "=0.12.2"

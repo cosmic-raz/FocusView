@@ -1,0 +1,15 @@
+/target/
+/.cargo/config.toml
+/experiments/slint-poc/target/
+/artifacts/
+/NVIDIA Corporation/
+/*.log
+*.pdb
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.user
+Thumbs.db
+__pycache__/

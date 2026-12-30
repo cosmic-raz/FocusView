@@ -1,0 +1,13 @@
+[package]
+name = "focusview-ocr-windows"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Lazy native Windows OCR adapter for FocusView local analysis"
+[dependencies]
+focusview-analysis = { path = "../focusview-analysis" }
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", features = ["Foundation", "Globalization", "Media_Ocr", "Graphics_Imaging", "Storage", "Storage_Streams", "Win32_System_WinRT"] }
+windows-future = "=0.3.2"

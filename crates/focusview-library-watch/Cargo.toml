@@ -1,0 +1,15 @@
+[package]
+name = "focusview-library-watch"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Optional OS notification adapter for the UI-independent FocusView library"
+
+[dependencies]
+focusview-library = { path = "../focusview-library" }
+notify = "=8.2.0"
+
+[dev-dependencies]
+serde_json = "=1.0.149"

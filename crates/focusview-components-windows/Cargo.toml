@@ -1,0 +1,18 @@
+[package]
+name = "focusview-components-windows"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Lazy fixed-entry official component loader and C ABI host adapter"
+
+[dependencies]
+focusview-components = { path = "../focusview-components" }
+focusview-component-abi = { path = "../focusview-component-abi" }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", features = ["Win32_Foundation", "Win32_System_LibraryLoader"] }
+
+[dev-dependencies]
+focusview-filmstrip-component = { path = "../focusview-filmstrip-component" }

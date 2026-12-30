@@ -1,0 +1,12 @@
+[package]
+name = "focusview-models"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Explicit streaming verified model artifacts and reader/writer leases; no GUI, HTTP or inference runtime"
+[dependencies]
+focusview-file-identity = { path = "../focusview-file-identity" }
+sha2 = "0.10"
+url = "=2.5.8"

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Git for Windows: perform full local verification before any branch push.
+# An unverified commit cannot be pushed through ordinary git push from this checkout.
+set -eu
+root="$(git rev-parse --show-toplevel)"
+if ! command -v powershell.exe >/dev/null 2>&1; then
+    echo "FocusView local CI requires Windows PowerShell; push rejected." >&2
+    exit 1
+fi
+echo "FocusView local CI pre-push verification on your Windows laptop..."
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$root/tools/ci/Invoke-LocalVerification.ps1"

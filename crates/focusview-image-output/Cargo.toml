@@ -1,0 +1,14 @@
+[package]
+name = "focusview-image-output"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Source proofs and explicit no-overwrite PNG copies, without GUI or models"
+
+[dependencies]
+focusview-analysis = { path = "../focusview-analysis" }
+focusview-file-identity = { path = "../focusview-file-identity" }
+png = "0.18"
+sha2 = "0.10"

@@ -1,0 +1,25 @@
+[package]
+name = "focusview-metadata-windows"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Explicit Windows photo search properties; no GUI, catalog, GPS, pixel decoding or network client"
+
+[dependencies]
+focusview-metadata-edit = { path = "../focusview-metadata-edit" }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+ron = "0.12"
+focusview-metadata = { path = "../focusview-metadata" }
+focusview-file-identity = { path = "../focusview-file-identity" }
+chrono = { version = "=0.4.45", default-features = false, features = ["std", "clock"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", features = ["Foundation", "Storage", "Storage_FileProperties", "Storage_Streams", "Win32_System_WinRT", "Win32_Storage_FileSystem", "Win32_Globalization"] }
+windows-future = "=0.3.2"
+windows-collections = "=0.3.2"
+
+[dev-dependencies]
+serde_json = "=1.0.149"

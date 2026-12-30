@@ -1,0 +1,6095 @@
+{
+  "timezone": "Bangladesh Standard Time",
+  "cases": [
+    {
+      "culture": "en-US",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "27.08.2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "27/08/2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134118315000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110134539000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "en-US",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "October 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134375787000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "27 August 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026 August 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026/08/27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026.08.27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "27 ao\u00FBt 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27T18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27t18:45:00z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:00 \u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 6:45PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27 18 : 45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026 - 08 - 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "Thursday, August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "Friday, August 27, 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "2026-08-27T18:45:60Z",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/00 18:45",
+      "ok": true,
+      "ticks": "125912907000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/01 18:45",
+      "ok": true,
+      "ticks": "126229131000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/02 18:45",
+      "ok": true,
+      "ticks": "126544491000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/03 18:45",
+      "ok": true,
+      "ticks": "126859851000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/04 18:45",
+      "ok": true,
+      "ticks": "127175211000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/05 18:45",
+      "ok": true,
+      "ticks": "127491435000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/06 18:45",
+      "ok": true,
+      "ticks": "127806795000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/07 18:45",
+      "ok": true,
+      "ticks": "128122155000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/08 18:45",
+      "ok": true,
+      "ticks": "128437515000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/09 18:45",
+      "ok": true,
+      "ticks": "128753739000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/10 18:45",
+      "ok": true,
+      "ticks": "129069099000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/11 18:45",
+      "ok": true,
+      "ticks": "129384459000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/12 18:45",
+      "ok": true,
+      "ticks": "129699819000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/13 18:45",
+      "ok": true,
+      "ticks": "130016043000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/14 18:45",
+      "ok": true,
+      "ticks": "130331403000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/15 18:45",
+      "ok": true,
+      "ticks": "130646763000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/16 18:45",
+      "ok": true,
+      "ticks": "130962123000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/17 18:45",
+      "ok": true,
+      "ticks": "131278347000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/18 18:45",
+      "ok": true,
+      "ticks": "131593707000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/19 18:45",
+      "ok": true,
+      "ticks": "131909067000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/20 18:45",
+      "ok": true,
+      "ticks": "132224427000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/21 18:45",
+      "ok": true,
+      "ticks": "132540651000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/22 18:45",
+      "ok": true,
+      "ticks": "132856011000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/23 18:45",
+      "ok": true,
+      "ticks": "133171371000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/24 18:45",
+      "ok": true,
+      "ticks": "133486731000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/25 18:45",
+      "ok": true,
+      "ticks": "133802955000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134118315000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/27 18:45",
+      "ok": true,
+      "ticks": "134433675000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/28 18:45",
+      "ok": true,
+      "ticks": "134749035000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/29 18:45",
+      "ok": true,
+      "ticks": "135065259000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/30 18:45",
+      "ok": true,
+      "ticks": "135380619000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/31 18:45",
+      "ok": true,
+      "ticks": "135695979000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/32 18:45",
+      "ok": true,
+      "ticks": "136011339000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/33 18:45",
+      "ok": true,
+      "ticks": "136327563000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/34 18:45",
+      "ok": true,
+      "ticks": "136642923000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/35 18:45",
+      "ok": true,
+      "ticks": "136958283000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/36 18:45",
+      "ok": true,
+      "ticks": "137273643000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/37 18:45",
+      "ok": true,
+      "ticks": "137589867000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/38 18:45",
+      "ok": true,
+      "ticks": "137905227000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/39 18:45",
+      "ok": true,
+      "ticks": "138220587000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/40 18:45",
+      "ok": true,
+      "ticks": "138535947000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/41 18:45",
+      "ok": true,
+      "ticks": "138852171000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/42 18:45",
+      "ok": true,
+      "ticks": "139167531000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/43 18:45",
+      "ok": true,
+      "ticks": "139482891000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/44 18:45",
+      "ok": true,
+      "ticks": "139798251000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/45 18:45",
+      "ok": true,
+      "ticks": "140114475000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/46 18:45",
+      "ok": true,
+      "ticks": "140429835000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/47 18:45",
+      "ok": true,
+      "ticks": "140745195000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/48 18:45",
+      "ok": true,
+      "ticks": "141060555000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/49 18:45",
+      "ok": true,
+      "ticks": "141376779000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110134539000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/51 18:45",
+      "ok": true,
+      "ticks": "110449899000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/52 18:45",
+      "ok": true,
+      "ticks": "110765259000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/53 18:45",
+      "ok": true,
+      "ticks": "111081483000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/54 18:45",
+      "ok": true,
+      "ticks": "111396843000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/55 18:45",
+      "ok": true,
+      "ticks": "111712203000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/56 18:45",
+      "ok": true,
+      "ticks": "112027563000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/57 18:45",
+      "ok": true,
+      "ticks": "112343787000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/58 18:45",
+      "ok": true,
+      "ticks": "112659147000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/59 18:45",
+      "ok": true,
+      "ticks": "112974507000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/60 18:45",
+      "ok": true,
+      "ticks": "113289867000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/61 18:45",
+      "ok": true,
+      "ticks": "113606091000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/62 18:45",
+      "ok": true,
+      "ticks": "113921451000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/63 18:45",
+      "ok": true,
+      "ticks": "114236811000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/64 18:45",
+      "ok": true,
+      "ticks": "114552171000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/65 18:45",
+      "ok": true,
+      "ticks": "114868395000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/66 18:45",
+      "ok": true,
+      "ticks": "115183755000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/67 18:45",
+      "ok": true,
+      "ticks": "115499115000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/68 18:45",
+      "ok": true,
+      "ticks": "115814475000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/69 18:45",
+      "ok": true,
+      "ticks": "116130699000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/70 18:45",
+      "ok": true,
+      "ticks": "116446059000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/71 18:45",
+      "ok": true,
+      "ticks": "116761419000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/72 18:45",
+      "ok": true,
+      "ticks": "117076779000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/73 18:45",
+      "ok": true,
+      "ticks": "117393003000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/74 18:45",
+      "ok": true,
+      "ticks": "117708363000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/75 18:45",
+      "ok": true,
+      "ticks": "118023723000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/76 18:45",
+      "ok": true,
+      "ticks": "118339083000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/77 18:45",
+      "ok": true,
+      "ticks": "118655307000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/78 18:45",
+      "ok": true,
+      "ticks": "118970667000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/79 18:45",
+      "ok": true,
+      "ticks": "119286027000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/80 18:45",
+      "ok": true,
+      "ticks": "119601387000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/81 18:45",
+      "ok": true,
+      "ticks": "119917611000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/82 18:45",
+      "ok": true,
+      "ticks": "120232971000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/83 18:45",
+      "ok": true,
+      "ticks": "120548331000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/84 18:45",
+      "ok": true,
+      "ticks": "120863691000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/85 18:45",
+      "ok": true,
+      "ticks": "121179915000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/86 18:45",
+      "ok": true,
+      "ticks": "121495275000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/87 18:45",
+      "ok": true,
+      "ticks": "121810635000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/88 18:45",
+      "ok": true,
+      "ticks": "122125995000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/89 18:45",
+      "ok": true,
+      "ticks": "122442219000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/90 18:45",
+      "ok": true,
+      "ticks": "122757579000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/91 18:45",
+      "ok": true,
+      "ticks": "123072939000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/92 18:45",
+      "ok": true,
+      "ticks": "123388299000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/93 18:45",
+      "ok": true,
+      "ticks": "123704523000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/94 18:45",
+      "ok": true,
+      "ticks": "124019883000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/95 18:45",
+      "ok": true,
+      "ticks": "124335243000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/96 18:45",
+      "ok": true,
+      "ticks": "124650603000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/97 18:45",
+      "ok": true,
+      "ticks": "124966827000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/98 18:45",
+      "ok": true,
+      "ticks": "125282187000000000",
+      "error": null
+    },
+    {
+      "culture": "en-US",
+      "input": "01/02/99 18:45",
+      "ok": true,
+      "ticks": "125597547000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "de-DE",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "October 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134375787000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "27 August 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026 August 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026/08/27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026.08.27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "27 ao\u00FBt 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27T18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27t18:45:00z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:00 \u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 6:45PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27 18 : 45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026 - 08 - 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "Thursday, August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "Friday, August 27, 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "2026-08-27T18:45:60Z",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/00 18:45",
+      "ok": true,
+      "ticks": "125938827000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/01 18:45",
+      "ok": true,
+      "ticks": "126255051000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/02 18:45",
+      "ok": true,
+      "ticks": "126570411000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/03 18:45",
+      "ok": true,
+      "ticks": "126885771000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/04 18:45",
+      "ok": true,
+      "ticks": "127201131000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/05 18:45",
+      "ok": true,
+      "ticks": "127517355000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/06 18:45",
+      "ok": true,
+      "ticks": "127832715000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/07 18:45",
+      "ok": true,
+      "ticks": "128148075000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/08 18:45",
+      "ok": true,
+      "ticks": "128463435000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/09 18:45",
+      "ok": true,
+      "ticks": "128779659000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/10 18:45",
+      "ok": true,
+      "ticks": "129095019000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/11 18:45",
+      "ok": true,
+      "ticks": "129410379000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/12 18:45",
+      "ok": true,
+      "ticks": "129725739000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/13 18:45",
+      "ok": true,
+      "ticks": "130041963000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/14 18:45",
+      "ok": true,
+      "ticks": "130357323000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/15 18:45",
+      "ok": true,
+      "ticks": "130672683000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/16 18:45",
+      "ok": true,
+      "ticks": "130988043000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/17 18:45",
+      "ok": true,
+      "ticks": "131304267000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/18 18:45",
+      "ok": true,
+      "ticks": "131619627000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/19 18:45",
+      "ok": true,
+      "ticks": "131934987000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/20 18:45",
+      "ok": true,
+      "ticks": "132250347000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/21 18:45",
+      "ok": true,
+      "ticks": "132566571000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/22 18:45",
+      "ok": true,
+      "ticks": "132881931000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/23 18:45",
+      "ok": true,
+      "ticks": "133197291000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/24 18:45",
+      "ok": true,
+      "ticks": "133512651000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/25 18:45",
+      "ok": true,
+      "ticks": "133828875000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/27 18:45",
+      "ok": true,
+      "ticks": "134459595000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/28 18:45",
+      "ok": true,
+      "ticks": "134774955000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/29 18:45",
+      "ok": true,
+      "ticks": "135091179000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/30 18:45",
+      "ok": true,
+      "ticks": "135406539000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/31 18:45",
+      "ok": true,
+      "ticks": "135721899000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/32 18:45",
+      "ok": true,
+      "ticks": "136037259000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/33 18:45",
+      "ok": true,
+      "ticks": "136353483000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/34 18:45",
+      "ok": true,
+      "ticks": "136668843000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/35 18:45",
+      "ok": true,
+      "ticks": "136984203000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/36 18:45",
+      "ok": true,
+      "ticks": "137299563000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/37 18:45",
+      "ok": true,
+      "ticks": "137615787000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/38 18:45",
+      "ok": true,
+      "ticks": "137931147000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/39 18:45",
+      "ok": true,
+      "ticks": "138246507000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/40 18:45",
+      "ok": true,
+      "ticks": "138561867000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/41 18:45",
+      "ok": true,
+      "ticks": "138878091000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/42 18:45",
+      "ok": true,
+      "ticks": "139193451000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/43 18:45",
+      "ok": true,
+      "ticks": "139508811000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/44 18:45",
+      "ok": true,
+      "ticks": "139824171000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/45 18:45",
+      "ok": true,
+      "ticks": "140140395000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/46 18:45",
+      "ok": true,
+      "ticks": "140455755000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/47 18:45",
+      "ok": true,
+      "ticks": "140771115000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/48 18:45",
+      "ok": true,
+      "ticks": "141086475000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/49 18:45",
+      "ok": true,
+      "ticks": "141402699000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/51 18:45",
+      "ok": true,
+      "ticks": "110475819000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/52 18:45",
+      "ok": true,
+      "ticks": "110791179000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/53 18:45",
+      "ok": true,
+      "ticks": "111107403000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/54 18:45",
+      "ok": true,
+      "ticks": "111422763000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/55 18:45",
+      "ok": true,
+      "ticks": "111738123000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/56 18:45",
+      "ok": true,
+      "ticks": "112053483000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/57 18:45",
+      "ok": true,
+      "ticks": "112369707000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/58 18:45",
+      "ok": true,
+      "ticks": "112685067000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/59 18:45",
+      "ok": true,
+      "ticks": "113000427000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/60 18:45",
+      "ok": true,
+      "ticks": "113315787000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/61 18:45",
+      "ok": true,
+      "ticks": "113632011000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/62 18:45",
+      "ok": true,
+      "ticks": "113947371000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/63 18:45",
+      "ok": true,
+      "ticks": "114262731000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/64 18:45",
+      "ok": true,
+      "ticks": "114578091000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/65 18:45",
+      "ok": true,
+      "ticks": "114894315000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/66 18:45",
+      "ok": true,
+      "ticks": "115209675000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/67 18:45",
+      "ok": true,
+      "ticks": "115525035000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/68 18:45",
+      "ok": true,
+      "ticks": "115840395000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/69 18:45",
+      "ok": true,
+      "ticks": "116156619000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/70 18:45",
+      "ok": true,
+      "ticks": "116471979000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/71 18:45",
+      "ok": true,
+      "ticks": "116787339000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/72 18:45",
+      "ok": true,
+      "ticks": "117102699000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/73 18:45",
+      "ok": true,
+      "ticks": "117418923000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/74 18:45",
+      "ok": true,
+      "ticks": "117734283000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/75 18:45",
+      "ok": true,
+      "ticks": "118049643000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/76 18:45",
+      "ok": true,
+      "ticks": "118365003000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/77 18:45",
+      "ok": true,
+      "ticks": "118681227000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/78 18:45",
+      "ok": true,
+      "ticks": "118996587000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/79 18:45",
+      "ok": true,
+      "ticks": "119311947000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/80 18:45",
+      "ok": true,
+      "ticks": "119627307000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/81 18:45",
+      "ok": true,
+      "ticks": "119943531000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/82 18:45",
+      "ok": true,
+      "ticks": "120258891000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/83 18:45",
+      "ok": true,
+      "ticks": "120574251000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/84 18:45",
+      "ok": true,
+      "ticks": "120889611000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/85 18:45",
+      "ok": true,
+      "ticks": "121205835000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/86 18:45",
+      "ok": true,
+      "ticks": "121521195000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/87 18:45",
+      "ok": true,
+      "ticks": "121836555000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/88 18:45",
+      "ok": true,
+      "ticks": "122151915000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/89 18:45",
+      "ok": true,
+      "ticks": "122468139000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/90 18:45",
+      "ok": true,
+      "ticks": "122783499000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/91 18:45",
+      "ok": true,
+      "ticks": "123098859000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/92 18:45",
+      "ok": true,
+      "ticks": "123414219000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/93 18:45",
+      "ok": true,
+      "ticks": "123730443000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/94 18:45",
+      "ok": true,
+      "ticks": "124045803000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/95 18:45",
+      "ok": true,
+      "ticks": "124361163000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/96 18:45",
+      "ok": true,
+      "ticks": "124676523000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/97 18:45",
+      "ok": true,
+      "ticks": "124992747000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/98 18:45",
+      "ok": true,
+      "ticks": "125308107000000000",
+      "error": null
+    },
+    {
+      "culture": "de-DE",
+      "input": "01/02/99 18:45",
+      "ok": true,
+      "ticks": "125623467000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "fr-FR",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "October 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134375787000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "27 August 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026 August 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026/08/27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026.08.27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "27 ao\u00FBt 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27T18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27t18:45:00z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:00 \u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 6:45PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27 18 : 45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026 - 08 - 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "Thursday, August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "Friday, August 27, 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "2026-08-27T18:45:60Z",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/00 18:45",
+      "ok": true,
+      "ticks": "125938827000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/01 18:45",
+      "ok": true,
+      "ticks": "126255051000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/02 18:45",
+      "ok": true,
+      "ticks": "126570411000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/03 18:45",
+      "ok": true,
+      "ticks": "126885771000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/04 18:45",
+      "ok": true,
+      "ticks": "127201131000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/05 18:45",
+      "ok": true,
+      "ticks": "127517355000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/06 18:45",
+      "ok": true,
+      "ticks": "127832715000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/07 18:45",
+      "ok": true,
+      "ticks": "128148075000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/08 18:45",
+      "ok": true,
+      "ticks": "128463435000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/09 18:45",
+      "ok": true,
+      "ticks": "128779659000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/10 18:45",
+      "ok": true,
+      "ticks": "129095019000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/11 18:45",
+      "ok": true,
+      "ticks": "129410379000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/12 18:45",
+      "ok": true,
+      "ticks": "129725739000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/13 18:45",
+      "ok": true,
+      "ticks": "130041963000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/14 18:45",
+      "ok": true,
+      "ticks": "130357323000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/15 18:45",
+      "ok": true,
+      "ticks": "130672683000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/16 18:45",
+      "ok": true,
+      "ticks": "130988043000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/17 18:45",
+      "ok": true,
+      "ticks": "131304267000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/18 18:45",
+      "ok": true,
+      "ticks": "131619627000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/19 18:45",
+      "ok": true,
+      "ticks": "131934987000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/20 18:45",
+      "ok": true,
+      "ticks": "132250347000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/21 18:45",
+      "ok": true,
+      "ticks": "132566571000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/22 18:45",
+      "ok": true,
+      "ticks": "132881931000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/23 18:45",
+      "ok": true,
+      "ticks": "133197291000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/24 18:45",
+      "ok": true,
+      "ticks": "133512651000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/25 18:45",
+      "ok": true,
+      "ticks": "133828875000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/27 18:45",
+      "ok": true,
+      "ticks": "134459595000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/28 18:45",
+      "ok": true,
+      "ticks": "134774955000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/29 18:45",
+      "ok": true,
+      "ticks": "135091179000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/30 18:45",
+      "ok": true,
+      "ticks": "135406539000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/31 18:45",
+      "ok": true,
+      "ticks": "135721899000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/32 18:45",
+      "ok": true,
+      "ticks": "136037259000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/33 18:45",
+      "ok": true,
+      "ticks": "136353483000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/34 18:45",
+      "ok": true,
+      "ticks": "136668843000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/35 18:45",
+      "ok": true,
+      "ticks": "136984203000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/36 18:45",
+      "ok": true,
+      "ticks": "137299563000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/37 18:45",
+      "ok": true,
+      "ticks": "137615787000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/38 18:45",
+      "ok": true,
+      "ticks": "137931147000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/39 18:45",
+      "ok": true,
+      "ticks": "138246507000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/40 18:45",
+      "ok": true,
+      "ticks": "138561867000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/41 18:45",
+      "ok": true,
+      "ticks": "138878091000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/42 18:45",
+      "ok": true,
+      "ticks": "139193451000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/43 18:45",
+      "ok": true,
+      "ticks": "139508811000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/44 18:45",
+      "ok": true,
+      "ticks": "139824171000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/45 18:45",
+      "ok": true,
+      "ticks": "140140395000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/46 18:45",
+      "ok": true,
+      "ticks": "140455755000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/47 18:45",
+      "ok": true,
+      "ticks": "140771115000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/48 18:45",
+      "ok": true,
+      "ticks": "141086475000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/49 18:45",
+      "ok": true,
+      "ticks": "141402699000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/51 18:45",
+      "ok": true,
+      "ticks": "110475819000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/52 18:45",
+      "ok": true,
+      "ticks": "110791179000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/53 18:45",
+      "ok": true,
+      "ticks": "111107403000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/54 18:45",
+      "ok": true,
+      "ticks": "111422763000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/55 18:45",
+      "ok": true,
+      "ticks": "111738123000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/56 18:45",
+      "ok": true,
+      "ticks": "112053483000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/57 18:45",
+      "ok": true,
+      "ticks": "112369707000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/58 18:45",
+      "ok": true,
+      "ticks": "112685067000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/59 18:45",
+      "ok": true,
+      "ticks": "113000427000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/60 18:45",
+      "ok": true,
+      "ticks": "113315787000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/61 18:45",
+      "ok": true,
+      "ticks": "113632011000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/62 18:45",
+      "ok": true,
+      "ticks": "113947371000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/63 18:45",
+      "ok": true,
+      "ticks": "114262731000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/64 18:45",
+      "ok": true,
+      "ticks": "114578091000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/65 18:45",
+      "ok": true,
+      "ticks": "114894315000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/66 18:45",
+      "ok": true,
+      "ticks": "115209675000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/67 18:45",
+      "ok": true,
+      "ticks": "115525035000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/68 18:45",
+      "ok": true,
+      "ticks": "115840395000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/69 18:45",
+      "ok": true,
+      "ticks": "116156619000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/70 18:45",
+      "ok": true,
+      "ticks": "116471979000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/71 18:45",
+      "ok": true,
+      "ticks": "116787339000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/72 18:45",
+      "ok": true,
+      "ticks": "117102699000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/73 18:45",
+      "ok": true,
+      "ticks": "117418923000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/74 18:45",
+      "ok": true,
+      "ticks": "117734283000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/75 18:45",
+      "ok": true,
+      "ticks": "118049643000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/76 18:45",
+      "ok": true,
+      "ticks": "118365003000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/77 18:45",
+      "ok": true,
+      "ticks": "118681227000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/78 18:45",
+      "ok": true,
+      "ticks": "118996587000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/79 18:45",
+      "ok": true,
+      "ticks": "119311947000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/80 18:45",
+      "ok": true,
+      "ticks": "119627307000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/81 18:45",
+      "ok": true,
+      "ticks": "119943531000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/82 18:45",
+      "ok": true,
+      "ticks": "120258891000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/83 18:45",
+      "ok": true,
+      "ticks": "120574251000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/84 18:45",
+      "ok": true,
+      "ticks": "120889611000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/85 18:45",
+      "ok": true,
+      "ticks": "121205835000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/86 18:45",
+      "ok": true,
+      "ticks": "121521195000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/87 18:45",
+      "ok": true,
+      "ticks": "121836555000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/88 18:45",
+      "ok": true,
+      "ticks": "122151915000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/89 18:45",
+      "ok": true,
+      "ticks": "122468139000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/90 18:45",
+      "ok": true,
+      "ticks": "122783499000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/91 18:45",
+      "ok": true,
+      "ticks": "123098859000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/92 18:45",
+      "ok": true,
+      "ticks": "123414219000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/93 18:45",
+      "ok": true,
+      "ticks": "123730443000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/94 18:45",
+      "ok": true,
+      "ticks": "124045803000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/95 18:45",
+      "ok": true,
+      "ticks": "124361163000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/96 18:45",
+      "ok": true,
+      "ticks": "124676523000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/97 18:45",
+      "ok": true,
+      "ticks": "124992747000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/98 18:45",
+      "ok": true,
+      "ticks": "125308107000000000",
+      "error": null
+    },
+    {
+      "culture": "fr-FR",
+      "input": "01/02/99 18:45",
+      "ok": true,
+      "ticks": "125623467000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "bn-BD",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "October 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134375787000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "27 August 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026 August 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026/08/27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026.08.27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "27 ao\u00FBt 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27T18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27t18:45:00z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:00 \u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 6:45PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27 18 : 45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026 - 08 - 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "Thursday, August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "Friday, August 27, 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "2026-08-27T18:45:60Z",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/00 18:45",
+      "ok": true,
+      "ticks": "125938827000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/01 18:45",
+      "ok": true,
+      "ticks": "126255051000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/02 18:45",
+      "ok": true,
+      "ticks": "126570411000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/03 18:45",
+      "ok": true,
+      "ticks": "126885771000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/04 18:45",
+      "ok": true,
+      "ticks": "127201131000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/05 18:45",
+      "ok": true,
+      "ticks": "127517355000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/06 18:45",
+      "ok": true,
+      "ticks": "127832715000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/07 18:45",
+      "ok": true,
+      "ticks": "128148075000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/08 18:45",
+      "ok": true,
+      "ticks": "128463435000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/09 18:45",
+      "ok": true,
+      "ticks": "128779659000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/10 18:45",
+      "ok": true,
+      "ticks": "129095019000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/11 18:45",
+      "ok": true,
+      "ticks": "129410379000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/12 18:45",
+      "ok": true,
+      "ticks": "129725739000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/13 18:45",
+      "ok": true,
+      "ticks": "130041963000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/14 18:45",
+      "ok": true,
+      "ticks": "130357323000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/15 18:45",
+      "ok": true,
+      "ticks": "130672683000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/16 18:45",
+      "ok": true,
+      "ticks": "130988043000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/17 18:45",
+      "ok": true,
+      "ticks": "131304267000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/18 18:45",
+      "ok": true,
+      "ticks": "131619627000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/19 18:45",
+      "ok": true,
+      "ticks": "131934987000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/20 18:45",
+      "ok": true,
+      "ticks": "132250347000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/21 18:45",
+      "ok": true,
+      "ticks": "132566571000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/22 18:45",
+      "ok": true,
+      "ticks": "132881931000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/23 18:45",
+      "ok": true,
+      "ticks": "133197291000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/24 18:45",
+      "ok": true,
+      "ticks": "133512651000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/25 18:45",
+      "ok": true,
+      "ticks": "133828875000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/27 18:45",
+      "ok": true,
+      "ticks": "134459595000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/28 18:45",
+      "ok": true,
+      "ticks": "134774955000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/29 18:45",
+      "ok": true,
+      "ticks": "135091179000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/30 18:45",
+      "ok": true,
+      "ticks": "135406539000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/31 18:45",
+      "ok": true,
+      "ticks": "135721899000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/32 18:45",
+      "ok": true,
+      "ticks": "136037259000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/33 18:45",
+      "ok": true,
+      "ticks": "136353483000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/34 18:45",
+      "ok": true,
+      "ticks": "136668843000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/35 18:45",
+      "ok": true,
+      "ticks": "136984203000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/36 18:45",
+      "ok": true,
+      "ticks": "137299563000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/37 18:45",
+      "ok": true,
+      "ticks": "137615787000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/38 18:45",
+      "ok": true,
+      "ticks": "137931147000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/39 18:45",
+      "ok": true,
+      "ticks": "138246507000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/40 18:45",
+      "ok": true,
+      "ticks": "138561867000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/41 18:45",
+      "ok": true,
+      "ticks": "138878091000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/42 18:45",
+      "ok": true,
+      "ticks": "139193451000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/43 18:45",
+      "ok": true,
+      "ticks": "139508811000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/44 18:45",
+      "ok": true,
+      "ticks": "139824171000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/45 18:45",
+      "ok": true,
+      "ticks": "140140395000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/46 18:45",
+      "ok": true,
+      "ticks": "140455755000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/47 18:45",
+      "ok": true,
+      "ticks": "140771115000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/48 18:45",
+      "ok": true,
+      "ticks": "141086475000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/49 18:45",
+      "ok": true,
+      "ticks": "141402699000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/51 18:45",
+      "ok": true,
+      "ticks": "110475819000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/52 18:45",
+      "ok": true,
+      "ticks": "110791179000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/53 18:45",
+      "ok": true,
+      "ticks": "111107403000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/54 18:45",
+      "ok": true,
+      "ticks": "111422763000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/55 18:45",
+      "ok": true,
+      "ticks": "111738123000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/56 18:45",
+      "ok": true,
+      "ticks": "112053483000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/57 18:45",
+      "ok": true,
+      "ticks": "112369707000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/58 18:45",
+      "ok": true,
+      "ticks": "112685067000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/59 18:45",
+      "ok": true,
+      "ticks": "113000427000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/60 18:45",
+      "ok": true,
+      "ticks": "113315787000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/61 18:45",
+      "ok": true,
+      "ticks": "113632011000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/62 18:45",
+      "ok": true,
+      "ticks": "113947371000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/63 18:45",
+      "ok": true,
+      "ticks": "114262731000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/64 18:45",
+      "ok": true,
+      "ticks": "114578091000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/65 18:45",
+      "ok": true,
+      "ticks": "114894315000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/66 18:45",
+      "ok": true,
+      "ticks": "115209675000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/67 18:45",
+      "ok": true,
+      "ticks": "115525035000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/68 18:45",
+      "ok": true,
+      "ticks": "115840395000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/69 18:45",
+      "ok": true,
+      "ticks": "116156619000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/70 18:45",
+      "ok": true,
+      "ticks": "116471979000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/71 18:45",
+      "ok": true,
+      "ticks": "116787339000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/72 18:45",
+      "ok": true,
+      "ticks": "117102699000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/73 18:45",
+      "ok": true,
+      "ticks": "117418923000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/74 18:45",
+      "ok": true,
+      "ticks": "117734283000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/75 18:45",
+      "ok": true,
+      "ticks": "118049643000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/76 18:45",
+      "ok": true,
+      "ticks": "118365003000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/77 18:45",
+      "ok": true,
+      "ticks": "118681227000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/78 18:45",
+      "ok": true,
+      "ticks": "118996587000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/79 18:45",
+      "ok": true,
+      "ticks": "119311947000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/80 18:45",
+      "ok": true,
+      "ticks": "119627307000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/81 18:45",
+      "ok": true,
+      "ticks": "119943531000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/82 18:45",
+      "ok": true,
+      "ticks": "120258891000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/83 18:45",
+      "ok": true,
+      "ticks": "120574251000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/84 18:45",
+      "ok": true,
+      "ticks": "120889611000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/85 18:45",
+      "ok": true,
+      "ticks": "121205835000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/86 18:45",
+      "ok": true,
+      "ticks": "121521195000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/87 18:45",
+      "ok": true,
+      "ticks": "121836555000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/88 18:45",
+      "ok": true,
+      "ticks": "122151915000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/89 18:45",
+      "ok": true,
+      "ticks": "122468139000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/90 18:45",
+      "ok": true,
+      "ticks": "122783499000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/91 18:45",
+      "ok": true,
+      "ticks": "123098859000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/92 18:45",
+      "ok": true,
+      "ticks": "123414219000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/93 18:45",
+      "ok": true,
+      "ticks": "123730443000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/94 18:45",
+      "ok": true,
+      "ticks": "124045803000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/95 18:45",
+      "ok": true,
+      "ticks": "124361163000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/96 18:45",
+      "ok": true,
+      "ticks": "124676523000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/97 18:45",
+      "ok": true,
+      "ticks": "124992747000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/98 18:45",
+      "ok": true,
+      "ticks": "125308107000000000",
+      "error": null
+    },
+    {
+      "culture": "bn-BD",
+      "input": "01/02/99 18:45",
+      "ok": true,
+      "ticks": "125623467000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "-37049362800000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "-37032120000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "27.08.2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "27/08/2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "120574251000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "128148075000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "-37031444988765433",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "-37031444988765432",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "-37031444988765432",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "-37031444980000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "-42455466000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "-42286986000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "th-TH",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2479113863999999999",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "October 27, 2026 18:45",
+      "ok": true,
+      "ticks": "-36978741000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "27 August 2026 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026 August 27 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026/08/27 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026.08.27 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "27 ao\u00FBt 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27T18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27t18:45:00z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:00 \u002B02:00",
+      "ok": true,
+      "ticks": "-37031301000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18:45:00Z",
+      "ok": true,
+      "ticks": "-37031229000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 6:45PM",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 6:45 PM",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27 18 : 45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026 - 08 - 27 18:45",
+      "ok": true,
+      "ticks": "-37031445000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "Thursday, August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "Friday, August 27, 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "2026-08-27T18:45:60Z",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/00 18:45",
+      "ok": true,
+      "ticks": "112369707000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/01 18:45",
+      "ok": true,
+      "ticks": "112685067000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/02 18:45",
+      "ok": true,
+      "ticks": "113000427000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/03 18:45",
+      "ok": true,
+      "ticks": "113315787000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/04 18:45",
+      "ok": true,
+      "ticks": "113632011000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/05 18:45",
+      "ok": true,
+      "ticks": "113947371000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/06 18:45",
+      "ok": true,
+      "ticks": "114262731000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/07 18:45",
+      "ok": true,
+      "ticks": "114578091000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/08 18:45",
+      "ok": true,
+      "ticks": "114894315000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/09 18:45",
+      "ok": true,
+      "ticks": "115209675000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/10 18:45",
+      "ok": true,
+      "ticks": "115525035000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/11 18:45",
+      "ok": true,
+      "ticks": "115840395000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/12 18:45",
+      "ok": true,
+      "ticks": "116156619000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/13 18:45",
+      "ok": true,
+      "ticks": "116471979000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/14 18:45",
+      "ok": true,
+      "ticks": "116787339000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/15 18:45",
+      "ok": true,
+      "ticks": "117102699000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/16 18:45",
+      "ok": true,
+      "ticks": "117418923000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/17 18:45",
+      "ok": true,
+      "ticks": "117734283000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/18 18:45",
+      "ok": true,
+      "ticks": "118049643000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/19 18:45",
+      "ok": true,
+      "ticks": "118365003000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/20 18:45",
+      "ok": true,
+      "ticks": "118681227000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/21 18:45",
+      "ok": true,
+      "ticks": "118996587000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/22 18:45",
+      "ok": true,
+      "ticks": "119311947000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/23 18:45",
+      "ok": true,
+      "ticks": "119627307000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/24 18:45",
+      "ok": true,
+      "ticks": "119943531000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/25 18:45",
+      "ok": true,
+      "ticks": "120258891000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "120574251000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/27 18:45",
+      "ok": true,
+      "ticks": "120889611000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/28 18:45",
+      "ok": true,
+      "ticks": "121205835000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/29 18:45",
+      "ok": true,
+      "ticks": "121521195000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/30 18:45",
+      "ok": true,
+      "ticks": "121836555000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/31 18:45",
+      "ok": true,
+      "ticks": "122151915000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/32 18:45",
+      "ok": true,
+      "ticks": "122468139000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/33 18:45",
+      "ok": true,
+      "ticks": "122783499000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/34 18:45",
+      "ok": true,
+      "ticks": "123098859000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/35 18:45",
+      "ok": true,
+      "ticks": "123414219000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/36 18:45",
+      "ok": true,
+      "ticks": "123730443000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/37 18:45",
+      "ok": true,
+      "ticks": "124045803000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/38 18:45",
+      "ok": true,
+      "ticks": "124361163000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/39 18:45",
+      "ok": true,
+      "ticks": "124676523000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/40 18:45",
+      "ok": true,
+      "ticks": "124992747000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/41 18:45",
+      "ok": true,
+      "ticks": "125308107000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/42 18:45",
+      "ok": true,
+      "ticks": "125623467000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/43 18:45",
+      "ok": true,
+      "ticks": "125938827000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/44 18:45",
+      "ok": true,
+      "ticks": "126255051000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/45 18:45",
+      "ok": true,
+      "ticks": "126570411000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/46 18:45",
+      "ok": true,
+      "ticks": "126885771000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/47 18:45",
+      "ok": true,
+      "ticks": "127201131000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/48 18:45",
+      "ok": true,
+      "ticks": "127517355000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/49 18:45",
+      "ok": true,
+      "ticks": "127832715000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "128148075000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/51 18:45",
+      "ok": true,
+      "ticks": "128463435000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/52 18:45",
+      "ok": true,
+      "ticks": "128779659000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/53 18:45",
+      "ok": true,
+      "ticks": "129095019000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/54 18:45",
+      "ok": true,
+      "ticks": "129410379000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/55 18:45",
+      "ok": true,
+      "ticks": "129725739000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/56 18:45",
+      "ok": true,
+      "ticks": "130041963000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/57 18:45",
+      "ok": true,
+      "ticks": "130357323000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/58 18:45",
+      "ok": true,
+      "ticks": "130672683000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/59 18:45",
+      "ok": true,
+      "ticks": "130988043000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/60 18:45",
+      "ok": true,
+      "ticks": "131304267000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/61 18:45",
+      "ok": true,
+      "ticks": "131619627000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/62 18:45",
+      "ok": true,
+      "ticks": "131934987000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/63 18:45",
+      "ok": true,
+      "ticks": "132250347000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/64 18:45",
+      "ok": true,
+      "ticks": "132566571000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/65 18:45",
+      "ok": true,
+      "ticks": "132881931000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/66 18:45",
+      "ok": true,
+      "ticks": "133197291000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/67 18:45",
+      "ok": true,
+      "ticks": "133512651000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/68 18:45",
+      "ok": true,
+      "ticks": "133828875000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/69 18:45",
+      "ok": true,
+      "ticks": "134144235000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/70 18:45",
+      "ok": true,
+      "ticks": "134459595000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/71 18:45",
+      "ok": true,
+      "ticks": "134774955000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/72 18:45",
+      "ok": true,
+      "ticks": "135091179000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/73 18:45",
+      "ok": true,
+      "ticks": "135406539000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/74 18:45",
+      "ok": true,
+      "ticks": "135721899000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/75 18:45",
+      "ok": true,
+      "ticks": "136037259000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/76 18:45",
+      "ok": true,
+      "ticks": "136353483000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/77 18:45",
+      "ok": true,
+      "ticks": "136668843000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/78 18:45",
+      "ok": true,
+      "ticks": "136984203000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/79 18:45",
+      "ok": true,
+      "ticks": "137299563000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/80 18:45",
+      "ok": true,
+      "ticks": "137615787000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/81 18:45",
+      "ok": true,
+      "ticks": "137931147000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/82 18:45",
+      "ok": true,
+      "ticks": "138246507000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/83 18:45",
+      "ok": true,
+      "ticks": "138561867000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/84 18:45",
+      "ok": true,
+      "ticks": "138878091000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/85 18:45",
+      "ok": true,
+      "ticks": "139193451000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/86 18:45",
+      "ok": true,
+      "ticks": "139508811000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/87 18:45",
+      "ok": true,
+      "ticks": "139824171000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/88 18:45",
+      "ok": true,
+      "ticks": "140140395000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/89 18:45",
+      "ok": true,
+      "ticks": "140455755000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/90 18:45",
+      "ok": true,
+      "ticks": "140771115000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/91 18:45",
+      "ok": true,
+      "ticks": "141086475000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/92 18:45",
+      "ok": true,
+      "ticks": "141402699000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/93 18:45",
+      "ok": true,
+      "ticks": "110160459000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/94 18:45",
+      "ok": true,
+      "ticks": "110475819000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/95 18:45",
+      "ok": true,
+      "ticks": "110791179000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/96 18:45",
+      "ok": true,
+      "ticks": "111107403000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/97 18:45",
+      "ok": true,
+      "ticks": "111422763000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/98 18:45",
+      "ok": true,
+      "ticks": "111738123000000000",
+      "error": null
+    },
+    {
+      "culture": "th-TH",
+      "input": "01/02/99 18:45",
+      "ok": true,
+      "ticks": "112053483000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": null,
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "\u2014",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "  \u2014  ",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "invalid",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27  18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-8-7 1:02",
+      "ok": true,
+      "ticks": "134305165200000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27",
+      "ok": true,
+      "ticks": "134322408000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "8/27/2026 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "27.08.2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "27/08/2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "Aug 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "127550187000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "134899371000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27T18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27T18:45:00\u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.1234567",
+      "ok": true,
+      "ticks": "134323083011234567",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.12345675",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.12345685",
+      "ok": true,
+      "ticks": "134323083011234568",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:01.999999999",
+      "ok": true,
+      "ticks": "134323083020000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2009-06-19 23:30",
+      "ok": true,
+      "ticks": "128899062000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2009-12-31 23:30",
+      "ok": true,
+      "ticks": "129067542000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "0001-01-01 00:00",
+      "ok": false,
+      "ticks": null,
+      "error": "ArgumentOutOfRangeException"
+    },
+    {
+      "culture": "ar-SA",
+      "input": "9999-12-31 23:59:59.9999999",
+      "ok": true,
+      "ticks": "2650467527999999999",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-02-29 12:00",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "\u09E8\u09ED-\u09E6\u09EE-\u09E8\u09E6\u09E8\u09EC \u09E7\u09EE:\u09EA\u09EB",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "October 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134375787000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "27 August 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026 August 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026/08/27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026.08.27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "27 ao\u00FBt 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27T18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27t18:45:00z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:00 \u002B02:00",
+      "ok": true,
+      "ticks": "134323227000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18:45:00Z",
+      "ok": true,
+      "ticks": "134323299000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 6:45PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 6:45 PM",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27 18 : 45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026 - 08 - 27 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "Thursday, August 27, 2026 18:45",
+      "ok": true,
+      "ticks": "134323083000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "Friday, August 27, 2026 18:45",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "2026-08-27T18:45:60Z",
+      "ok": false,
+      "ticks": null,
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/00 18:45",
+      "ok": true,
+      "ticks": "119590155000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/01 18:45",
+      "ok": true,
+      "ticks": "119896011000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/02 18:45",
+      "ok": true,
+      "ticks": "120201867000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/03 18:45",
+      "ok": true,
+      "ticks": "120507723000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/04 18:45",
+      "ok": true,
+      "ticks": "120813579000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/05 18:45",
+      "ok": true,
+      "ticks": "121120299000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/06 18:45",
+      "ok": true,
+      "ticks": "121427019000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/07 18:45",
+      "ok": true,
+      "ticks": "121732875000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/08 18:45",
+      "ok": true,
+      "ticks": "122039595000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/09 18:45",
+      "ok": true,
+      "ticks": "122345451000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/10 18:45",
+      "ok": true,
+      "ticks": "122651307000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/11 18:45",
+      "ok": true,
+      "ticks": "122957163000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/12 18:45",
+      "ok": true,
+      "ticks": "123263883000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/13 18:45",
+      "ok": true,
+      "ticks": "123569739000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/14 18:45",
+      "ok": true,
+      "ticks": "123876459000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/15 18:45",
+      "ok": true,
+      "ticks": "124182315000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/16 18:45",
+      "ok": true,
+      "ticks": "124489035000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/17 18:45",
+      "ok": true,
+      "ticks": "124794891000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/18 18:45",
+      "ok": true,
+      "ticks": "125100747000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/19 18:45",
+      "ok": true,
+      "ticks": "125406603000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/20 18:45",
+      "ok": true,
+      "ticks": "125713323000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/21 18:45",
+      "ok": true,
+      "ticks": "126020043000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/22 18:45",
+      "ok": true,
+      "ticks": "126326763000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/23 18:45",
+      "ok": true,
+      "ticks": "126632619000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/24 18:45",
+      "ok": true,
+      "ticks": "126938475000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/25 18:45",
+      "ok": true,
+      "ticks": "127244331000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/26 18:45",
+      "ok": true,
+      "ticks": "127550187000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/27 18:45",
+      "ok": true,
+      "ticks": "127856907000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/28 18:45",
+      "ok": true,
+      "ticks": "128163627000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/29 18:45",
+      "ok": true,
+      "ticks": "128469483000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/30 18:45",
+      "ok": true,
+      "ticks": "128775339000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/31 18:45",
+      "ok": true,
+      "ticks": "129081195000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/32 18:45",
+      "ok": true,
+      "ticks": "129387051000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/33 18:45",
+      "ok": true,
+      "ticks": "129693771000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/34 18:45",
+      "ok": true,
+      "ticks": "129999627000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/35 18:45",
+      "ok": true,
+      "ticks": "130306347000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/36 18:45",
+      "ok": true,
+      "ticks": "130612203000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/37 18:45",
+      "ok": true,
+      "ticks": "130918923000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/38 18:45",
+      "ok": true,
+      "ticks": "131224779000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/39 18:45",
+      "ok": true,
+      "ticks": "131530635000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/40 18:45",
+      "ok": true,
+      "ticks": "131836491000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/41 18:45",
+      "ok": true,
+      "ticks": "132143211000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/42 18:45",
+      "ok": true,
+      "ticks": "132449067000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/43 18:45",
+      "ok": true,
+      "ticks": "132755787000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/44 18:45",
+      "ok": true,
+      "ticks": "133061643000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/45 18:45",
+      "ok": true,
+      "ticks": "133367499000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/46 18:45",
+      "ok": true,
+      "ticks": "133673355000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/47 18:45",
+      "ok": true,
+      "ticks": "133980075000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/48 18:45",
+      "ok": true,
+      "ticks": "134285931000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/49 18:45",
+      "ok": true,
+      "ticks": "134592651000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/50 18:45",
+      "ok": true,
+      "ticks": "134899371000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/51 18:45",
+      "ok": true,
+      "ticks": "135205227000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/52 18:45",
+      "ok": true,
+      "ticks": "104893515000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/53 18:45",
+      "ok": true,
+      "ticks": "105199371000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/54 18:45",
+      "ok": true,
+      "ticks": "105505227000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/55 18:45",
+      "ok": true,
+      "ticks": "105811947000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/56 18:45",
+      "ok": true,
+      "ticks": "106118667000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/57 18:45",
+      "ok": true,
+      "ticks": "106424523000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/58 18:45",
+      "ok": true,
+      "ticks": "106731243000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/59 18:45",
+      "ok": true,
+      "ticks": "107037099000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/60 18:45",
+      "ok": true,
+      "ticks": "107342955000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/61 18:45",
+      "ok": true,
+      "ticks": "107648811000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/62 18:45",
+      "ok": true,
+      "ticks": "107954667000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/63 18:45",
+      "ok": true,
+      "ticks": "108261387000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/64 18:45",
+      "ok": true,
+      "ticks": "108568107000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/65 18:45",
+      "ok": true,
+      "ticks": "108873963000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/66 18:45",
+      "ok": true,
+      "ticks": "109179819000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/67 18:45",
+      "ok": true,
+      "ticks": "109485675000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/68 18:45",
+      "ok": true,
+      "ticks": "109791531000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/69 18:45",
+      "ok": true,
+      "ticks": "110098251000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/70 18:45",
+      "ok": true,
+      "ticks": "110404107000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/71 18:45",
+      "ok": true,
+      "ticks": "110710827000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/72 18:45",
+      "ok": true,
+      "ticks": "111016683000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/73 18:45",
+      "ok": true,
+      "ticks": "111323403000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/74 18:45",
+      "ok": true,
+      "ticks": "111629259000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/75 18:45",
+      "ok": true,
+      "ticks": "111935115000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/76 18:45",
+      "ok": true,
+      "ticks": "112240971000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/77 18:45",
+      "ok": true,
+      "ticks": "112547691000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/78 18:45",
+      "ok": true,
+      "ticks": "112854411000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/79 18:45",
+      "ok": true,
+      "ticks": "113160267000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/80 18:45",
+      "ok": true,
+      "ticks": "113466123000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/81 18:45",
+      "ok": true,
+      "ticks": "113771979000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/82 18:45",
+      "ok": true,
+      "ticks": "114077835000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/83 18:45",
+      "ok": true,
+      "ticks": "114384555000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/84 18:45",
+      "ok": true,
+      "ticks": "114691275000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/85 18:45",
+      "ok": true,
+      "ticks": "114997131000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/86 18:45",
+      "ok": true,
+      "ticks": "115303851000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/87 18:45",
+      "ok": true,
+      "ticks": "115609707000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/88 18:45",
+      "ok": true,
+      "ticks": "115915563000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/89 18:45",
+      "ok": true,
+      "ticks": "116221419000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/90 18:45",
+      "ok": true,
+      "ticks": "116528139000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/91 18:45",
+      "ok": true,
+      "ticks": "116833995000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/92 18:45",
+      "ok": true,
+      "ticks": "117140715000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/93 18:45",
+      "ok": true,
+      "ticks": "117447435000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/94 18:45",
+      "ok": true,
+      "ticks": "117753291000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/95 18:45",
+      "ok": true,
+      "ticks": "118059147000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/96 18:45",
+      "ok": true,
+      "ticks": "118365003000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/97 18:45",
+      "ok": true,
+      "ticks": "118670859000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/98 18:45",
+      "ok": true,
+      "ticks": "118977579000000000",
+      "error": null
+    },
+    {
+      "culture": "ar-SA",
+      "input": "01/02/99 18:45",
+      "ok": true,
+      "ticks": "119283435000000000",
+      "error": null
+    }
+  ]
+}

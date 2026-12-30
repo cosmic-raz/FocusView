@@ -1,0 +1,3958 @@
+{
+  "reference": "020831ed3254c1b60ac652f96bedd3c50aab40b0",
+  "cases": [
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2147483648,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -7,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -4,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -3,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -2,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": -1,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 0,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 1,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 3,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 4,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 7,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "R",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "F",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": false,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "R",
+      "turns": 0,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "F",
+      "turns": 1,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "RF",
+      "turns": 0,
+      "flip": false,
+      "identity": true,
+      "operations": [],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "FR",
+      "turns": 2,
+      "flip": false,
+      "identity": false,
+      "operations": [
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "RRRR",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "FF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "RFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "RFFR",
+      "turns": 1,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "FFRRR",
+      "turns": 2,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 7,
+      "height": 5
+    },
+    {
+      "initial_turns": 2147483647,
+      "initial_flip": true,
+      "sequence": "RFRFRFRF",
+      "turns": 3,
+      "flip": true,
+      "identity": false,
+      "operations": [
+        "FlipHorizontalOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation",
+        "RotateClockwiseOperation"
+      ],
+      "width": 5,
+      "height": 7
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[package]
+name = "focusview-model-http"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Explicit bounded HTTPS model transport, separate from model storage"
+
+[dependencies]
+focusview-models = { path = "../focusview-models" }
+focusview-model-package = { path = "../focusview-model-package" }
+url = "=2.5.8"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Networking_WinHttp"] }
+
+[dev-dependencies]
+sha2 = "0.10"
+serde_json = "=1.0.149"

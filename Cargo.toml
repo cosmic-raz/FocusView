@@ -1,0 +1,109 @@
+[package]
+name = "focusview-rust"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.95"
+description = "FocusView — fast native Windows image, video, and audio viewer, editor, and AI workspace"
+license = "GPL-3.0-only"
+repository = "https://github.com/cosmic-raz/FocusView"
+publish = false
+
+[[bin]]
+name = "FocusView"
+path = "src/main.rs"
+
+[workspace]
+exclude = ["third_party/turbojpeg-sys", "third_party/eframe"]
+
+members = ["crates/focusview-metadata-edit", "crates/focusview-external-windows", "crates/focusview-external-apps", "crates/focusview-collation", "crates/focusview-installer", "crates/focusview-slideshow-io", "crates/focusview-slideshow", "crates/focusview-ordering", "crates/focusview-agent", "crates/focusview-associations", "crates/focusview-cloud-windows", "crates/focusview-cloud", "crates/focusview-components-windows", "crates/focusview-filmstrip-component", "crates/focusview-media", "crates/focusview-component-abi", "crates/focusview-components", "crates/focusview-library", "crates/focusview-library-watch", "crates/focusview-metadata", "crates/focusview-storage", "crates/focusview-analysis", "crates/focusview-ocr-windows", "crates/focusview-similarity", "crates/focusview-models", "crates/focusview-semantic", "crates/focusview-onnx", "crates/focusview-raster", "crates/focusview-clip", "crates/focusview-semantic-index", "crates/focusview-matte", "crates/focusview-background", "crates/focusview-upscale", "crates/focusview-image-output", "crates/focusview-erase", "crates/focusview-model-http", "crates/focusview-file-identity", "crates/focusview-model-package", "crates/focusview-metadata-windows", "crates/focusview-edit"]
+default-members = ["crates/focusview-metadata-edit", "crates/focusview-external-windows", "crates/focusview-external-apps", "crates/focusview-collation", "crates/focusview-installer", "crates/focusview-slideshow-io", "crates/focusview-slideshow", "crates/focusview-ordering", "crates/focusview-agent", "crates/focusview-associations", "crates/focusview-cloud-windows", "crates/focusview-cloud", "crates/focusview-components-windows", "crates/focusview-filmstrip-component", "crates/focusview-media", "crates/focusview-component-abi", ".", "crates/focusview-components", "crates/focusview-library", "crates/focusview-library-watch", "crates/focusview-metadata", "crates/focusview-storage", "crates/focusview-analysis", "crates/focusview-ocr-windows", "crates/focusview-similarity", "crates/focusview-models", "crates/focusview-semantic", "crates/focusview-onnx", "crates/focusview-raster", "crates/focusview-clip", "crates/focusview-semantic-index", "crates/focusview-matte", "crates/focusview-background", "crates/focusview-upscale", "crates/focusview-image-output", "crates/focusview-erase", "crates/focusview-model-http", "crates/focusview-file-identity", "crates/focusview-model-package", "crates/focusview-metadata-windows", "crates/focusview-edit"]
+resolver = "3"
+
+[dependencies]
+focusview-file-identity = { path = "crates/focusview-file-identity" }
+focusview-media = { path = "crates/focusview-media" }
+focusview-metadata-edit = { path = "crates/focusview-metadata-edit" }
+focusview-external-apps = { path = "crates/focusview-external-apps" }
+focusview-external-windows = { path = "crates/focusview-external-windows" }
+focusview-collation = { path = "crates/focusview-collation" }
+focusview-slideshow-io = { path = "crates/focusview-slideshow-io" }
+focusview-slideshow = { path = "crates/focusview-slideshow" }
+focusview-ordering = { path = "crates/focusview-ordering" }
+focusview-associations = { path = "crates/focusview-associations" }
+focusview-agent = { path = "crates/focusview-agent" }
+focusview-cloud = { path = "crates/focusview-cloud" }
+focusview-cloud-windows = { path = "crates/focusview-cloud-windows" }
+serde_json = "=1.0.149"
+focusview-components = { path = "crates/focusview-components" }
+focusview-components-windows = { path = "crates/focusview-components-windows" }
+focusview-raster = { path = "crates/focusview-raster" }
+focusview-edit = { path = "crates/focusview-edit" }
+focusview-image-output = { path = "crates/focusview-image-output" }
+chrono = { version = "=0.4.45", default-features = false, features = ["std", "clock"] }
+focusview-library = { path = "crates/focusview-library" }
+focusview-analysis = { path = "crates/focusview-analysis" }
+focusview-ocr-windows = { path = "crates/focusview-ocr-windows" }
+focusview-similarity = { path = "crates/focusview-similarity" }
+focusview-models = { path = "crates/focusview-models" }
+focusview-model-http = { path = "crates/focusview-model-http" }
+focusview-model-package = { path = "crates/focusview-model-package" }
+focusview-metadata-windows = { path = "crates/focusview-metadata-windows" }
+focusview-clip = { path = "crates/focusview-clip" }
+focusview-semantic-index = { path = "crates/focusview-semantic-index" }
+focusview-semantic = { path = "crates/focusview-semantic" }
+focusview-onnx = { path = "crates/focusview-onnx" }
+focusview-background = { path = "crates/focusview-background" }
+focusview-upscale = { path = "crates/focusview-upscale" }
+focusview-erase = { path = "crates/focusview-erase" }
+focusview-matte = { path = "crates/focusview-matte" }
+focusview-library-watch = { path = "crates/focusview-library-watch" }
+eframe = { version = "=0.36.2", default-features = false, features = ["accesskit", "default_fonts", "wgpu"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp", "tiff", "ico"] }
+rfd = "0.15"
+ron = "=0.12.2"
+focusview-storage = { path = "crates/focusview-storage" }
+serde = { version = "1", features = ["derive"] }
+notify = "=8.2.0"
+sha2 = "0.10"
+png = "0.18"
+tiny-skia = { version = "=0.11.4", default-features = false, features = ["std", "simd"] }
+moxcms = "=0.8.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+
+[target.'cfg(windows)'.dependencies]
+winit = { version = "=0.30.13", default-features = false }
+raw-window-handle = "=0.6.2"
+windows = { version = "=0.62.2", features = ["Foundation", "UI_ViewManagement", "Graphics_Imaging", "Graphics_DirectX_Direct3D11", "Storage", "Storage_Streams", "Devices_Enumeration", "Media", "Media_Playback", "Storage_FileProperties", "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi", "Win32_System_WinRT_Direct3D11", "Win32_System_WinRT_Media", "Win32_System_WinRT", "Win32_Foundation", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Ole", "Win32_System_Registry", "Win32_System_Variant", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_Storage_FileSystem"] }
+windows-future = "=0.3.2"
+windows-collections = "=0.3.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 8
+strip = "symbols"
+
+[dev-dependencies]
+# Retain the credential-memory privacy regression with an independent serializer.
+egui = { version = "=0.36.2", features = ["persistence"] }
+base64 = "=0.22.1"
+serde_json = "=1.0.149"
+gif = "=0.14.2"
+
+[target.'cfg(windows)'.dev-dependencies]
+windows = { version = "=0.62.2", features = ["Win32_System_Com_StructuredStorage"] }
+
+[profile.dev]
+# Keep local Windows codec/graphics verification within the laptop disk budget.
+debug = 1
+
+[profile.dev.package.rav1d]
+opt-level = 2
+debug = false
+
+[patch.crates-io]
+# Refresh upstream native source bundle; preserve reviewed upstream bindings.
+turbojpeg-sys = { path = "third_party/turbojpeg-sys" }
+
+# Initialize native accessibility for WGPU secondary viewports.
+eframe = { path = "third_party/eframe" }

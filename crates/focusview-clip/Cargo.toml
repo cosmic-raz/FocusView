@@ -1,0 +1,18 @@
+[package]
+name = "focusview-clip"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Lazy worker-local CLIP encoder and image tensor adapter; no GUI/transport/index activation"
+[dependencies]
+focusview-analysis = { path = "../focusview-analysis" }
+focusview-raster = { path = "../focusview-raster" }
+focusview-models = { path = "../focusview-models" }
+focusview-semantic = { path = "../focusview-semantic" }
+focusview-onnx = { path = "../focusview-onnx" }
+[dev-dependencies]
+serde_json = "=1.0.149"
+serde = { version = "=1.0.229", features = ["derive"] }
+sha2 = "0.10"

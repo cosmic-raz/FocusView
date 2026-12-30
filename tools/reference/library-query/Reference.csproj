@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryQueryEngine.cs" Link="Original/QueryEngine.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryQueryOptions.cs" Link="Original/QueryOptions.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryMediaEntry.cs" Link="Original/MediaEntry.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryCatalogSnapshot.cs" Link="Original/Snapshot.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryAlbum.cs" Link="Original/Album.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryMetadataUpdate.cs" Link="Original/MetadataUpdate.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryLocation.cs" Link="Original/Location.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Session/MediaFormatRegistry.cs" Link="Original/Formats.cs" />
+    <Compile Include="$(ReferenceRoot)/src/FocusView.Core/Session/NaturalFileNameComparer.cs" Link="Original/Natural.cs" />
+  </ItemGroup>
+  <Target Name="RequireReference" BeforeTargets="CoreCompile"><Error Condition="'$(ReferenceRoot)' == ''" Text="Pass immutable ReferenceRoot." /></Target>
+</Project>

@@ -1,0 +1,65 @@
+{
+  "source": "020831ed3254c1b60ac652f96bedd3c50aab40b0",
+  "scope": "Actual original settings normalizer, synthetic strings only; Rust retains stricter absolute/NUL-safe lexical admission and existing4MiB publication limit",
+  "coreSha256": "96F69C3D4355046AE0F56AF6B4BC6ECCC5FA0B68FFEF911566E7F80691297C8E",
+  "cases": [
+    {
+      "id": "empty",
+      "input": [],
+      "output": []
+    },
+    {
+      "id": "trim-first-distinct",
+      "input": [
+        "  C:\\Favorites\\A.png  ",
+        "c:\\favorites\\a.PNG",
+        "C:\\Favorites\\B.png",
+        " ",
+        "C:\\Favorites\\A.png"
+      ],
+      "output": [
+        "C:\\Favorites\\A.png",
+        "C:\\Favorites\\B.png"
+      ]
+    },
+    {
+      "id": "ordinal-unicode",
+      "input": [
+        "C:\\Favorites\\ß.png",
+        "C:\\Favorites\\SS.png",
+        "C:\\Favorites\\K.png",
+        "C:\\Favorites\\K.png",
+        "c:\\favorites\\k.PNG",
+        "C:\\Favorites\\σ.png",
+        "C:\\Favorites\\Σ.png",
+        "C:\\Favorites\\বাংলা.png"
+      ],
+      "output": [
+        "C:\\Favorites\\ß.png",
+        "C:\\Favorites\\SS.png",
+        "C:\\Favorites\\K.png",
+        "C:\\Favorites\\K.png",
+        "C:\\Favorites\\σ.png",
+        "C:\\Favorites\\বাংলা.png"
+      ]
+    },
+    {
+      "id": "reference-broader-path-admission",
+      "input": [
+        "relative.png",
+        "C:\\Favorites\\nul\u0000.png"
+      ],
+      "output": [
+        "relative.png",
+        "C:\\Favorites\\nul\u0000.png"
+      ]
+    }
+  ],
+  "capacity": {
+    "count": 250000,
+    "first": "C:\\Favorites\\duplicate.png",
+    "second": "C:\\Favorites\\0.png",
+    "last": "C:\\Favorites\\249998.png"
+  },
+  "oracle_sha256": "7a103f3489c390527c6497179a80b8a7e421fa504e95324a98cf51c8daf0b401"
+}

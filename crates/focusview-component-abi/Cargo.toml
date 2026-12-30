@@ -1,0 +1,8 @@
+[package]
+name = "focusview-component-abi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Fixed C ABI for the separately shipped official Filmstrip component"

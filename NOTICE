@@ -1,0 +1,94 @@
+FocusView
+Copyright 2026 cosmic-raz and the FocusView contributors
+
+FocusView is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, version 3 of the License only (SPDX: GPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License in LICENSE for full
+details.
+
+--------------------------------------------------------------------------------
+Derived and vendored components
+--------------------------------------------------------------------------------
+
+The repository contains, or derives from, the components below. Full licence
+texts are retained under third_party/ and indexed in THIRD-PARTY-NOTICES.md.
+Where a file was adapted from upstream source, the file header identifies the
+upstream project, the copyright holder and the nature of the change.
+
+eframe 0.36.2 — vendored and modified
+  Licence: MIT OR Apache-2.0 (upstream terms retained in third_party/eframe/)
+  Location: third_party/eframe/
+  The modifications are described in third_party/eframe/SOURCE.md.
+
+turbojpeg-sys 1.2.0 bindings — vendored, unmodified
+  Licence: MIT OR Unlicense (third_party/turbojpeg-sys/LICENSE, UNLICENSE)
+  Location: third_party/turbojpeg-sys/
+
+libjpeg-turbo 3.2.1 source release — vendored, unmodified
+  Licence: BSD-3-Clause and IJG (third_party/libjpeg-turbo-LICENSE.md,
+           third_party/libjpeg-turbo-README.ijg)
+  Location: third_party/turbojpeg-sys/libjpeg-turbo-3.2.1.tar.gz
+  This software is based in part on the work of the Independent JPEG Group.
+
+ImageMagick 7.1.2-29 — adapted into Rust, modified
+  Licence: ImageMagick License (third_party/ImageMagick-LICENSE.txt,
+           third_party/ImageMagick-NOTICE.txt)
+  Location: crates/focusview-raster/src/color.rs, gaussian.rs, resize.rs
+  Copyright @ 1999 ImageMagick Studio LLC. Original software design: Cristy.
+  Resampling, channel composition, Gaussian kernel and convolution arithmetic
+  are adapted from the upstream MagickCore sources named in those file headers.
+  This software is not endorsed by, and is not a product of, ImageMagick Studio
+  LLC. No ImageMagick binary or runtime is linked or distributed.
+
+.NET runtime 8.0.30 — adapted into Rust, modified
+  Licence: MIT (third_party/dotnet-LICENSE.txt,
+           third_party/dotnet-runtime8-collation-LICENSE.txt)
+  Location: crates/focusview-collation/src/rules.rs,
+            crates/focusview-semantic/src/text.rs, entities.rs, dotnet_tables.rs
+  Copyright (c) .NET Foundation and Contributors.
+  Includes Unicode data derived from Unicode, Inc. material under the Unicode
+  terms of use; see third_party/dotnet-THIRD-PARTY-NOTICES.txt.
+
+--------------------------------------------------------------------------------
+Dependencies resolved at build time
+--------------------------------------------------------------------------------
+
+Cargo.lock pins the complete dependency graph. All compiled Rust dependencies
+are compatible with GPL-3.0-only (including permissive MIT/Apache-2.0/BSD/ISC
+crates and unmodified MPL-2.0 dependencies):
+
+avif-parse 2.1.0 — MPL-2.0, used unmodified
+  Corresponding source is available from the crates.io 2.1.0 source package
+  (third_party/avif-parse-LICENSE.txt). Distributors of binaries must preserve
+  the notice and make that dependency's source available under the MPL.
+
+--------------------------------------------------------------------------------
+Optional dynamically loaded Media Engine (libmpv)
+--------------------------------------------------------------------------------
+
+Video and audio playback uses an optional runtime shared library (`libmpv-2.dll`,
+libmpv client API v2 from the mpv / FFmpeg projects), loaded on demand via
+`LoadLibraryExW` in `crates/focusview-media` from either the application
+directory (bundled Full edition) or the user's local component store
+(`%LOCALAPPDATA%\FocusViewRust\components\media\libmpv-2.dll`).
+
+No libmpv or FFmpeg binary is committed to this source repository, and core
+still-image viewing runs with zero libmpv dependency. `mpv` / `libmpv` builds
+are licensed under GPL-2.0-or-later or LGPL-2.1-or-later (depending on build
+flags), both of which are compatible with FocusView's GPL-3.0-only
+license. Any distribution that bundles `libmpv-2.dll` must accompany it with
+the corresponding mpv/FFmpeg license notices and complete corresponding source
+code (or written offer) required by the GPL/LGPL.
+
+--------------------------------------------------------------------------------
+Models
+--------------------------------------------------------------------------------
+
+No model weights are distributed with this repository. The pinned CLIP, IS-Net,
+Real-ESRGAN and LaMa artifacts are acquired explicitly by the application and
+remain outside version control. Their licence and attribution chains are
+recorded in third_party/ and in docs/THIRD-PARTY-M6.md.

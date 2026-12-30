@@ -1,0 +1,10 @@
+Real-ESRGAN x2plus, Copyright (c) 2021 Xintao Wang.
+BSD-3-Clause terms are retained in Real-ESRGAN-LICENSE.txt.
+Reviewed upstream license blob: 552a1eeaf01f4e7077013ed3496600c608f35202.
+Official upstream: https://github.com/xinntao/Real-ESRGAN
+Unmodified ONNX conversion distributor: SceneWorks/real-esrgan-onnx,
+revision 09f741bac80a246b407da3ee902bf5f3291b602f, declaring BSD-3-Clause.
+Artifact real_esrgan_x2.onnx: 67,073,434 bytes,
+SHA256 7115ba92e8a1bfa63d68558ef006ef3d91273a068d321b1439f8bb1c9179002c.
+Weights are private verification assets, not bundled with this source checkout.
+No upstream or distributor endorsement is implied.

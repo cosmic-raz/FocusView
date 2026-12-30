@@ -1,0 +1,13 @@
+[package]
+name="m6-semantic-perf"
+version="0.0.0"
+edition="2024"
+[workspace]
+[dependencies]
+focusview-semantic={path="../../../../crates/focusview-semantic"}
+serde_json="=1.0.149"
+sha2="=0.10.9"
+[profile.release]
+lto="thin"
+codegen-units=8
+strip="symbols"

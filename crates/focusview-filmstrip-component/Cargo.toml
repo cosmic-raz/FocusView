@@ -1,0 +1,14 @@
+[package]
+name = "focusview-filmstrip-component"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Official independently loaded Filmstrip action and lifecycle implementation"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+focusview-component-abi = { path = "../focusview-component-abi" }

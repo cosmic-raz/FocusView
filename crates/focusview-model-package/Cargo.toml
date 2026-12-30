@@ -1,0 +1,15 @@
+[package]
+name = "focusview-model-package"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Bounded allowlisted ZIP members from pinned vendor packages; no HTTP, GUI or inference"
+
+[dependencies]
+focusview-models = { path = "../focusview-models" }
+flate2 = { version = "=1.1.10", default-features = false, features = ["rust_backend"] }
+
+[dev-dependencies]
+sha2 = "0.10"

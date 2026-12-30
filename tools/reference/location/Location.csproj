@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup><Compile Include="$(ReferenceRoot)/src/FocusView.Core/Library/LibraryLocation.cs" Link="OriginalLocation.cs" /></ItemGroup>
+  <Target Name="RequireReference" BeforeTargets="CoreCompile"><Error Condition="'$(ReferenceRoot)' == ''" Text="Pass ReferenceRoot pointing at unchanged pinned C# checkout." /></Target>
+</Project>

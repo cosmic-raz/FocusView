@@ -1,0 +1,4 @@
+.githooks/* text eol=lf
+*.ps1 text eol=crlf
+# The distribution builder verifies this reviewed notice byte for byte.
+third_party/dotnet-runtime8-collation-LICENSE.txt text eol=lf

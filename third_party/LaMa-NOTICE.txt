@@ -1,0 +1,18 @@
+OpenCV LaMa inpainting ONNX artifact
+Copyright [2021] Samsung Research
+Apache License, Version 2.0. Complete terms: LaMa-LICENSE.txt.
+
+Unmodified model file inpainting_lama_2025jan.onnx, 92,591,623 bytes.
+SHA256 7df918ac3921d3daf0aae1d219776cf0dc4e4935f035af81841b40adcf74fdf2
+Pinned public repository revision aee6d22f0a13e5e35af1c9a1c3afd62841fc6f3f:
+https://huggingface.co/opencv/inpainting_lama/tree/aee6d22f0a13e5e35af1c9a1c3afd62841fc6f3f
+That revision's README declares all directory files Apache-2.0 and links its
+LICENSE. Its exact LICENSE Git blob f542a480d07100c4534eed4e24b9414947d742ef
+matches the separately reviewed OpenCV Zoo models/inpainting_lama/LICENSE.
+The card identifies https://huggingface.co/Carve/LaMa-ONNX as model source and
+https://github.com/advimman/lama as the reference. No separate NOTICE appears
+in the pinned directory. These facts identify the conversion chain; they do
+not invent a separate downstream license grant.
+
+FocusView pins the same artifact as the immutable C# reference. Weights are
+not committed to this repository. No OpenCV native runtime is introduced.

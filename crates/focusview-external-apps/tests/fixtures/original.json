@@ -1,0 +1,1159 @@
+{
+  "source": "020831ed3254c1b60ac652f96bedd3c50aab40b0",
+  "scope": "Actual original pure settings normalizer and structured launch planner; no process launches, file discovery or GUI",
+  "normalized": [
+    {
+      "id": "original-dedup-order",
+      "input": [
+        {
+          "DisplayName": "Second",
+          "ExecutablePath": "C:\\Tools\\second.exe",
+          "Enabled": false,
+          "Order": 20
+        },
+        {
+          "DisplayName": "First",
+          "ExecutablePath": "C:\\Tools\\first.exe",
+          "Enabled": true,
+          "Order": 10
+        },
+        {
+          "DisplayName": "Duplicate",
+          "ExecutablePath": "c:\\tools\\FIRST.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Not executable",
+          "ExecutablePath": "C:\\Tools\\notes.txt",
+          "Enabled": true,
+          "Order": 30
+        }
+      ],
+      "output": [
+        {
+          "DisplayName": "First",
+          "ExecutablePath": "C:\\Tools\\first.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Second",
+          "ExecutablePath": "C:\\Tools\\second.exe",
+          "Enabled": false,
+          "Order": 1
+        }
+      ],
+      "schema": 7
+    },
+    {
+      "id": "empty",
+      "input": [],
+      "output": [],
+      "schema": 7
+    },
+    {
+      "id": "trim-and-canonicalize",
+      "input": [
+        {
+          "DisplayName": "  Viewer  ",
+          "ExecutablePath": "  C:\\Tools\\unused\\..\\editor.EXE  ",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Other",
+          "ExecutablePath": "C:\\Tools\\.\\other.exe",
+          "Enabled": true,
+          "Order": 0
+        }
+      ],
+      "output": [
+        {
+          "DisplayName": "Other",
+          "ExecutablePath": "C:\\Tools\\other.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Viewer",
+          "ExecutablePath": "C:\\Tools\\editor.EXE",
+          "Enabled": true,
+          "Order": 1
+        }
+      ],
+      "schema": 7
+    },
+    {
+      "id": "negative-order-and-name-tie",
+      "input": [
+        {
+          "DisplayName": "Zulu",
+          "ExecutablePath": "C:\\Tools\\a.exe",
+          "Enabled": true,
+          "Order": 2
+        },
+        {
+          "DisplayName": "beta",
+          "ExecutablePath": "C:\\Tools\\b.exe",
+          "Enabled": true,
+          "Order": 2
+        },
+        {
+          "DisplayName": "Alpha",
+          "ExecutablePath": "C:\\Tools\\c.exe",
+          "Enabled": true,
+          "Order": 2
+        },
+        {
+          "DisplayName": "Disabled",
+          "ExecutablePath": "C:\\Tools\\d.exe",
+          "Enabled": false,
+          "Order": -1
+        }
+      ],
+      "output": [
+        {
+          "DisplayName": "Disabled",
+          "ExecutablePath": "C:\\Tools\\d.exe",
+          "Enabled": false,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Alpha",
+          "ExecutablePath": "C:\\Tools\\c.exe",
+          "Enabled": true,
+          "Order": 1
+        },
+        {
+          "DisplayName": "beta",
+          "ExecutablePath": "C:\\Tools\\b.exe",
+          "Enabled": true,
+          "Order": 2
+        },
+        {
+          "DisplayName": "Zulu",
+          "ExecutablePath": "C:\\Tools\\a.exe",
+          "Enabled": true,
+          "Order": 3
+        }
+      ],
+      "schema": 7
+    },
+    {
+      "id": "invalid-name-or-extension",
+      "input": [
+        {
+          "DisplayName": "",
+          "ExecutablePath": "C:\\Tools\\empty.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "  ",
+          "ExecutablePath": "C:\\Tools\\space.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "ExecutablePath": "C:\\Tools\\long.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Batch",
+          "ExecutablePath": "C:\\Tools\\script.cmd",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Text",
+          "ExecutablePath": "C:\\Tools\\x.exe.txt",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Blank",
+          "ExecutablePath": "",
+          "Enabled": true,
+          "Order": 0
+        }
+      ],
+      "output": [],
+      "schema": 7
+    },
+    {
+      "id": "bounded-before-sort",
+      "input": [
+        {
+          "DisplayName": "App 00",
+          "ExecutablePath": "C:\\Tools\\app-00.exe",
+          "Enabled": true,
+          "Order": 66
+        },
+        {
+          "DisplayName": "App 01",
+          "ExecutablePath": "C:\\Tools\\app-01.exe",
+          "Enabled": true,
+          "Order": 65
+        },
+        {
+          "DisplayName": "App 02",
+          "ExecutablePath": "C:\\Tools\\app-02.exe",
+          "Enabled": true,
+          "Order": 64
+        },
+        {
+          "DisplayName": "App 03",
+          "ExecutablePath": "C:\\Tools\\app-03.exe",
+          "Enabled": true,
+          "Order": 63
+        },
+        {
+          "DisplayName": "App 04",
+          "ExecutablePath": "C:\\Tools\\app-04.exe",
+          "Enabled": true,
+          "Order": 62
+        },
+        {
+          "DisplayName": "App 05",
+          "ExecutablePath": "C:\\Tools\\app-05.exe",
+          "Enabled": true,
+          "Order": 61
+        },
+        {
+          "DisplayName": "App 06",
+          "ExecutablePath": "C:\\Tools\\app-06.exe",
+          "Enabled": true,
+          "Order": 60
+        },
+        {
+          "DisplayName": "App 07",
+          "ExecutablePath": "C:\\Tools\\app-07.exe",
+          "Enabled": true,
+          "Order": 59
+        },
+        {
+          "DisplayName": "App 08",
+          "ExecutablePath": "C:\\Tools\\app-08.exe",
+          "Enabled": true,
+          "Order": 58
+        },
+        {
+          "DisplayName": "App 09",
+          "ExecutablePath": "C:\\Tools\\app-09.exe",
+          "Enabled": true,
+          "Order": 57
+        },
+        {
+          "DisplayName": "App 10",
+          "ExecutablePath": "C:\\Tools\\app-10.exe",
+          "Enabled": true,
+          "Order": 56
+        },
+        {
+          "DisplayName": "App 11",
+          "ExecutablePath": "C:\\Tools\\app-11.exe",
+          "Enabled": true,
+          "Order": 55
+        },
+        {
+          "DisplayName": "App 12",
+          "ExecutablePath": "C:\\Tools\\app-12.exe",
+          "Enabled": true,
+          "Order": 54
+        },
+        {
+          "DisplayName": "App 13",
+          "ExecutablePath": "C:\\Tools\\app-13.exe",
+          "Enabled": true,
+          "Order": 53
+        },
+        {
+          "DisplayName": "App 14",
+          "ExecutablePath": "C:\\Tools\\app-14.exe",
+          "Enabled": true,
+          "Order": 52
+        },
+        {
+          "DisplayName": "App 15",
+          "ExecutablePath": "C:\\Tools\\app-15.exe",
+          "Enabled": true,
+          "Order": 51
+        },
+        {
+          "DisplayName": "App 16",
+          "ExecutablePath": "C:\\Tools\\app-16.exe",
+          "Enabled": true,
+          "Order": 50
+        },
+        {
+          "DisplayName": "App 17",
+          "ExecutablePath": "C:\\Tools\\app-17.exe",
+          "Enabled": true,
+          "Order": 49
+        },
+        {
+          "DisplayName": "App 18",
+          "ExecutablePath": "C:\\Tools\\app-18.exe",
+          "Enabled": true,
+          "Order": 48
+        },
+        {
+          "DisplayName": "App 19",
+          "ExecutablePath": "C:\\Tools\\app-19.exe",
+          "Enabled": true,
+          "Order": 47
+        },
+        {
+          "DisplayName": "App 20",
+          "ExecutablePath": "C:\\Tools\\app-20.exe",
+          "Enabled": true,
+          "Order": 46
+        },
+        {
+          "DisplayName": "App 21",
+          "ExecutablePath": "C:\\Tools\\app-21.exe",
+          "Enabled": true,
+          "Order": 45
+        },
+        {
+          "DisplayName": "App 22",
+          "ExecutablePath": "C:\\Tools\\app-22.exe",
+          "Enabled": true,
+          "Order": 44
+        },
+        {
+          "DisplayName": "App 23",
+          "ExecutablePath": "C:\\Tools\\app-23.exe",
+          "Enabled": true,
+          "Order": 43
+        },
+        {
+          "DisplayName": "App 24",
+          "ExecutablePath": "C:\\Tools\\app-24.exe",
+          "Enabled": true,
+          "Order": 42
+        },
+        {
+          "DisplayName": "App 25",
+          "ExecutablePath": "C:\\Tools\\app-25.exe",
+          "Enabled": true,
+          "Order": 41
+        },
+        {
+          "DisplayName": "App 26",
+          "ExecutablePath": "C:\\Tools\\app-26.exe",
+          "Enabled": true,
+          "Order": 40
+        },
+        {
+          "DisplayName": "App 27",
+          "ExecutablePath": "C:\\Tools\\app-27.exe",
+          "Enabled": true,
+          "Order": 39
+        },
+        {
+          "DisplayName": "App 28",
+          "ExecutablePath": "C:\\Tools\\app-28.exe",
+          "Enabled": true,
+          "Order": 38
+        },
+        {
+          "DisplayName": "App 29",
+          "ExecutablePath": "C:\\Tools\\app-29.exe",
+          "Enabled": true,
+          "Order": 37
+        },
+        {
+          "DisplayName": "App 30",
+          "ExecutablePath": "C:\\Tools\\app-30.exe",
+          "Enabled": true,
+          "Order": 36
+        },
+        {
+          "DisplayName": "App 31",
+          "ExecutablePath": "C:\\Tools\\app-31.exe",
+          "Enabled": true,
+          "Order": 35
+        },
+        {
+          "DisplayName": "App 32",
+          "ExecutablePath": "C:\\Tools\\app-32.exe",
+          "Enabled": true,
+          "Order": 34
+        },
+        {
+          "DisplayName": "App 33",
+          "ExecutablePath": "C:\\Tools\\app-33.exe",
+          "Enabled": true,
+          "Order": 33
+        },
+        {
+          "DisplayName": "App 34",
+          "ExecutablePath": "C:\\Tools\\app-34.exe",
+          "Enabled": true,
+          "Order": 32
+        },
+        {
+          "DisplayName": "App 35",
+          "ExecutablePath": "C:\\Tools\\app-35.exe",
+          "Enabled": true,
+          "Order": 31
+        },
+        {
+          "DisplayName": "App 36",
+          "ExecutablePath": "C:\\Tools\\app-36.exe",
+          "Enabled": true,
+          "Order": 30
+        },
+        {
+          "DisplayName": "App 37",
+          "ExecutablePath": "C:\\Tools\\app-37.exe",
+          "Enabled": true,
+          "Order": 29
+        },
+        {
+          "DisplayName": "App 38",
+          "ExecutablePath": "C:\\Tools\\app-38.exe",
+          "Enabled": true,
+          "Order": 28
+        },
+        {
+          "DisplayName": "App 39",
+          "ExecutablePath": "C:\\Tools\\app-39.exe",
+          "Enabled": true,
+          "Order": 27
+        },
+        {
+          "DisplayName": "App 40",
+          "ExecutablePath": "C:\\Tools\\app-40.exe",
+          "Enabled": true,
+          "Order": 26
+        },
+        {
+          "DisplayName": "App 41",
+          "ExecutablePath": "C:\\Tools\\app-41.exe",
+          "Enabled": true,
+          "Order": 25
+        },
+        {
+          "DisplayName": "App 42",
+          "ExecutablePath": "C:\\Tools\\app-42.exe",
+          "Enabled": true,
+          "Order": 24
+        },
+        {
+          "DisplayName": "App 43",
+          "ExecutablePath": "C:\\Tools\\app-43.exe",
+          "Enabled": true,
+          "Order": 23
+        },
+        {
+          "DisplayName": "App 44",
+          "ExecutablePath": "C:\\Tools\\app-44.exe",
+          "Enabled": true,
+          "Order": 22
+        },
+        {
+          "DisplayName": "App 45",
+          "ExecutablePath": "C:\\Tools\\app-45.exe",
+          "Enabled": true,
+          "Order": 21
+        },
+        {
+          "DisplayName": "App 46",
+          "ExecutablePath": "C:\\Tools\\app-46.exe",
+          "Enabled": true,
+          "Order": 20
+        },
+        {
+          "DisplayName": "App 47",
+          "ExecutablePath": "C:\\Tools\\app-47.exe",
+          "Enabled": true,
+          "Order": 19
+        },
+        {
+          "DisplayName": "App 48",
+          "ExecutablePath": "C:\\Tools\\app-48.exe",
+          "Enabled": true,
+          "Order": 18
+        },
+        {
+          "DisplayName": "App 49",
+          "ExecutablePath": "C:\\Tools\\app-49.exe",
+          "Enabled": true,
+          "Order": 17
+        },
+        {
+          "DisplayName": "App 50",
+          "ExecutablePath": "C:\\Tools\\app-50.exe",
+          "Enabled": true,
+          "Order": 16
+        },
+        {
+          "DisplayName": "App 51",
+          "ExecutablePath": "C:\\Tools\\app-51.exe",
+          "Enabled": true,
+          "Order": 15
+        },
+        {
+          "DisplayName": "App 52",
+          "ExecutablePath": "C:\\Tools\\app-52.exe",
+          "Enabled": true,
+          "Order": 14
+        },
+        {
+          "DisplayName": "App 53",
+          "ExecutablePath": "C:\\Tools\\app-53.exe",
+          "Enabled": true,
+          "Order": 13
+        },
+        {
+          "DisplayName": "App 54",
+          "ExecutablePath": "C:\\Tools\\app-54.exe",
+          "Enabled": true,
+          "Order": 12
+        },
+        {
+          "DisplayName": "App 55",
+          "ExecutablePath": "C:\\Tools\\app-55.exe",
+          "Enabled": true,
+          "Order": 11
+        },
+        {
+          "DisplayName": "App 56",
+          "ExecutablePath": "C:\\Tools\\app-56.exe",
+          "Enabled": true,
+          "Order": 10
+        },
+        {
+          "DisplayName": "App 57",
+          "ExecutablePath": "C:\\Tools\\app-57.exe",
+          "Enabled": true,
+          "Order": 9
+        },
+        {
+          "DisplayName": "App 58",
+          "ExecutablePath": "C:\\Tools\\app-58.exe",
+          "Enabled": true,
+          "Order": 8
+        },
+        {
+          "DisplayName": "App 59",
+          "ExecutablePath": "C:\\Tools\\app-59.exe",
+          "Enabled": true,
+          "Order": 7
+        },
+        {
+          "DisplayName": "App 60",
+          "ExecutablePath": "C:\\Tools\\app-60.exe",
+          "Enabled": true,
+          "Order": 6
+        },
+        {
+          "DisplayName": "App 61",
+          "ExecutablePath": "C:\\Tools\\app-61.exe",
+          "Enabled": true,
+          "Order": 5
+        },
+        {
+          "DisplayName": "App 62",
+          "ExecutablePath": "C:\\Tools\\app-62.exe",
+          "Enabled": true,
+          "Order": 4
+        },
+        {
+          "DisplayName": "App 63",
+          "ExecutablePath": "C:\\Tools\\app-63.exe",
+          "Enabled": true,
+          "Order": 3
+        },
+        {
+          "DisplayName": "App 64",
+          "ExecutablePath": "C:\\Tools\\app-64.exe",
+          "Enabled": true,
+          "Order": 2
+        },
+        {
+          "DisplayName": "App 65",
+          "ExecutablePath": "C:\\Tools\\app-65.exe",
+          "Enabled": true,
+          "Order": 1
+        }
+      ],
+      "output": [
+        {
+          "DisplayName": "App 63",
+          "ExecutablePath": "C:\\Tools\\app-63.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "App 62",
+          "ExecutablePath": "C:\\Tools\\app-62.exe",
+          "Enabled": true,
+          "Order": 1
+        },
+        {
+          "DisplayName": "App 61",
+          "ExecutablePath": "C:\\Tools\\app-61.exe",
+          "Enabled": true,
+          "Order": 2
+        },
+        {
+          "DisplayName": "App 60",
+          "ExecutablePath": "C:\\Tools\\app-60.exe",
+          "Enabled": true,
+          "Order": 3
+        },
+        {
+          "DisplayName": "App 59",
+          "ExecutablePath": "C:\\Tools\\app-59.exe",
+          "Enabled": true,
+          "Order": 4
+        },
+        {
+          "DisplayName": "App 58",
+          "ExecutablePath": "C:\\Tools\\app-58.exe",
+          "Enabled": true,
+          "Order": 5
+        },
+        {
+          "DisplayName": "App 57",
+          "ExecutablePath": "C:\\Tools\\app-57.exe",
+          "Enabled": true,
+          "Order": 6
+        },
+        {
+          "DisplayName": "App 56",
+          "ExecutablePath": "C:\\Tools\\app-56.exe",
+          "Enabled": true,
+          "Order": 7
+        },
+        {
+          "DisplayName": "App 55",
+          "ExecutablePath": "C:\\Tools\\app-55.exe",
+          "Enabled": true,
+          "Order": 8
+        },
+        {
+          "DisplayName": "App 54",
+          "ExecutablePath": "C:\\Tools\\app-54.exe",
+          "Enabled": true,
+          "Order": 9
+        },
+        {
+          "DisplayName": "App 53",
+          "ExecutablePath": "C:\\Tools\\app-53.exe",
+          "Enabled": true,
+          "Order": 10
+        },
+        {
+          "DisplayName": "App 52",
+          "ExecutablePath": "C:\\Tools\\app-52.exe",
+          "Enabled": true,
+          "Order": 11
+        },
+        {
+          "DisplayName": "App 51",
+          "ExecutablePath": "C:\\Tools\\app-51.exe",
+          "Enabled": true,
+          "Order": 12
+        },
+        {
+          "DisplayName": "App 50",
+          "ExecutablePath": "C:\\Tools\\app-50.exe",
+          "Enabled": true,
+          "Order": 13
+        },
+        {
+          "DisplayName": "App 49",
+          "ExecutablePath": "C:\\Tools\\app-49.exe",
+          "Enabled": true,
+          "Order": 14
+        },
+        {
+          "DisplayName": "App 48",
+          "ExecutablePath": "C:\\Tools\\app-48.exe",
+          "Enabled": true,
+          "Order": 15
+        },
+        {
+          "DisplayName": "App 47",
+          "ExecutablePath": "C:\\Tools\\app-47.exe",
+          "Enabled": true,
+          "Order": 16
+        },
+        {
+          "DisplayName": "App 46",
+          "ExecutablePath": "C:\\Tools\\app-46.exe",
+          "Enabled": true,
+          "Order": 17
+        },
+        {
+          "DisplayName": "App 45",
+          "ExecutablePath": "C:\\Tools\\app-45.exe",
+          "Enabled": true,
+          "Order": 18
+        },
+        {
+          "DisplayName": "App 44",
+          "ExecutablePath": "C:\\Tools\\app-44.exe",
+          "Enabled": true,
+          "Order": 19
+        },
+        {
+          "DisplayName": "App 43",
+          "ExecutablePath": "C:\\Tools\\app-43.exe",
+          "Enabled": true,
+          "Order": 20
+        },
+        {
+          "DisplayName": "App 42",
+          "ExecutablePath": "C:\\Tools\\app-42.exe",
+          "Enabled": true,
+          "Order": 21
+        },
+        {
+          "DisplayName": "App 41",
+          "ExecutablePath": "C:\\Tools\\app-41.exe",
+          "Enabled": true,
+          "Order": 22
+        },
+        {
+          "DisplayName": "App 40",
+          "ExecutablePath": "C:\\Tools\\app-40.exe",
+          "Enabled": true,
+          "Order": 23
+        },
+        {
+          "DisplayName": "App 39",
+          "ExecutablePath": "C:\\Tools\\app-39.exe",
+          "Enabled": true,
+          "Order": 24
+        },
+        {
+          "DisplayName": "App 38",
+          "ExecutablePath": "C:\\Tools\\app-38.exe",
+          "Enabled": true,
+          "Order": 25
+        },
+        {
+          "DisplayName": "App 37",
+          "ExecutablePath": "C:\\Tools\\app-37.exe",
+          "Enabled": true,
+          "Order": 26
+        },
+        {
+          "DisplayName": "App 36",
+          "ExecutablePath": "C:\\Tools\\app-36.exe",
+          "Enabled": true,
+          "Order": 27
+        },
+        {
+          "DisplayName": "App 35",
+          "ExecutablePath": "C:\\Tools\\app-35.exe",
+          "Enabled": true,
+          "Order": 28
+        },
+        {
+          "DisplayName": "App 34",
+          "ExecutablePath": "C:\\Tools\\app-34.exe",
+          "Enabled": true,
+          "Order": 29
+        },
+        {
+          "DisplayName": "App 33",
+          "ExecutablePath": "C:\\Tools\\app-33.exe",
+          "Enabled": true,
+          "Order": 30
+        },
+        {
+          "DisplayName": "App 32",
+          "ExecutablePath": "C:\\Tools\\app-32.exe",
+          "Enabled": true,
+          "Order": 31
+        },
+        {
+          "DisplayName": "App 31",
+          "ExecutablePath": "C:\\Tools\\app-31.exe",
+          "Enabled": true,
+          "Order": 32
+        },
+        {
+          "DisplayName": "App 30",
+          "ExecutablePath": "C:\\Tools\\app-30.exe",
+          "Enabled": true,
+          "Order": 33
+        },
+        {
+          "DisplayName": "App 29",
+          "ExecutablePath": "C:\\Tools\\app-29.exe",
+          "Enabled": true,
+          "Order": 34
+        },
+        {
+          "DisplayName": "App 28",
+          "ExecutablePath": "C:\\Tools\\app-28.exe",
+          "Enabled": true,
+          "Order": 35
+        },
+        {
+          "DisplayName": "App 27",
+          "ExecutablePath": "C:\\Tools\\app-27.exe",
+          "Enabled": true,
+          "Order": 36
+        },
+        {
+          "DisplayName": "App 26",
+          "ExecutablePath": "C:\\Tools\\app-26.exe",
+          "Enabled": true,
+          "Order": 37
+        },
+        {
+          "DisplayName": "App 25",
+          "ExecutablePath": "C:\\Tools\\app-25.exe",
+          "Enabled": true,
+          "Order": 38
+        },
+        {
+          "DisplayName": "App 24",
+          "ExecutablePath": "C:\\Tools\\app-24.exe",
+          "Enabled": true,
+          "Order": 39
+        },
+        {
+          "DisplayName": "App 23",
+          "ExecutablePath": "C:\\Tools\\app-23.exe",
+          "Enabled": true,
+          "Order": 40
+        },
+        {
+          "DisplayName": "App 22",
+          "ExecutablePath": "C:\\Tools\\app-22.exe",
+          "Enabled": true,
+          "Order": 41
+        },
+        {
+          "DisplayName": "App 21",
+          "ExecutablePath": "C:\\Tools\\app-21.exe",
+          "Enabled": true,
+          "Order": 42
+        },
+        {
+          "DisplayName": "App 20",
+          "ExecutablePath": "C:\\Tools\\app-20.exe",
+          "Enabled": true,
+          "Order": 43
+        },
+        {
+          "DisplayName": "App 19",
+          "ExecutablePath": "C:\\Tools\\app-19.exe",
+          "Enabled": true,
+          "Order": 44
+        },
+        {
+          "DisplayName": "App 18",
+          "ExecutablePath": "C:\\Tools\\app-18.exe",
+          "Enabled": true,
+          "Order": 45
+        },
+        {
+          "DisplayName": "App 17",
+          "ExecutablePath": "C:\\Tools\\app-17.exe",
+          "Enabled": true,
+          "Order": 46
+        },
+        {
+          "DisplayName": "App 16",
+          "ExecutablePath": "C:\\Tools\\app-16.exe",
+          "Enabled": true,
+          "Order": 47
+        },
+        {
+          "DisplayName": "App 15",
+          "ExecutablePath": "C:\\Tools\\app-15.exe",
+          "Enabled": true,
+          "Order": 48
+        },
+        {
+          "DisplayName": "App 14",
+          "ExecutablePath": "C:\\Tools\\app-14.exe",
+          "Enabled": true,
+          "Order": 49
+        },
+        {
+          "DisplayName": "App 13",
+          "ExecutablePath": "C:\\Tools\\app-13.exe",
+          "Enabled": true,
+          "Order": 50
+        },
+        {
+          "DisplayName": "App 12",
+          "ExecutablePath": "C:\\Tools\\app-12.exe",
+          "Enabled": true,
+          "Order": 51
+        },
+        {
+          "DisplayName": "App 11",
+          "ExecutablePath": "C:\\Tools\\app-11.exe",
+          "Enabled": true,
+          "Order": 52
+        },
+        {
+          "DisplayName": "App 10",
+          "ExecutablePath": "C:\\Tools\\app-10.exe",
+          "Enabled": true,
+          "Order": 53
+        },
+        {
+          "DisplayName": "App 09",
+          "ExecutablePath": "C:\\Tools\\app-09.exe",
+          "Enabled": true,
+          "Order": 54
+        },
+        {
+          "DisplayName": "App 08",
+          "ExecutablePath": "C:\\Tools\\app-08.exe",
+          "Enabled": true,
+          "Order": 55
+        },
+        {
+          "DisplayName": "App 07",
+          "ExecutablePath": "C:\\Tools\\app-07.exe",
+          "Enabled": true,
+          "Order": 56
+        },
+        {
+          "DisplayName": "App 06",
+          "ExecutablePath": "C:\\Tools\\app-06.exe",
+          "Enabled": true,
+          "Order": 57
+        },
+        {
+          "DisplayName": "App 05",
+          "ExecutablePath": "C:\\Tools\\app-05.exe",
+          "Enabled": true,
+          "Order": 58
+        },
+        {
+          "DisplayName": "App 04",
+          "ExecutablePath": "C:\\Tools\\app-04.exe",
+          "Enabled": true,
+          "Order": 59
+        },
+        {
+          "DisplayName": "App 03",
+          "ExecutablePath": "C:\\Tools\\app-03.exe",
+          "Enabled": true,
+          "Order": 60
+        },
+        {
+          "DisplayName": "App 02",
+          "ExecutablePath": "C:\\Tools\\app-02.exe",
+          "Enabled": true,
+          "Order": 61
+        },
+        {
+          "DisplayName": "App 01",
+          "ExecutablePath": "C:\\Tools\\app-01.exe",
+          "Enabled": true,
+          "Order": 62
+        },
+        {
+          "DisplayName": "App 00",
+          "ExecutablePath": "C:\\Tools\\app-00.exe",
+          "Enabled": true,
+          "Order": 63
+        }
+      ],
+      "schema": 7
+    },
+    {
+      "id": "unicode-ordinal-paths",
+      "input": [
+        {
+          "DisplayName": "Sharp s",
+          "ExecutablePath": "C:\\Tools\\\u00DF.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Upper SS",
+          "ExecutablePath": "C:\\Tools\\SS.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Kelvin",
+          "ExecutablePath": "C:\\Tools\\\u212A.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "K",
+          "ExecutablePath": "C:\\Tools\\K.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "K duplicate",
+          "ExecutablePath": "c:\\tools\\k.EXE",
+          "Enabled": true,
+          "Order": 0
+        }
+      ],
+      "output": [
+        {
+          "DisplayName": "K",
+          "ExecutablePath": "C:\\Tools\\K.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "Kelvin",
+          "ExecutablePath": "C:\\Tools\\\u212A.exe",
+          "Enabled": true,
+          "Order": 1
+        },
+        {
+          "DisplayName": "Sharp s",
+          "ExecutablePath": "C:\\Tools\\\u00DF.exe",
+          "Enabled": true,
+          "Order": 2
+        },
+        {
+          "DisplayName": "Upper SS",
+          "ExecutablePath": "C:\\Tools\\SS.exe",
+          "Enabled": true,
+          "Order": 3
+        }
+      ],
+      "schema": 7
+    },
+    {
+      "id": "first-disabled-wins",
+      "input": [
+        {
+          "DisplayName": "Disabled first",
+          "ExecutablePath": "C:\\Tools\\same.exe",
+          "Enabled": false,
+          "Order": 9
+        },
+        {
+          "DisplayName": "Enabled duplicate",
+          "ExecutablePath": "c:\\tools\\SAME.exe",
+          "Enabled": true,
+          "Order": 0
+        }
+      ],
+      "output": [
+        {
+          "DisplayName": "Disabled first",
+          "ExecutablePath": "C:\\Tools\\same.exe",
+          "Enabled": false,
+          "Order": 0
+        }
+      ],
+      "schema": 7
+    },
+    {
+      "id": "utf16-name-boundary",
+      "input": [
+        {
+          "DisplayName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "ExecutablePath": "C:\\Tools\\valid.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        {
+          "DisplayName": "\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00\uD83D\uDE00",
+          "ExecutablePath": "C:\\Tools\\too-many-utf16.exe",
+          "Enabled": true,
+          "Order": 0
+        }
+      ],
+      "output": [
+        {
+          "DisplayName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "ExecutablePath": "C:\\Tools\\valid.exe",
+          "Enabled": true,
+          "Order": 0
+        }
+      ],
+      "schema": 7
+    }
+  ],
+  "plans": [
+    {
+      "id": "structured-shell-metacharacters",
+      "input": {
+        "id": "structured-shell-metacharacters",
+        "app": {
+          "DisplayName": "Adobe Photoshop",
+          "ExecutablePath": "C:\\Program Files\\Adobe\\Photoshop.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        "source": "D:\\Images\\My image \u0026 final.png"
+      },
+      "accepted": true,
+      "plan": {
+        "DisplayName": "Adobe Photoshop",
+        "ExecutablePath": "C:\\Program Files\\Adobe\\Photoshop.exe",
+        "FilePath": "D:\\Images\\My image \u0026 final.png"
+      }
+    },
+    {
+      "id": "quotes-apostrophes-unicode-source",
+      "input": {
+        "id": "quotes-apostrophes-unicode-source",
+        "app": {
+          "DisplayName": "Editor",
+          "ExecutablePath": "C:\\Tools\\editor.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        "source": "D:\\Images\\\u09AC\u09BE\u0982\u09B2\u09BE it\u0027s [final]; $x.png"
+      },
+      "accepted": true,
+      "plan": {
+        "DisplayName": "Editor",
+        "ExecutablePath": "C:\\Tools\\editor.exe",
+        "FilePath": "D:\\Images\\\u09AC\u09BE\u0982\u09B2\u09BE it\u0027s [final]; $x.png"
+      }
+    },
+    {
+      "id": "non-exe-refused",
+      "input": {
+        "id": "non-exe-refused",
+        "app": {
+          "DisplayName": "Bad",
+          "ExecutablePath": "C:\\Tools\\script.cmd",
+          "Enabled": true,
+          "Order": 0
+        },
+        "source": "D:\\Images\\one.png"
+      },
+      "accepted": false,
+      "plan": null
+    },
+    {
+      "id": "empty-name-refused",
+      "input": {
+        "id": "empty-name-refused",
+        "app": {
+          "DisplayName": "  ",
+          "ExecutablePath": "C:\\Tools\\editor.exe",
+          "Enabled": true,
+          "Order": 0
+        },
+        "source": "D:\\Images\\one.png"
+      },
+      "accepted": false,
+      "plan": null
+    }
+  ]
+}

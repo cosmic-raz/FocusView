@@ -1,0 +1,11 @@
+[package]
+name = "focusview-ordering"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "GUI-free, allocation-free reference-compatible filename and ordinal ordering"
+
+[dev-dependencies]
+serde_json = "=1.0.149"

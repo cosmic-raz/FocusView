@@ -1,0 +1,8 @@
+[package]
+name = "focusview-slint-poc"
+version = "0.0.1"
+edition = "2024"
+publish = false
+
+[dependencies]
+slint = { version = "=1.17.0", default-features = false, features = ["std", "backend-winit", "renderer-femtovg-wgpu", "compat-1-2"] }

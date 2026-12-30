@@ -1,0 +1,20 @@
+[package]
+name = "focusview-background"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Optional lazy local subject detector, independent of FocusView UI"
+
+[dependencies]
+focusview-analysis = { path = "../focusview-analysis" }
+focusview-models = { path = "../focusview-models" }
+focusview-onnx = { path = "../focusview-onnx" }
+focusview-raster = { path = "../focusview-raster" }
+focusview-matte = { path = "../focusview-matte" }
+focusview-image-output = { path = "../focusview-image-output" }
+
+[dev-dependencies]
+png = "0.18"
+sha2 = "0.10"

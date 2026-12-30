@@ -1,0 +1,11 @@
+[package]
+name = "focusview-slideshow"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "GPL-3.0-only"
+description = "Deterministic slideshow timing and navigation policy without GUI, I/O or workers"
+
+[dependencies]
+focusview-ordering = { path = "../focusview-ordering" }
