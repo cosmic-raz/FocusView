@@ -390,10 +390,13 @@ pub fn extract_generated_images(text: &str) -> (String, Vec<std::path::PathBuf>)
             .strip_prefix("file:///")
             .unwrap_or(cleaned)
             .replace("%20", " ");
+        let is_rescued_generated = cleaned.contains("agent-previews\\generated\\")
+            || cleaned.contains("agent-previews/generated/");
         if cleaned.is_empty()
-            || cleaned.contains("agent-previews")
-            || cleaned.contains("\\cli-")
-            || cleaned.contains("/cli-")
+            || (!is_rescued_generated
+                && (cleaned.contains("agent-previews")
+                    || cleaned.contains("\\cli-")
+                    || cleaned.contains("/cli-")))
         {
             return;
         }
@@ -511,7 +514,10 @@ pub fn sanitize_leaked_temp_links(text: &str, active_filename: Option<&str>) -> 
             continue;
         };
         let url = &after_paren[..close_paren];
-        let is_temp_preview = url.contains("agent-previews") || url.contains("cli-");
+        let is_rescued_generated = url.contains("agent-previews/generated/")
+            || url.contains("agent-previews\\generated\\");
+        let is_temp_preview =
+            !is_rescued_generated && (url.contains("agent-previews") || url.contains("cli-"));
         if is_temp_preview {
             if label.starts_with("image-")
                 && let Some(real) = active_filename

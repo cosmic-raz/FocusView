@@ -198,6 +198,8 @@ pub struct Viewer {
     #[cfg(windows)]
     native_gestures: Option<crate::native_window_gestures::Window>,
     #[cfg(windows)]
+    tray_handoff: Option<crate::tray_handoff::Receiver>,
+    #[cfg(windows)]
     thumbnail_drag: Option<(PathBuf, browser_ui::FileDrag)>,
     stage_drag: Option<StageImageDrag>,
     font_fallbacks: crate::ui_fonts::Fallbacks,
@@ -402,6 +404,15 @@ impl Viewer {
             },
             #[cfg(windows)]
             native_gestures: main_hwnd.and_then(crate::native_window_gestures::Window::new),
+            #[cfg(windows)]
+            tray_handoff: if cc.winit_window().is_some()
+                && !diagnostics.active()
+                && std::env::var_os("FOCUSVIEW_PROFILE_DIR").is_none()
+            {
+                crate::tray_handoff::Receiver::start(cc.egui_ctx.clone(), start_in_tray)
+            } else {
+                None
+            },
             #[cfg(windows)]
             thumbnail_drag: None,
             stage_drag: None,
@@ -2299,6 +2310,17 @@ impl Viewer {
     pub(super) fn poll_quicklook(&mut self, ctx: &egui::Context) {
         if self.close_intent.requested() {
             return;
+        }
+        #[cfg(windows)]
+        if let Some(rx) = &self.tray_handoff {
+            rx.set_in_tray(self.in_tray);
+            if let Some(req) = rx.take_pending() {
+                self.promote_quicklook_to_app(ctx);
+                if let Some(path) = req.path {
+                    self.open_target(&path);
+                }
+                return;
+            }
         }
         self.sync_quickview_service(ctx);
         for event in self.quicklook.drain() {

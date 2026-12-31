@@ -101,6 +101,8 @@ mod telemetry_ui;
 mod thumbnail_drag;
 mod thumbnails;
 mod toolbar_proximity;
+#[cfg(windows)]
+mod tray_handoff;
 mod ui_accessibility;
 mod ui_chrome;
 mod ui_fonts;
@@ -274,6 +276,14 @@ fn main() -> eframe::Result {
         } else if opening.is_none() {
             opening = Some(PathBuf::from(arg));
         }
+    }
+    #[cfg(windows)]
+    if !benchmark
+        && std::env::var_os("FOCUSVIEW_PROFILE_DIR").is_none()
+        && !(start_in_tray && opening.is_none())
+        && tray_handoff::try_handoff_to_tray_instance(opening.as_deref())
+    {
+        return Ok(());
     }
     let mut viewport = eframe::egui::ViewportBuilder::default()
         .with_title(crate::ui_chrome::window_label())

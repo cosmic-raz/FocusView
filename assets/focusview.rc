@@ -4,8 +4,8 @@
 1 24 "focusview.manifest"
 
 1 VERSIONINFO
-FILEVERSION 1,0,0,0
-PRODUCTVERSION 1,0,0,0
+FILEVERSION 1,0,1,0
+PRODUCTVERSION 1,0,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x00040004L
@@ -18,12 +18,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "cosmic-raz\0"
             VALUE "FileDescription", "FocusView Media Viewer\0"
-            VALUE "FileVersion", "1.0.0.0\0"
+            VALUE "FileVersion", "1.0.1.0\0"
             VALUE "InternalName", "FocusView.exe\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 cosmic-raz and FocusView Contributors (GPL-3.0-only)\0"
             VALUE "OriginalFilename", "FocusView.exe\0"
             VALUE "ProductName", "FocusView\0"
-            VALUE "ProductVersion", "1.0.0\0"
+            VALUE "ProductVersion", "1.0.1\0"
         END
     END
     BLOCK "VarFileInfo"

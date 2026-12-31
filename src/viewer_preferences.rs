@@ -130,6 +130,21 @@ impl Viewer {
             .as_mut()
             .and_then(|s| s.guard_close(true, snapshot))
     }
+    pub(super) fn is_multi_window_settings_lock(&self) -> bool {
+        let msg = self
+            .settings_error
+            .as_deref()
+            .or_else(|| self.settings.as_ref().and_then(|s| s.diagnostic.as_deref()));
+        msg.is_some_and(|m| m.contains("is in use by another window/process"))
+    }
+
+    pub(super) fn show_titlebar_settings_warning(&self) -> bool {
+        if self.is_multi_window_settings_lock() {
+            return false;
+        }
+        self.settings_error.is_some() || self.settings.as_ref().is_some_and(|s| s.readonly)
+    }
+
     pub(super) fn settings_status(&self, ui: &mut Ui) {
         fn label(ui: &mut Ui, status: &str, color: Color32, detail: &str) {
             let text = if ui.available_width() < 150. {

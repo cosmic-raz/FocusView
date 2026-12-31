@@ -440,6 +440,7 @@ impl Viewer {
                         match page {
                             Page::General => {
                                 let prev_startup = self.preferences.start_with_windows;
+                                let multi_window_lock = self.is_multi_window_settings_lock();
                                 general_settings(
                                     ui,
                                     &mut self.preferences.smooth_zoom,
@@ -449,6 +450,7 @@ impl Viewer {
                                     &mut self.preferences.start_with_windows,
                                     &mut self.preferences.high_performance_gpu,
                                     writable,
+                                    multi_window_lock,
                                 );
                                 if self.preferences.start_with_windows != prev_startup
                                     && let Err(err) = crate::quicklook::sync_run_at_startup(
@@ -766,6 +768,7 @@ fn general_settings(
     start_with_windows: &mut bool,
     high_performance_gpu: &mut bool,
     writable: bool,
+    multi_window_lock: bool,
 ) {
     crate::ui_chrome::settings_card_frame().show(ui, |ui| {
         ui.set_width(ui.available_width());
@@ -866,7 +869,12 @@ fn general_settings(
             .color(SECONDARY),
         );
         if !writable {
-            ui.label(RichText::new("Settings are still loading or read-only.").size(10.));
+            let note = if multi_window_lock {
+                "Settings are read-only while another FocusView window is open."
+            } else {
+                "Settings are still loading or read-only."
+            };
+            ui.label(RichText::new(note).size(10.).color(SECONDARY));
         }
     });
 }

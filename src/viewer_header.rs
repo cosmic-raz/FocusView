@@ -165,9 +165,7 @@ impl Viewer {
                         }
                     },
                 );
-                if self.settings_error.is_some()
-                    || self.settings.as_ref().is_some_and(|s| s.readonly)
-                {
+                if self.show_titlebar_settings_warning() {
                     ui.scope_builder(
                         egui::UiBuilder::new().max_rect(Rect::from_min_size(
                             rect.left_top() + vec2(110., 8.),
@@ -178,9 +176,7 @@ impl Viewer {
                 }
                 // Register after passive title labels so they cannot cover the
                 // drag target. Leave the real settings controls interactive.
-                let drag_rects = if self.settings_error.is_some()
-                    || self.settings.as_ref().is_some_and(|s| s.readonly)
-                {
+                let drag_rects = if self.show_titlebar_settings_warning() {
                     vec![
                         Rect::from_min_max(
                             caption.min,

@@ -497,6 +497,85 @@ fn compose_prompt(
     out
 }
 
+fn rescue_generated_images(
+    temp_dir: Option<&Path>,
+    input_paths: &[PathBuf],
+    cache_root: &Path,
+    reply_text: &mut String,
+) {
+    let Some(dir) = temp_dir else {
+        return;
+    };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    let gen_dir = cache_root.join("generated");
+    let mut rescued_any = Vec::new();
+    for entry in entries.flatten() {
+        let src = entry.path();
+        if !src.is_file()
+            || !crate::m5_formats::image(&src)
+            || input_paths
+                .iter()
+                .any(|inp| crate::live_folder::same_path(inp, &src))
+        {
+            continue;
+        }
+        if fs::create_dir_all(&gen_dir).is_err() {
+            continue;
+        }
+        let stem = src
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "generated".into());
+        let ext = src
+            .extension()
+            .map(|e| e.to_string_lossy().into_owned())
+            .filter(|e| !e.is_empty())
+            .unwrap_or_else(|| "png".into());
+        let mut dst = gen_dir.join(format!("{stem}.{ext}"));
+        if dst.exists() {
+            let stamp = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| d.as_millis());
+            dst = gen_dir.join(format!(
+                "{stem}_{stamp}_{}.{ext}",
+                TEMP_NONCE.fetch_add(1, Ordering::Relaxed)
+            ));
+        }
+        let moved = fs::rename(&src, &dst).is_ok()
+            || (fs::copy(&src, &dst).is_ok() && fs::remove_file(&src).is_ok());
+        if !moved {
+            continue;
+        }
+        let src_raw = src.to_string_lossy().into_owned();
+        let dst_raw = dst.to_string_lossy().into_owned();
+        let src_fwd = src_raw.replace('\\', "/");
+        let dst_fwd = dst_raw.replace('\\', "/");
+        let src_json = src_raw.replace('\\', "\\\\");
+        let dst_json = dst_raw.replace('\\', "\\\\");
+        let mut replaced = false;
+        for (from, to) in [
+            (&src_json, &dst_json),
+            (&src_raw, &dst_raw),
+            (&src_fwd, &dst_fwd),
+        ] {
+            if reply_text.contains(from.as_str()) {
+                *reply_text = reply_text.replace(from.as_str(), to.as_str());
+                replaced = true;
+            }
+        }
+        rescued_any.push((dst_raw, replaced));
+    }
+    for (dst_raw, replaced) in rescued_any {
+        if !replaced && !reply_text.contains(&dst_raw) {
+            let escaped = serde_json::to_string(&dst_raw).unwrap_or_else(|_| format!("\"{dst_raw}\""));
+            reply_text.push_str(&format!("\n\n```focusview-image\n{{\"path\":{escaped}}}\n```"));
+        }
+    }
+}
+
 pub fn run_chat(
     request: &chat::Request,
     cache_root: &Path,
@@ -506,7 +585,7 @@ pub fn run_chat(
     progress: &Progress,
 ) -> Result<chat::Reply> {
     focusview_cloud::check(cancel)?;
-    let (_guard, image_paths) = materialize_images(cache_root, request)?;
+    let (guard, image_paths) = materialize_images(cache_root, request)?;
     let primary_real_name = attachment_names.first().map(String::as_str);
     let mut reply = match request.provider {
         Provider::CodexCli => run_codex(
@@ -528,6 +607,12 @@ pub fn run_chat(
         )?,
         _ => return Err(Error::Unsupported),
     };
+    rescue_generated_images(
+        guard.as_ref().map(|g| g.0.as_path()),
+        &image_paths,
+        cache_root,
+        &mut reply.text,
+    );
     reply.text = super::cards::sanitize_leaked_temp_links(&reply.text, primary_real_name);
     Ok(reply)
 }
