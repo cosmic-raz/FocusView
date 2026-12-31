@@ -3,7 +3,7 @@
 ; Open With, Start Menu, and Add/Remove Programs integration.
 
 #define MyAppName "FocusView"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "cosmic-raz"
 #define MyAppURL "https://github.com/cosmic-raz/FocusView"
 #define MyAppExeName "FocusView.exe"

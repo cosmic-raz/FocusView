@@ -173,6 +173,7 @@ impl Default for InitialMediaSettings {
 pub struct MediaStatus {
     pub kind: MediaKind,
     pub opened: bool,
+    pub vo_configured: bool,
     pub playing: bool,
     pub paused: bool,
     pub eof_reached: bool,
@@ -237,6 +238,7 @@ impl Default for MediaStatus {
         Self {
             kind: MediaKind::Video,
             opened: false,
+            vo_configured: false,
             playing: false,
             paused: false,
             eof_reached: false,
@@ -1087,6 +1089,7 @@ const PROP_ESTIMATED_VF_FPS: u64 = 30;
 const PROP_CONTAINER_FPS: u64 = 31;
 const PROP_VIDEO_BITRATE: u64 = 32;
 const PROP_AUDIO_BITRATE: u64 = 33;
+const PROP_VO_CONFIGURED: u64 = 34;
 
 struct WorkerState {
     status: MediaStatus,
@@ -1264,6 +1267,8 @@ fn configure_mpv(
             );
             if let Some(hwnd_wid) = wid {
                 mpv.set_option_str(c"wid", &hwnd_wid.to_string())?;
+                // Match FocusView's obsidian canvas (#070707) from frame 0.
+                let _ = mpv.set_option_str(c"background-color", "#070707");
                 // Try gpu-next first with automatic fallback to gpu on older D3D11 drivers.
                 let _ = mpv.set_option_str(c"vo", "gpu-next,gpu");
                 let _ = mpv.set_option_str(c"gpu-api", "d3d11");
@@ -1328,6 +1333,7 @@ fn observe_all_properties(mpv: &MpvInstance) {
         (PROP_CONTAINER_FPS, c"container-fps", MPV_FORMAT_DOUBLE),
         (PROP_VIDEO_BITRATE, c"video-bitrate", MPV_FORMAT_NODE),
         (PROP_AUDIO_BITRATE, c"audio-bitrate", MPV_FORMAT_NODE),
+        (PROP_VO_CONFIGURED, c"vo-configured", MPV_FORMAT_FLAG),
     ];
     for &(id, name, fmt) in props {
         let _ = mpv.observe_property(id, name, fmt);
@@ -2247,6 +2253,14 @@ fn handle_property_change(
         }
         PROP_AUDIO_BITRATE => {
             state.status.audio_bitrate_bps = read_node().as_ref().and_then(parse_bitrate_bps);
+            false
+        }
+        PROP_VO_CONFIGURED => {
+            if let Some(ready) = read_flag() {
+                let changed = state.status.vo_configured != ready;
+                state.status.vo_configured = ready;
+                return changed;
+            }
             false
         }
         _ => false,

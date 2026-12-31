@@ -11,7 +11,7 @@ use std::sync::{Arc, Condvar, Mutex};
 
 pub const THUMB_EDGE: u32 = 256;
 pub const MAX_WANTED: usize = 96;
-pub const MAX_RESULTS: usize = 8;
+pub const MAX_RESULTS: usize = 24;
 pub const GPU_BYTES: usize = 24 * 1024 * 1024;
 pub const MAX_ENTRIES: usize = 512;
 
@@ -72,14 +72,26 @@ pub(crate) fn decode_thumb(
     }
 
     #[cfg(windows)]
-    if crate::m5_formats::native(path) {
-        let Some(native) =
-            crate::windows_imaging::decode_preview(path, THUMB_EDGE, 100_000_000, &mut cancel)?
-        else {
+    if crate::m5_formats::classify(path) == Some(crate::m5_formats::Route::RustAvif) {
+        let Some(native) = crate::m5_avif::decode(path, THUMB_EDGE, false, &mut cancel)? else {
             return Ok(None);
         };
         if SourceStamp::read(path)? != stamp {
-            return Err("Image changed while loading thumbnail".into());
+            return Err("AVIF changed while loading thumbnail".into());
+        }
+        return Ok(Some(ThumbPixels {
+            size: [native.width as usize, native.height as usize],
+            rgba: native.rgba,
+            stamp,
+        }));
+    }
+    #[cfg(windows)]
+    if crate::m5_formats::classify(path) == Some(crate::m5_formats::Route::RustJxl) {
+        let Some(native) = crate::m5_jxl::decode(path, THUMB_EDGE, false, &mut cancel)? else {
+            return Ok(None);
+        };
+        if SourceStamp::read(path)? != stamp {
+            return Err("JXL changed while loading thumbnail".into());
         }
         return Ok(Some(ThumbPixels {
             size: [native.width as usize, native.height as usize],
@@ -124,6 +136,27 @@ pub(crate) fn decode_thumb(
             rgba: frame.pixels.into_raw(),
             stamp,
         }));
+    }
+    #[cfg(windows)]
+    if crate::m5_formats::native(path) {
+        if let Ok(opt) =
+            crate::windows_imaging::decode_preview(path, THUMB_EDGE, 100_000_000, &mut cancel)
+        {
+            let Some(native) = opt else {
+                return Ok(None);
+            };
+            if SourceStamp::read(path)? != stamp {
+                return Err("Image changed while loading thumbnail".into());
+            }
+            return Ok(Some(ThumbPixels {
+                size: [native.width as usize, native.height as usize],
+                rgba: native.rgba,
+                stamp,
+            }));
+        }
+        if cancel() {
+            return Ok(None);
+        }
     }
     let (w, h) = image::image_dimensions(path).map_err(|e| e.to_string())?;
     // Non-native codecs still expand the source first; refuse speculative huge
@@ -248,9 +281,9 @@ impl Thumbnails {
             return;
         }
         self.visible = true;
-        // Small fixed upload batch: never allocate the entire folder's textures
-        // or upload dozens in one event-loop frame.
-        for _ in 0..4 {
+        // Upload up to 8 ready thumbnails per frame, and keep repainting while
+        // more decoded results remain queued so no tile ever strands blank.
+        for _ in 0..8 {
             let Some(result) = self.worker.as_ref().and_then(Worker::take) else {
                 break;
             };
@@ -293,6 +326,9 @@ impl Thumbnails {
             };
             self.used += resident.bytes();
             self.cache.insert(result.path, resident);
+        }
+        if self.worker.as_ref().is_some_and(Worker::has_results) {
+            ctx.request_repaint();
         }
     }
     fn remove(&mut self, path: &Path) {

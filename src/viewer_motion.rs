@@ -94,6 +94,7 @@ pub(super) struct VideoSession {
     pub(super) video_host: Option<VideoHost>,
     pub(super) error: Option<String>,
     pub(super) last_status: Option<MediaStatus>,
+    pub(super) vo_ready_at: Option<Instant>,
     pub(super) auto_advanced_eof: bool,
     #[cfg(test)]
     pub(super) synthetic_status_only: bool,
@@ -470,6 +471,7 @@ impl Viewer {
             video_host: None,
             error: None,
             last_status: None,
+            vo_ready_at: None,
             auto_advanced_eof: false,
             #[cfg(test)]
             synthetic_status_only: false,
@@ -572,7 +574,26 @@ impl Viewer {
                         main_hwnd,
                         Some(Box::new(move || wake_ctx.request_repaint())),
                     ) {
-                        Ok(host) => {
+                        Ok(mut host) => {
+                            if let Some(stage) = self.last_stage
+                                && stage.is_positive()
+                            {
+                                let ppp = ctx.pixels_per_point().max(0.25);
+                                let rect = if self.nav.compare && !self.nav.wipe {
+                                    Self::split_stage_rect(stage, pane)
+                                } else {
+                                    stage
+                                };
+                                host.sync_docked(
+                                    DockedRect {
+                                        x: (rect.min.x * ppp).round() as i32,
+                                        y: (rect.min.y * ppp).round() as i32,
+                                        width: (rect.width() * ppp).round().max(1.0) as i32,
+                                        height: (rect.height() * ppp).round().max(1.0) as i32,
+                                    },
+                                    false,
+                                );
+                            }
                             let wid = host.wid();
                             video.video_host = Some(host);
                             Some(wid)
@@ -898,18 +919,26 @@ impl Viewer {
                 continue;
             }
 
-            let ready = !video.audio
+            let status = video.last_status.as_ref();
+            let vo_configured = !video.audio
                 && !video.missing_engine
                 && video.error.is_none()
-                && video
-                    .last_status
-                    .as_ref()
-                    .is_some_and(|s| s.opened && s.error.is_none());
+                && status.is_some_and(|s| s.opened && s.vo_configured && s.error.is_none());
+            let frame_settled = if vo_configured {
+                let since = *video.vo_ready_at.get_or_insert_with(Instant::now);
+                let advanced = status.is_some_and(|s| s.position >= Duration::from_millis(45));
+                if advanced || since.elapsed() >= Duration::from_millis(85) {
+                    true
+                } else {
+                    ctx.request_repaint_after(Duration::from_millis(20));
+                    false
+                }
+            } else {
+                video.vo_ready_at = None;
+                false
+            };
 
-            if !obscured
-                && pane_visible_in_layout
-                && ready
-                && let Some(rect) = pane_rect
+            if let Some(rect) = pane_rect
                 && rect.is_positive()
             {
                 let docked = DockedRect {
@@ -918,7 +947,8 @@ impl Viewer {
                     width: (rect.width() * ppp).round().max(1.0) as i32,
                     height: (rect.height() * ppp).round().max(1.0) as i32,
                 };
-                host.sync_docked(docked, true);
+                let show_now = !obscured && pane_visible_in_layout && frame_settled;
+                host.sync_docked(docked, show_now);
             } else {
                 host.hide_docked();
             }
@@ -989,8 +1019,9 @@ impl Viewer {
         }
     }
 
-    /// Smart media keyboard shortcuts (`Space` Play/Pause, `M` Mute, `Up`/`Down` Volume ±5%,
-    /// `Left`/`Right` Seek vs Prev/Next file per `media_arrows_seek`, `[` / `]` / `Backspace` Speed,
+    /// Media keyboard shortcuts (`Space` Play/Pause, `M` Mute, `Up`/`Down` Volume ±5%,
+    /// `Shift+Left`/`Shift+Right` Seek ±5s, `Ctrl+Left`/`Ctrl+Right` Seek ±30s,
+    /// plain `Left`/`Right` always navigate previous/next file, `[` / `]` / `Backspace` Speed,
     /// `J` / `K` Audio sync ±50 ms, `G` / `H` Subtitle sync ±50 ms, `L` Cycle A→B loop,
     /// `,` / `.` Frame step, `Shift+S` Snapshot PNG, `Ctrl+B` Bookmark, `Ctrl+T` Jump to time,
     /// `Escape` close open media overlay before exiting fullscreen).
@@ -1092,29 +1123,17 @@ impl Viewer {
             }
         }
 
-        // Smart horizontal arrows + PageUp/PageDown/Alt+Arrows/P/N file navigation
+        // Media seek (`Shift+Arrows` ±5s, `Ctrl+Arrows` ±30s) while plain Left/Right always navigate files
         if !explorer_focus && !slider_focus {
             let seek_delta = ctx.input_mut(|i| {
-                if self.preferences.media_arrows_seek {
-                    if consume_exact_key(i, Modifiers::SHIFT, Key::ArrowLeft) {
-                        Some(-1.0)
-                    } else if consume_exact_key(i, Modifiers::SHIFT, Key::ArrowRight) {
-                        Some(1.0)
-                    } else if consume_exact_key(i, Modifiers::CTRL, Key::ArrowLeft) {
-                        Some(-30.0)
-                    } else if consume_exact_key(i, Modifiers::CTRL, Key::ArrowRight) {
-                        Some(30.0)
-                    } else if consume_exact_key(i, Modifiers::NONE, Key::ArrowLeft) {
-                        Some(-5.0)
-                    } else if consume_exact_key(i, Modifiers::NONE, Key::ArrowRight) {
-                        Some(5.0)
-                    } else {
-                        None
-                    }
-                } else if consume_exact_key(i, Modifiers::SHIFT, Key::ArrowLeft) {
+                if consume_exact_key(i, Modifiers::SHIFT, Key::ArrowLeft) {
                     Some(-5.0)
                 } else if consume_exact_key(i, Modifiers::SHIFT, Key::ArrowRight) {
                     Some(5.0)
+                } else if consume_exact_key(i, Modifiers::CTRL, Key::ArrowLeft) {
+                    Some(-30.0)
+                } else if consume_exact_key(i, Modifiers::CTRL, Key::ArrowRight) {
+                    Some(30.0)
                 } else {
                     None
                 }
@@ -1787,15 +1806,10 @@ mod tests {
     }
 
     #[test]
-    fn smart_arrow_keys_seek_including_held_key_down_when_enabled_and_navigate_files_when_disabled()
-    {
+    fn arrow_keys_navigate_files_consistently_and_modifier_arrows_seek_media() {
         let ctx = egui::Context::default();
         let cc = eframe::CreationContext::_new_kittest(ctx.clone());
         let mut viewer = Viewer::new(&cc, None, crate::performance::Trace::default());
-        assert!(
-            viewer.preferences.media_arrows_seek,
-            "media_arrows_seek defaults to true"
-        );
 
         let root = std::env::temp_dir().join("focusview-wave3c-smart-arrows");
         let clips = vec![
@@ -1818,18 +1832,11 @@ mod tests {
         };
         install_synthetic_media_status(&mut viewer, Pane::Primary, base_status());
 
-        // 1. Real OS key-down WITHOUT same-frame key-up (`i.key_down(ArrowRight) == true`):
-        // MUST seek +5s and MUST NOT trigger `held_navigation` file advance!
-        run_viewer_keys(
-            &mut viewer,
-            &ctx,
-            vec![key_event(Key::ArrowRight, true, Modifiers::NONE)],
-        );
-        assert_eq!(
-            viewer.nav.selected[0],
-            Some(1),
-            "Held ArrowRight must seek instead of advancing to next file when media_arrows_seek is true"
-        );
+        let tap = |k, m| vec![key_event(k, true, m), key_event(k, false, m)];
+
+        // 1. Shift+Arrows seek ±5s and Ctrl+Arrows seek ±30s without changing file:
+        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowRight, Modifiers::SHIFT));
+        assert_eq!(viewer.nav.selected[0], Some(1));
         assert_eq!(
             viewer.videos[0]
                 .as_ref()
@@ -1839,36 +1846,6 @@ mod tests {
                 .unwrap()
                 .position,
             Duration::from_secs(65)
-        );
-        run_viewer_keys(
-            &mut viewer,
-            &ctx,
-            vec![key_event(Key::ArrowRight, false, Modifiers::NONE)],
-        );
-
-        // 2. ArrowLeft (-5s), Shift+Arrows (±1s), Ctrl+Arrows (±30s):
-        let tap = |k, m| vec![key_event(k, true, m), key_event(k, false, m)];
-        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowLeft, Modifiers::NONE));
-        assert_eq!(
-            viewer.videos[0]
-                .as_ref()
-                .unwrap()
-                .last_status
-                .as_ref()
-                .unwrap()
-                .position,
-            Duration::from_secs(60)
-        );
-        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowRight, Modifiers::SHIFT));
-        assert_eq!(
-            viewer.videos[0]
-                .as_ref()
-                .unwrap()
-                .last_status
-                .as_ref()
-                .unwrap()
-                .position,
-            Duration::from_secs(61)
         );
         run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowLeft, Modifiers::SHIFT));
         assert_eq!(
@@ -1904,7 +1881,13 @@ mod tests {
             Duration::from_secs(60)
         );
 
-        // 3. PageDown / PageUp, N / P, Alt+ArrowLeft / Alt+ArrowRight step files cleanly:
+        // 2. Plain Left/Right always navigate between files cleanly:
+        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowRight, Modifiers::NONE));
+        assert_eq!(viewer.nav.selected[0], Some(2));
+        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowLeft, Modifiers::NONE));
+        assert_eq!(viewer.nav.selected[0], Some(1));
+
+        // 3. PageDown / PageUp, N / P, Alt+ArrowLeft / Alt+ArrowRight also step files:
         run_viewer_keys(&mut viewer, &ctx, tap(Key::PageDown, Modifiers::NONE));
         assert_eq!(viewer.nav.selected[0], Some(2));
         run_viewer_keys(&mut viewer, &ctx, tap(Key::PageUp, Modifiers::NONE));
@@ -1916,26 +1899,6 @@ mod tests {
         run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowLeft, Modifiers::ALT));
         assert_eq!(viewer.nav.selected[0], Some(0));
         run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowRight, Modifiers::ALT));
-        assert_eq!(viewer.nav.selected[0], Some(1));
-
-        // 4. When `media_arrows_seek == false`, Shift+Arrows seek ±5s and plain Arrows navigate files:
-        viewer.preferences.media_arrows_seek = false;
-        install_synthetic_media_status(&mut viewer, Pane::Primary, base_status());
-        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowRight, Modifiers::SHIFT));
-        assert_eq!(viewer.nav.selected[0], Some(1));
-        assert_eq!(
-            viewer.videos[0]
-                .as_ref()
-                .unwrap()
-                .last_status
-                .as_ref()
-                .unwrap()
-                .position,
-            Duration::from_secs(65)
-        );
-        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowRight, Modifiers::NONE));
-        assert_eq!(viewer.nav.selected[0], Some(2));
-        run_viewer_keys(&mut viewer, &ctx, tap(Key::ArrowLeft, Modifiers::NONE));
         assert_eq!(viewer.nav.selected[0], Some(1));
     }
 

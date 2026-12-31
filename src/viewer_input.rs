@@ -760,19 +760,10 @@ impl Viewer {
         });
         // Key-down is owned by the app rather than Windows auto-repeat.
         // key_pressed also accepts a very quick key-down/up pair in one frame.
-        let media_arrows_seek_active = {
-            #[cfg(windows)]
-            {
-                self.preferences.media_arrows_seek && self.videos[pane].is_some() && !explorer_focus
-            }
-            #[cfg(not(windows))]
-            {
-                false
-            }
-        };
+        // Left/Right always navigate between files (images, video, audio) so Filmstrip
+        // and mixed-folder browsing stay completely consistent.
         let direction = ctx.input(|i| {
-            if media_arrows_seek_active
-                || slider_owns_arrows
+            if slider_owns_arrows
                 || i.modifiers.any()
                 || (still_stage && i.key_down(Key::Space))
             {

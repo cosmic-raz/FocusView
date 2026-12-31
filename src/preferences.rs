@@ -82,8 +82,6 @@ pub struct Preferences {
     pub smooth_zoom: bool,
     #[serde(default = "default_true")]
     pub compare_active_frame: bool,
-    #[serde(default = "default_true")]
-    pub media_arrows_seek: bool,
     #[serde(default)]
     pub media_auto_next_video: bool,
     #[serde(default = "default_true")]
@@ -138,7 +136,6 @@ impl Default for Preferences {
             wheel_navigates: false,
             smooth_zoom: true,
             compare_active_frame: true,
-            media_arrows_seek: true,
             media_auto_next_video: false,
             media_playback_enabled: true,
             quicklook_enabled: false,
@@ -254,7 +251,6 @@ impl Preferences {
             wheel_navigates,
             smooth_zoom,
             compare_active_frame,
-            media_arrows_seek,
             media_auto_next_video,
             media_playback_enabled,
             quicklook_enabled,
@@ -567,7 +563,6 @@ mod tests {
     fn media_preferences_and_bookmarks_default_cleanly_persist_and_relocate() {
         let legacy: Preferences = ron::from_str("(schema: 5, smooth_zoom: true)").unwrap();
         let legacy = legacy.sanitize();
-        assert!(legacy.media_arrows_seek);
         assert!(!legacy.media_auto_next_video);
         assert!(legacy.media_bookmarks.is_empty());
 
@@ -575,7 +570,6 @@ mod tests {
         let clip = root.join("scene.mkv");
         let renamed = root.join("scene-final.mkv");
         let mut prefs = Preferences {
-            media_arrows_seek: false,
             media_auto_next_video: true,
             ..Preferences::default()
         };
@@ -608,7 +602,6 @@ mod tests {
         let mut store = Memory::default();
         prefs.save(&mut store);
         let mut loaded = Preferences::load(Some(&store));
-        assert!(!loaded.media_arrows_seek);
         assert!(loaded.media_auto_next_video);
         assert_eq!(loaded.bookmarks_for(&renamed).len(), 2);
         assert!(loaded.clear_media_bookmarks(&renamed));

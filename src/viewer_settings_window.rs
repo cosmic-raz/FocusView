@@ -445,7 +445,6 @@ impl Viewer {
                                     ui,
                                     &mut self.preferences.smooth_zoom,
                                     &mut self.preferences.compare_active_frame,
-                                    &mut self.preferences.media_arrows_seek,
                                     &mut self.preferences.media_auto_next_video,
                                     &mut self.preferences.start_with_windows,
                                     &mut self.preferences.high_performance_gpu,
@@ -763,7 +762,6 @@ fn general_settings(
     ui: &mut Ui,
     smooth: &mut bool,
     compare_active_frame: &mut bool,
-    media_arrows_seek: &mut bool,
     media_auto_next_video: &mut bool,
     start_with_windows: &mut bool,
     high_performance_gpu: &mut bool,
@@ -814,22 +812,11 @@ fn general_settings(
         crate::ui_chrome::section_heading(ui, "VIDEO & AUDIO");
         ui.add_space(4.);
         ui.add_enabled_ui(writable, |ui| {
-            ui.checkbox(media_arrows_seek, "Arrow keys seek in video and audio");
-        });
-        ui.label(
-            RichText::new(
-                "Left and Right seek ±5s (Shift ±1s, Ctrl ±30s). Use PageUp / PageDown, Alt+Left / Alt+Right, or P / N for previous and next file.",
-            )
-            .size(10.5)
-            .color(SECONDARY),
-        );
-        ui.add_space(4.);
-        ui.add_enabled_ui(writable, |ui| {
             ui.checkbox(media_auto_next_video, "Auto-play next video in folder");
         });
         ui.label(
             RichText::new(
-                "Automatically advances to the next video in the current folder when playback reaches the end.",
+                "Automatically advances to the next video in the current folder when playback reaches the end. Left and Right always move between files; use Shift+Left/Right (±5s), Ctrl+Left/Right (±30s), or , / . (frame step) to scrub playback.",
             )
             .size(10.5)
             .color(SECONDARY),

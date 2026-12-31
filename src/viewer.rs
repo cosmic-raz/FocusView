@@ -251,7 +251,6 @@ pub struct Viewer {
     thumbnails: Thumbnails,
     restore_selection: Option<PathBuf>,
     last_browse_selection: Option<(Pane, usize)>,
-    thumbnail_resume_at: Instant,
     panes: [PaneSurface; 2],
     load_tx: decoder::Requests,
     load_rx: crate::worker_slots::Slots<decoder::DecodeResult, 2>,
@@ -501,7 +500,6 @@ impl Viewer {
             thumbnails: Thumbnails::for_browser(),
             restore_selection: None,
             last_browse_selection: None,
-            thumbnail_resume_at: Instant::now(),
             panes: std::array::from_fn(|_| PaneSurface::default()),
             load_tx,
             load_rx,
@@ -1287,7 +1285,6 @@ impl Viewer {
         self.invalidate_refinement();
         self.cancel_animation(pane);
         self.browser.reveal();
-        self.thumbnail_resume_at = Instant::now() + Duration::from_millis(160);
         self.panes[pane.index()].detail = DetailState::Preview;
         self.panes[pane.index()].detail_ready_at = None;
         self.latest[pane.index()].store(generation, Ordering::Release);
@@ -3676,13 +3673,8 @@ impl eframe::App for Viewer {
         self.show_media_overlays(&ctx);
         #[cfg(windows)]
         self.sync_video_airspace(&ctx);
-        let paused = self.folder_loading
-            || self.file_worker.busy
-            || self
-                .panes
-                .iter()
-                .any(|p| p.loading || matches!(p.detail, DetailState::Queued(_)))
-            || Instant::now() < self.thumbnail_resume_at;
+        let paused =
+            self.folder_loading || self.file_worker.busy || self.held_navigation.active();
         self.thumbnails.end_frame(&ctx, paused);
         self.finish_close(&ctx, false, false);
         #[cfg(windows)]

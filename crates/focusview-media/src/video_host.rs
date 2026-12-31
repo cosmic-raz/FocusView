@@ -185,7 +185,10 @@ mod windows_impl {
     use windows::{
         Win32::{
             Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM},
-            Graphics::Gdi::{BLACK_BRUSH, GetStockObject, HBRUSH},
+            Graphics::Gdi::{
+                BLACK_BRUSH, BeginPaint, EndPaint, FillRect, GetStockObject, HBRUSH, HDC,
+                PAINTSTRUCT,
+            },
             System::{
                 LibraryLoader::GetModuleHandleW,
                 Threading::{GetCurrentProcessId, GetCurrentThreadId},
@@ -197,8 +200,9 @@ mod windows_impl {
                 IsWindow, LoadCursorW, RegisterClassExW, SW_HIDE, SW_SHOW, SW_SHOWNA,
                 SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetParent, SetWindowLongPtrW,
                 SetWindowPos, ShowWindow, WINDOW_EX_STYLE, WINDOW_STYLE, WM_CLOSE, WM_ERASEBKGND,
-                WM_KEYDOWN, WM_NCHITTEST, WM_SIZE, WNDCLASSEXW, WS_CHILD, WS_CLIPCHILDREN,
-                WS_CLIPSIBLINGS, WS_DISABLED, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+                WM_KEYDOWN, WM_NCHITTEST, WM_PAINT, WM_SIZE, WNDCLASSEXW, WS_CHILD,
+                WS_CLIPCHILDREN, WS_CLIPSIBLINGS, WS_DISABLED, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW,
+                WS_VISIBLE,
             },
         },
         core::PCWSTR,
@@ -266,7 +270,25 @@ mod windows_impl {
             // Pass all mouse hit-testing through to our same-thread parent window
             // (either main eframe HWND when docked, or PipWindow HWND when in PiP).
             WM_NCHITTEST => LRESULT(HTTRANSPARENT as isize),
-            WM_ERASEBKGND => LRESULT(1),
+            WM_ERASEBKGND => {
+                let hdc = HDC(wparam.0 as *mut _);
+                let mut rc = RECT::default();
+                if unsafe { GetClientRect(hwnd, &mut rc) }.is_ok() {
+                    let brush = HBRUSH(unsafe { GetStockObject(BLACK_BRUSH) }.0);
+                    let _ = unsafe { FillRect(hdc, &rc, brush) };
+                }
+                LRESULT(1)
+            }
+            WM_PAINT => {
+                let mut ps = PAINTSTRUCT::default();
+                let hdc = unsafe { BeginPaint(hwnd, &mut ps) };
+                if !hdc.is_invalid() {
+                    let brush = HBRUSH(unsafe { GetStockObject(BLACK_BRUSH) }.0);
+                    let _ = unsafe { FillRect(hdc, &ps.rcPaint, brush) };
+                    let _ = unsafe { EndPaint(hwnd, &ps) };
+                }
+                LRESULT(0)
+            }
             _ => unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
         }
     }
@@ -461,7 +483,15 @@ mod windows_impl {
             return;
         }
         unsafe {
-            if visible {
+            // Always keep `child` sized to the real stage dimensions (even while hidden)
+            // so `libmpv` initializes its D3D11 swapchain at the final resolution instead
+            // of stretching/flashing a 1x1 surface when `ShowWindow(SW_SHOWNA)` reveals it.
+            if rect.is_non_empty() {
+                let flags = if visible {
+                    SWP_NOACTIVATE
+                } else {
+                    SWP_NOACTIVATE | SWP_NOZORDER
+                };
                 let _ = SetWindowPos(
                     child,
                     Some(HWND_TOP),
@@ -469,8 +499,10 @@ mod windows_impl {
                     rect.y,
                     rect.width.max(1),
                     rect.height.max(1),
-                    SWP_NOACTIVATE,
+                    flags,
                 );
+            }
+            if visible && rect.is_non_empty() {
                 let _ = ShowWindow(child, SW_SHOWNA);
             } else {
                 let _ = ShowWindow(child, SW_HIDE);

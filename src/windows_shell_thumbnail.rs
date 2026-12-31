@@ -1,8 +1,11 @@
 //! Pinned reference's Windows ListView thumbnail contract, on the owned worker.
 //! No WinRT object or borrowed pixels escape. Submitted operations drain before
 //! cancellation discards their results, including the bitmap pixel operation.
-use super::{Apartment, ReadStream, await_native, decode_stream};
-use std::path::Path;
+use super::{Apartment, ReadStream, await_local, decode_stream};
+use std::{
+    path::Path,
+    time::{Duration, Instant},
+};
 use windows::{
     Storage::{
         FileProperties::{ThumbnailMode, ThumbnailOptions, ThumbnailType},
@@ -52,15 +55,20 @@ fn decode_mode_in_apartment(
     if edge == 0 || edge > 256 {
         return Err("Invalid browser thumbnail edge".into());
     }
-    let Some(file) = await_native(
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut timed_cancel = || cancelled() || Instant::now() >= deadline;
+    let Some(file) = await_local(
         StorageFile::GetFileFromPathAsync(&crate::native_shell::storage_path(path)?)
             .map_err(|e| e.to_string())?,
-        &mut cancelled,
+        &mut timed_cancel,
     )?
     else {
+        if Instant::now() >= deadline {
+            return Err("Windows thumbnail request timed out".into());
+        }
         return Ok(None);
     };
-    let Some(thumbnail) = await_native(
+    let Some(thumbnail) = await_local(
         file.GetThumbnailAsync(
             if audio_art {
                 ThumbnailMode::MusicView
@@ -71,9 +79,12 @@ fn decode_mode_in_apartment(
             ThumbnailOptions::UseCurrentScale,
         )
         .map_err(|e| e.to_string())?,
-        &mut cancelled,
+        &mut timed_cancel,
     )?
     else {
+        if Instant::now() >= deadline {
+            return Err("Windows thumbnail request timed out".into());
+        }
         return Ok(None);
     };
     if audio_art && thumbnail.Type().ok() != Some(ThumbnailType::Image) {
