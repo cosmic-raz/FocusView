@@ -305,7 +305,10 @@ impl Browser {
         {
             return false;
         }
-        if self.applied_descending == self.descending && self.applied_sort == self.sort_field {
+        if self.applied_descending == self.descending
+            && self.applied_sort == self.sort_field
+            && self.applied_allow_media == self.allow_media
+        {
             self.rebuild_filter_with(None, None);
         } else {
             self.rebuild();
@@ -335,7 +338,10 @@ impl Browser {
         {
             return false;
         }
-        if self.applied_descending == self.descending && self.applied_sort == self.sort_field {
+        if self.applied_descending == self.descending
+            && self.applied_sort == self.sort_field
+            && self.applied_allow_media == self.allow_media
+        {
             self.rebuild_filter_with(Some(files), Some(favorites));
         } else {
             self.rebuild_with(Some(files), Some(favorites));
@@ -351,7 +357,18 @@ impl Browser {
         favorites: Option<&crate::favorite_paths::Paths>,
     ) {
         self.starred_filmstrip = None;
-        self.order = (0..self.names.len()).collect();
+        self.order = (0..self.names.len())
+            .filter(|&i| {
+                self.allow_media
+                    || matches!(
+                        self.media_kinds
+                            .get(i)
+                            .copied()
+                            .unwrap_or(MediaKindTag::Image),
+                        MediaKindTag::Image
+                    )
+            })
+            .collect();
         if self.sort_field != SortField::Name {
             self.order.sort_by(|&a, &b| {
                 let x = self.facts.get(a).copied().unwrap_or_default();
@@ -802,9 +819,13 @@ mod tests {
         assert!(b.rebuild_if_changed());
         assert_eq!(b.explorer_indices(), &[0, 1, 2, 3]);
 
-        // Turning off Media Playback hides video/audio from Explorer even if filter was All.
+        // Turning off Media Playback hides video/audio from Explorer, Filmstrip, and adjacent navigation.
         b.allow_media = false;
         assert!(b.rebuild_if_changed());
         assert_eq!(b.explorer_indices(), &[0, 3]);
+        assert_eq!(b.filmstrip_len(), 2);
+        assert_eq!(b.filmstrip_index(0), Some(0));
+        assert_eq!(b.filmstrip_index(1), Some(3));
+        assert_eq!(b.adjacent(Some(0), 1), Some(3));
     }
 }

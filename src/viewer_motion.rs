@@ -8,7 +8,7 @@ use focusview_media::{
 };
 use std::{
     sync::{
-        Arc, Mutex,
+        Arc, Condvar, Mutex,
         atomic::{AtomicBool, Ordering},
     },
     thread::JoinHandle,
@@ -23,59 +23,197 @@ mod tools;
 pub(super) use controls::{focused_slider_owns_arrows, mark_slider_owns_arrows};
 pub(super) use tools::MediaTools;
 
-struct ArtworkJob {
+struct ArtworkPending {
+    pane: usize,
+    generation: u64,
+    path: PathBuf,
     cancel: Arc<AtomicBool>,
-    result: Arc<Mutex<Option<crate::windows_imaging::shell_thumbnail::ShellThumbnail>>>,
+    ctx: egui::Context,
+}
+
+pub(crate) struct ArtworkCompleted {
+    pub(crate) pane: usize,
+    pub(crate) generation: u64,
+    pub(crate) art: crate::windows_imaging::shell_thumbnail::ShellThumbnail,
+}
+
+#[derive(Default)]
+struct ArtworkShared {
+    pending: [Option<ArtworkPending>; 2],
+    active: Option<Arc<AtomicBool>>,
+    completed: [Option<ArtworkCompleted>; 2],
+    stopping: bool,
+}
+
+/// Reusable 1-thread latest-request-wins audio cover-art worker (avoids spawning
+/// detached per-track WinRT threads when scrubbing quickly through an audio folder).
+pub(crate) struct AudioArtworkWorker {
+    shared: Arc<(Mutex<ArtworkShared>, Condvar)>,
     handle: Option<JoinHandle<()>>,
 }
 
-impl ArtworkJob {
-    fn spawn(path: PathBuf, ctx: egui::Context) -> Option<Self> {
-        let cancel = Arc::new(AtomicBool::new(false));
-        let result = Arc::new(Mutex::new(None));
-        let worker_cancel = Arc::clone(&cancel);
-        let worker_result = Arc::clone(&result);
-        let handle = std::thread::Builder::new()
-            .name("focusview-audio-art".into())
-            .spawn(move || {
-                let flag = worker_cancel.clone();
-                if let Ok(Some(art)) = crate::windows_imaging::shell_thumbnail::decode_audio_art(
-                    &path,
-                    256,
-                    move || flag.load(Ordering::Acquire),
-                ) && !worker_cancel.load(Ordering::Acquire)
-                {
-                    *worker_result
-                        .lock()
-                        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(art);
-                    ctx.request_repaint();
-                }
-            })
-            .ok()?;
-        Some(Self {
-            cancel,
-            result,
-            handle: Some(handle),
-        })
+impl AudioArtworkWorker {
+    pub(crate) fn submit(
+        &mut self,
+        pane: usize,
+        generation: u64,
+        path: PathBuf,
+        ctx: egui::Context,
+    ) {
+        if pane >= 2 {
+            return;
+        }
+        if self.handle.is_none() {
+            let pair = Arc::clone(&self.shared);
+            if let Ok(h) = std::thread::Builder::new()
+                .name("focusview-audio-art".into())
+                .spawn(move || run_audio_artwork_loop(pair))
+            {
+                self.handle = Some(h);
+            } else {
+                return;
+            }
+        }
+        let (lock, cvar) = &*self.shared;
+        let mut s = lock
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if s.stopping {
+            return;
+        }
+        if let Some(old) = s.pending[pane].take() {
+            old.cancel.store(true, Ordering::Release);
+        }
+        if let Some(active) = &s.active {
+            active.store(true, Ordering::Release);
+        }
+        s.completed[pane] = None;
+        s.pending[pane] = Some(ArtworkPending {
+            pane,
+            generation,
+            path,
+            cancel: Arc::new(AtomicBool::new(false)),
+            ctx,
+        });
+        drop(s);
+        cvar.notify_one();
     }
 
-    fn poll(&mut self) -> Option<crate::windows_imaging::shell_thumbnail::ShellThumbnail> {
-        if !self.handle.as_ref().is_some_and(JoinHandle::is_finished) {
+    pub(crate) fn take(
+        &self,
+        pane: usize,
+        generation: u64,
+    ) -> Option<crate::windows_imaging::shell_thumbnail::ShellThumbnail> {
+        if pane >= 2 {
             return None;
         }
-        if let Some(h) = self.handle.take() {
-            let _ = h.join();
-        }
-        self.result
+        let (lock, _) = &*self.shared;
+        let mut s = lock
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .take()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if s.completed[pane]
+            .as_ref()
+            .is_some_and(|c| c.pane == pane && c.generation == generation)
+        {
+            return s.completed[pane].take().map(|c| c.art);
+        }
+        None
+    }
+
+    pub(crate) fn shutdown(&mut self) {
+        let (lock, cvar) = &*self.shared;
+        {
+            let mut s = lock
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            s.stopping = true;
+            for slot in &mut s.pending {
+                if let Some(p) = slot.take() {
+                    p.cancel.store(true, Ordering::Release);
+                }
+            }
+            if let Some(active) = &s.active {
+                active.store(true, Ordering::Release);
+            }
+        }
+        cvar.notify_all();
+        if let Some(handle) = self.handle.take() {
+            let deadline = Instant::now() + Duration::from_millis(250);
+            while !handle.is_finished() && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            if handle.is_finished() {
+                let _ = handle.join();
+            }
+        }
     }
 }
 
-impl Drop for ArtworkJob {
+impl Default for AudioArtworkWorker {
+    fn default() -> Self {
+        Self {
+            shared: Arc::new((Mutex::new(ArtworkShared::default()), Condvar::new())),
+            handle: None,
+        }
+    }
+}
+
+impl Drop for AudioArtworkWorker {
     fn drop(&mut self) {
-        self.cancel.store(true, Ordering::Release);
+        self.shutdown();
+    }
+}
+
+fn run_audio_artwork_loop(pair: Arc<(Mutex<ArtworkShared>, Condvar)>) {
+    let _apartment = crate::windows_imaging::Apartment::enter().ok();
+    let (lock, cvar) = &*pair;
+    loop {
+        let job = {
+            let mut s = lock
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            while !s.stopping && s.pending[0].is_none() && s.pending[1].is_none() {
+                s = cvar
+                    .wait(s)
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+            }
+            if s.stopping {
+                return;
+            }
+            let next = s.pending[0].take().or_else(|| s.pending[1].take()).unwrap();
+            s.active = Some(Arc::clone(&next.cancel));
+            next
+        };
+        let flag = Arc::clone(&job.cancel);
+        let decoded = if _apartment.is_some() {
+            crate::windows_imaging::shell_thumbnail::decode_audio_art_in_apartment(
+                &job.path,
+                256,
+                move || flag.load(Ordering::Acquire),
+            )
+        } else {
+            crate::windows_imaging::shell_thumbnail::decode_audio_art(&job.path, 256, move || {
+                flag.load(Ordering::Acquire)
+            })
+        };
+        let mut s = lock
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        s.active = None;
+        if s.stopping {
+            return;
+        }
+        if !job.cancel.load(Ordering::Acquire)
+            && let Ok(Some(art)) = decoded
+        {
+            s.completed[job.pane] = Some(ArtworkCompleted {
+                pane: job.pane,
+                generation: job.generation,
+                art,
+            });
+            drop(s);
+            job.ctx.request_repaint();
+        }
     }
 }
 
@@ -87,7 +225,6 @@ pub(super) struct VideoSession {
     pub(super) file_identity: Option<focusview_file_identity::FileIdentity>,
     pub(super) missing_engine: bool,
     pub(super) artwork: Option<TextureHandle>,
-    artwork_job: Option<ArtworkJob>,
     artwork_attempted: bool,
     /// Must shut down BEFORE `video_host` destroys the Win32 child `HWND`.
     pub(super) engine: Option<MediaEngine>,
@@ -229,7 +366,11 @@ impl Viewer {
     /// True when Fullscreen is active for a video session (outside Editor/Slideshow),
     /// removing top titlebar and docked bottom transport for 100% edge-to-edge cinema.
     pub(super) fn fullscreen_video_cinema(&self) -> bool {
-        if !self.fullscreen || self.editor.is_some() || self.slideshow.active() {
+        if !self.fullscreen
+            || self.editor.is_some()
+            || self.slideshow.active()
+            || self.effective_stage_mode() != crate::ai_workspace::StageMode::File
+        {
             return false;
         }
         let active = self.nav.active.index();
@@ -242,12 +383,36 @@ impl Viewer {
     /// True when the active workspace is displaying a Video or Audio session and should
     /// dock the dedicated media transport panel instead of the floating image `bottom_bar`.
     pub(super) fn active_media_docked(&self) -> bool {
-        if self.editor.is_some() || self.slideshow.active() {
+        if self.editor.is_some()
+            || self.slideshow.active()
+            || self.effective_stage_mode() != crate::ai_workspace::StageMode::File
+        {
             return false;
         }
         let active = self.nav.active.index();
         self.videos[active].is_some()
             || (self.nav.compare && (self.videos[0].is_some() || self.videos[1].is_some()))
+    }
+
+    pub(super) fn suspend_media_for_modal_or_editor(&mut self) {
+        self.media_overlays.close_interactive();
+        self.media_overlays.osd.clear();
+        self.media_overlays
+            .fullscreen_hud
+            .cursor_guard
+            .set_hidden(false);
+        for video in self.videos.iter_mut().flatten() {
+            if let Some(engine) = &video.engine {
+                engine.pause();
+            }
+            if let Some(host) = &mut video.video_host {
+                if host.is_in_pip() {
+                    host.exit_pip();
+                }
+                host.hide_docked();
+            }
+        }
+        self.system_media.clear();
     }
 
     pub(super) fn primary_video_visible(&self) -> bool {
@@ -329,6 +494,7 @@ impl Viewer {
             .set_hidden(false);
         self.audio_queue = None;
         self.system_media.clear();
+        self.media_tools.artwork_worker.shutdown();
         self.videos = [None, None];
         let _ = focusview_media::clear_cached_library();
         self.poll_media_tools(ctx);
@@ -351,6 +517,7 @@ impl Viewer {
     pub(super) fn uninstall_media_engine_cleanly(&mut self) {
         self.audio_queue = None;
         self.system_media.clear();
+        self.media_tools.artwork_worker.shutdown();
         self.videos = [None, None];
         match self.components.uninstall_media_engine() {
             Ok(()) => {
@@ -420,6 +587,7 @@ impl Viewer {
     }
 
     pub(super) fn queue_video(&mut self, pane: Pane, generation: u64, path: PathBuf) {
+        self.nav.wipe = false;
         let i = pane.index();
         let prev_defaults = self.videos[i]
             .as_ref()
@@ -463,7 +631,6 @@ impl Viewer {
             facts,
             missing_engine: false,
             artwork: None,
-            artwork_job: None,
             artwork_attempted: false,
             path,
             generation,
@@ -626,13 +793,17 @@ impl Viewer {
                 }
             }
 
-            // Spawn non-blocking background cover-art extraction once for audio tracks.
+            // Queue non-blocking background cover-art extraction once on the shared 1-thread worker.
             if video.audio && !video.artwork_attempted && video.error.is_none() {
                 video.artwork_attempted = true;
-                video.artwork_job = ArtworkJob::spawn(video.path.clone(), ctx.clone());
+                self.media_tools.artwork_worker.submit(
+                    i,
+                    video.generation,
+                    video.path.clone(),
+                    ctx.clone(),
+                );
             }
-            if let Some(art) = video.artwork_job.as_mut().and_then(ArtworkJob::poll) {
-                video.artwork_job = None;
+            if let Some(art) = self.media_tools.artwork_worker.take(i, video.generation) {
                 video.artwork = Some(ctx.load_texture(
                     format!("focusview-audio-art-{i}-{}", video.generation),
                     ColorImage::from_rgba_unmultiplied(
@@ -693,6 +864,11 @@ impl Viewer {
                 .or_else(|| status.as_ref().and_then(|s| s.error.clone()));
 
             if let Some(err) = fatal_error {
+                // CRITICAL: Shut down `libmpv` BEFORE dropping `video_host` so `libmpv`
+                // never touches a destroyed Win32 `--wid` child HWND during VO teardown!
+                if let Some(mut engine) = video.engine.take() {
+                    engine.shutdown();
+                }
                 if let Some(mut host) = video.video_host.take() {
                     host.exit_pip();
                 }
@@ -875,6 +1051,7 @@ impl Viewer {
     pub(super) fn sync_video_airspace(&mut self, ctx: &egui::Context) {
         let obscured =
             self.stage_obscured_by_overlay(ctx) || self.media_overlays.in_canvas_more_open;
+        let file_stage = self.effective_stage_mode() == crate::ai_workspace::StageMode::File;
         let ppp = ctx.pixels_per_point().max(0.25);
 
         for pane in [Pane::Primary, Pane::Compare] {
@@ -903,12 +1080,13 @@ impl Viewer {
                 continue;
             };
 
-            // Close PiP if user left primary single-video viewing (e.g. entered Editor, Compare, or closed).
+            // Close PiP if user left primary single-video viewing (e.g. entered Editor, Compare, Folder stage, or closed).
             if host.is_in_pip()
                 && (pane != Pane::Primary
                     || self.nav.compare
                     || self.editor.is_some()
                     || self.slideshow.active()
+                    || !file_stage
                     || self.close_intent.requested()
                     || video.error.is_some())
             {
@@ -956,8 +1134,12 @@ impl Viewer {
     }
 
     pub(super) fn hide_all_docked_video_hosts(&mut self) {
+        let exit_pip = self.editor.is_some() || self.viewer_export_pending();
         for video in self.videos.iter_mut().flatten() {
             if let Some(host) = &mut video.video_host {
+                if exit_pip && host.is_in_pip() {
+                    host.exit_pip();
+                }
                 host.hide_docked();
             }
         }
@@ -967,6 +1149,7 @@ impl Viewer {
         self.close_intent.requested()
             || self.editor.is_some()
             || self.viewer_export_pending()
+            || self.effective_stage_mode() != crate::ai_workspace::StageMode::File
             || (self.settings_window.visible && ctx.embed_viewports())
             || self.shortcut_reference.visible
             || self.external.visible()

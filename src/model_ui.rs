@@ -312,7 +312,7 @@ impl Panel {
                 });
                 if self.confirm_remove {
                     ui.separator();
-                    ui.label("Remove this set from FocusViewRust? It can be imported again.");
+                    ui.label("Remove this set from FocusView? It can be imported again.");
                     ui.horizontal_wrapped(|ui| {
                         if ui.add_enabled(!self.runtime_changes_blocked(), egui::Button::new("REMOVE PRIVATE COPIES")).clicked() {
                             self.start(Action::Remove);

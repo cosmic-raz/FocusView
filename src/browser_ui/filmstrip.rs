@@ -15,7 +15,10 @@ pub fn show(
     thumbs: &mut Thumbnails,
     prefs: &mut Preferences,
     loading: bool,
+    ai_drop_active: bool,
 ) -> Vec<BrowserAction> {
+    #[cfg(not(windows))]
+    let _ = ai_drop_active;
     let mut chosen = vec![];
     let selected = nav.selected[nav.active.index()];
     // Match the reference at ordinary sizes while preserving a usable image
@@ -154,7 +157,7 @@ pub fn show(
                                 continue;
                             };
                             #[cfg(windows)]
-                            if let Some(drag) = file_drag(&response, None) {
+                            if let Some(drag) = file_drag(&response, None, bounds, ai_drop_active) {
                                 chosen
                                     .push(BrowserAction::DragFile(nav.files[index].clone(), drag));
                             }

@@ -1634,3 +1634,87 @@ fn focused_popup_wipe_endpoint_cannot_bypass_an_optional_surface_input_guard() {
     assert_eq!(viewer.nav.generations, generations);
     assert!(viewer.agent.visible);
 }
+
+#[test]
+fn recycle_confirmation_renders_focusview_orange_button_with_aa_contrast_and_cancel_default_focus()
+{
+    let (mut viewer, ctx) = viewer();
+    compare(&mut viewer);
+    viewer.file_dialog = Some(file_ui::Dialog::Recycle {
+        source: viewer.nav.files[0].clone(),
+        expected: None,
+    });
+    file_frame(&mut viewer, &ctx, vec![]);
+    let out = file_frame(&mut viewer, &ctx, vec![]);
+    assert_eq!(focused_label(&out, &ctx).as_deref(), Some("Cancel"));
+
+    let recycle_bounds = nodes(&out)
+        .find(|n| n.label() == Some("Move to Recycle Bin"))
+        .expect("Move to Recycle Bin button node")
+        .bounds()
+        .expect("button bounds");
+    let center = pos2(
+        ((recycle_bounds.x0 + recycle_bounds.x1) * 0.5) as f32,
+        ((recycle_bounds.y0 + recycle_bounds.y1) * 0.5) as f32,
+    );
+
+    let has_button_fill = |output: &egui::FullOutput, expected: Color32| {
+        output.shapes.iter().any(|s| match &s.shape {
+            egui::epaint::Shape::Rect(r) => r.fill == expected && r.rect.contains(center),
+            _ => false,
+        })
+    };
+    assert!(
+        has_button_fill(&out, crate::ui_chrome::ACCENT),
+        "Move to Recycle Bin should use FocusView orange ACCENT fill when idle"
+    );
+
+    let text_color = out
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::epaint::Shape::Text(t) if t.galley.text() == "Move to Recycle Bin" => {
+                let section = t.galley.job.sections[0].format.color;
+                Some(
+                    t.override_text_color
+                        .unwrap_or(if section == Color32::PLACEHOLDER {
+                            t.fallback_color
+                        } else {
+                            section
+                        }),
+                )
+            }
+            _ => None,
+        })
+        .expect("Move to Recycle Bin label shape");
+
+    let luminance = |color: Color32| {
+        let c = color.to_normalized_gamma_f32();
+        let linear = |v: f32| {
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2])
+    };
+    let contrast = |a: Color32, b: Color32| {
+        let (a, b) = (luminance(a), luminance(b));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    };
+    assert!(
+        contrast(text_color, crate::ui_chrome::ACCENT) >= 4.5,
+        "Move to Recycle Bin text must keep WCAG AA contrast against ACCENT"
+    );
+    assert!(
+        contrast(text_color, crate::ui_chrome::ACCENT_HOVER) >= 4.5,
+        "Move to Recycle Bin text must keep WCAG AA contrast against ACCENT_HOVER"
+    );
+
+    let hovered = file_frame(&mut viewer, &ctx, vec![egui::Event::PointerMoved(center)]);
+    assert!(
+        has_button_fill(&hovered, crate::ui_chrome::ACCENT_HOVER),
+        "Move to Recycle Bin should lighten to ACCENT_HOVER when hovered"
+    );
+}

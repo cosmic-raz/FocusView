@@ -13,6 +13,7 @@
 
 use std::{
     collections::VecDeque,
+    marker::PhantomData,
     sync::{Arc, Mutex},
 };
 
@@ -74,9 +75,7 @@ pub struct VideoHost {
     in_pip: bool,
     last_docked: Option<(DockedRect, bool)>,
     bridge: Arc<PipBridge>,
-    /// Raw pointer to heap-allocated `Arc<PipBridge>` stored in `PipWindow`'s `GWLP_USERDATA`
-    /// while `pip_hwnd` exists. Freed cleanly after `DestroyWindow(pip_hwnd)`.
-    pip_userdata: usize,
+    _not_send_sync: PhantomData<*mut ()>,
 }
 
 impl VideoHost {
@@ -181,6 +180,7 @@ impl Drop for VideoHost {
 #[cfg(windows)]
 mod windows_impl {
     use super::*;
+    use std::panic::{AssertUnwindSafe, catch_unwind};
     use std::sync::Once;
     use windows::{
         Win32::{
@@ -200,13 +200,17 @@ mod windows_impl {
                 IsWindow, LoadCursorW, RegisterClassExW, SW_HIDE, SW_SHOW, SW_SHOWNA,
                 SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetParent, SetWindowLongPtrW,
                 SetWindowPos, ShowWindow, WINDOW_EX_STYLE, WINDOW_STYLE, WM_CLOSE, WM_ERASEBKGND,
-                WM_KEYDOWN, WM_NCHITTEST, WM_PAINT, WM_SIZE, WNDCLASSEXW, WS_CHILD,
+                WM_KEYDOWN, WM_NCDESTROY, WM_NCHITTEST, WM_PAINT, WM_SIZE, WNDCLASSEXW, WS_CHILD,
                 WS_CLIPCHILDREN, WS_CLIPSIBLINGS, WS_DISABLED, WS_EX_TOPMOST, WS_OVERLAPPEDWINDOW,
-                WS_VISIBLE,
             },
         },
         core::PCWSTR,
     };
+
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn GetDpiForWindow(hwnd: *mut std::ffi::c_void) -> u32;
+    }
 
     const CHILD_CLASS_NAME: &[u16] = &[
         b'F' as u16,
@@ -266,31 +270,34 @@ mod windows_impl {
         wparam: WPARAM,
         lparam: LPARAM,
     ) -> LRESULT {
-        match msg {
-            // Pass all mouse hit-testing through to our same-thread parent window
-            // (either main eframe HWND when docked, or PipWindow HWND when in PiP).
-            WM_NCHITTEST => LRESULT(HTTRANSPARENT as isize),
-            WM_ERASEBKGND => {
-                let hdc = HDC(wparam.0 as *mut _);
-                let mut rc = RECT::default();
-                if unsafe { GetClientRect(hwnd, &mut rc) }.is_ok() {
-                    let brush = HBRUSH(unsafe { GetStockObject(BLACK_BRUSH) }.0);
-                    let _ = unsafe { FillRect(hdc, &rc, brush) };
+        catch_unwind(AssertUnwindSafe(|| unsafe {
+            match msg {
+                // Pass all mouse hit-testing through to our same-thread parent window
+                // (either main eframe HWND when docked, or PipWindow HWND when in PiP).
+                WM_NCHITTEST => LRESULT(HTTRANSPARENT as isize),
+                WM_ERASEBKGND => {
+                    let hdc = HDC(wparam.0 as *mut _);
+                    let mut rc = RECT::default();
+                    if GetClientRect(hwnd, &mut rc).is_ok() {
+                        let brush = HBRUSH(GetStockObject(BLACK_BRUSH).0);
+                        let _ = FillRect(hdc, &rc, brush);
+                    }
+                    LRESULT(1)
                 }
-                LRESULT(1)
-            }
-            WM_PAINT => {
-                let mut ps = PAINTSTRUCT::default();
-                let hdc = unsafe { BeginPaint(hwnd, &mut ps) };
-                if !hdc.is_invalid() {
-                    let brush = HBRUSH(unsafe { GetStockObject(BLACK_BRUSH) }.0);
-                    let _ = unsafe { FillRect(hdc, &ps.rcPaint, brush) };
-                    let _ = unsafe { EndPaint(hwnd, &ps) };
+                WM_PAINT => {
+                    let mut ps = PAINTSTRUCT::default();
+                    let hdc = BeginPaint(hwnd, &mut ps);
+                    if !hdc.is_invalid() {
+                        let brush = HBRUSH(GetStockObject(BLACK_BRUSH).0);
+                        let _ = FillRect(hdc, &ps.rcPaint, brush);
+                        let _ = EndPaint(hwnd, &ps);
+                    }
+                    LRESULT(0)
                 }
-                LRESULT(0)
+                _ => DefWindowProcW(hwnd, msg, wparam, lparam),
             }
-            _ => unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
-        }
+        }))
+        .unwrap_or(LRESULT(0))
     }
 
     unsafe extern "system" fn pip_wnd_proc(
@@ -299,20 +306,31 @@ mod windows_impl {
         wparam: WPARAM,
         lparam: LPARAM,
     ) -> LRESULT {
-        let ptr = unsafe { GetWindowLongPtrW(hwnd, GWLP_USERDATA) } as *const Arc<PipBridge>;
-        match msg {
-            WM_SIZE => {
-                if !ptr.is_null() {
-                    // SAFETY: `ptr` points to a live `Arc<PipBridge>` allocated in `enter_pip`
-                    // and cleared before freeing in `destroy_pip_window`.
-                    let bridge = unsafe { &*ptr };
-                    let child = HWND(bridge.child_hwnd as *mut _);
-                    if unsafe { IsWindow(Some(child)) }.as_bool() {
-                        let width = (lparam.0 & 0xFFFF) as i16 as i32;
-                        let height = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
-                        if width > 0 && height > 0 {
-                            let _ = unsafe {
-                                SetWindowPos(
+        catch_unwind(AssertUnwindSafe(|| unsafe {
+            if msg == WM_NCDESTROY {
+                let raw = SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+                if raw != 0 {
+                    let ptr = raw as *mut Arc<PipBridge>;
+                    if ptr.is_aligned() {
+                        drop(Box::from_raw(ptr));
+                    }
+                }
+                return DefWindowProcW(hwnd, msg, wparam, lparam);
+            }
+            let ptr = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const Arc<PipBridge>;
+            let valid_ptr = !ptr.is_null() && ptr.is_aligned();
+            match msg {
+                WM_SIZE => {
+                    if valid_ptr {
+                        // SAFETY: `ptr` points to a live `Arc<PipBridge>` allocated in `enter_pip`
+                        // and freed exclusively in `WM_NCDESTROY`.
+                        let bridge = &*ptr;
+                        let child = HWND(bridge.child_hwnd as *mut _);
+                        if IsWindow(Some(child)).as_bool() {
+                            let width = (lparam.0 & 0xFFFF) as i16 as i32;
+                            let height = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
+                            if width > 0 && height > 0 {
+                                let _ = SetWindowPos(
                                     child,
                                     Some(HWND_TOP),
                                     0,
@@ -320,58 +338,54 @@ mod windows_impl {
                                     width,
                                     height,
                                     SWP_NOZORDER | SWP_NOACTIVATE,
-                                )
-                            };
+                                );
+                            }
                         }
                     }
+                    LRESULT(0)
                 }
-                LRESULT(0)
-            }
-            WM_KEYDOWN => {
-                if !ptr.is_null() {
-                    // SAFETY: `ptr` is valid while `PipWindow` is alive.
-                    let bridge = unsafe { &*ptr };
-                    let vk = wparam.0 as u32;
-                    let is_repeat = (lparam.0 & (1 << 30)) != 0;
-                    if !is_repeat {
-                        match vk {
-                            0x20 => {
-                                // VK_SPACE
-                                bridge.push(PipAction::TogglePause);
-                                return LRESULT(0);
+                WM_KEYDOWN => {
+                    if valid_ptr {
+                        let bridge = &*ptr;
+                        let vk = wparam.0 as u32;
+                        let is_repeat = (lparam.0 & (1 << 30)) != 0;
+                        if !is_repeat {
+                            match vk {
+                                0x20 => {
+                                    bridge.push(PipAction::TogglePause);
+                                    return LRESULT(0);
+                                }
+                                0x4D => {
+                                    bridge.push(PipAction::ToggleMute);
+                                    return LRESULT(0);
+                                }
+                                0x1B => {
+                                    reparent_child_to_main(hwnd, bridge);
+                                    bridge.push(PipAction::ClosedByUser);
+                                    return LRESULT(0);
+                                }
+                                _ => {}
                             }
-                            0x4D => {
-                                // 'M'
-                                bridge.push(PipAction::ToggleMute);
-                                return LRESULT(0);
-                            }
-                            0x1B => {
-                                // VK_ESCAPE
-                                reparent_child_to_main(hwnd, bridge);
-                                bridge.push(PipAction::ClosedByUser);
-                                return LRESULT(0);
-                            }
-                            _ => {}
                         }
                     }
+                    DefWindowProcW(hwnd, msg, wparam, lparam)
                 }
-                unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
-            }
-            WM_CLOSE => {
-                // CRITICAL: Reparent `child_hwnd` back to `main_hwnd` BEFORE hiding/closing
-                // `PipWindow` so Win32 never destroys `libmpv`'s active `wid` child HWND!
-                if !ptr.is_null() {
-                    // SAFETY: `ptr` is valid while `PipWindow` is alive.
-                    let bridge = unsafe { &*ptr };
-                    reparent_child_to_main(hwnd, bridge);
-                    bridge.push(PipAction::ClosedByUser);
-                } else {
-                    let _ = unsafe { ShowWindow(hwnd, SW_HIDE) };
+                WM_CLOSE => {
+                    // CRITICAL: Reparent `child_hwnd` back to `main_hwnd` BEFORE hiding/closing
+                    // `PipWindow` so Win32 never destroys `libmpv`'s active `wid` child HWND!
+                    if valid_ptr {
+                        let bridge = &*ptr;
+                        reparent_child_to_main(hwnd, bridge);
+                        bridge.push(PipAction::ClosedByUser);
+                    } else {
+                        let _ = ShowWindow(hwnd, SW_HIDE);
+                    }
+                    LRESULT(0)
                 }
-                LRESULT(0)
+                _ => DefWindowProcW(hwnd, msg, wparam, lparam),
             }
-            _ => unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
-        }
+        }))
+        .unwrap_or(LRESULT(0))
     }
 
     fn reparent_child_to_main(pip_hwnd: HWND, bridge: &PipBridge) {
@@ -473,7 +487,7 @@ mod windows_impl {
             in_pip: false,
             last_docked: None,
             bridge,
-            pip_userdata: 0,
+            _not_send_sync: PhantomData,
         })
     }
 
@@ -524,27 +538,43 @@ mod windows_impl {
         } else {
             16.0 / 9.0
         };
-        let client_w = 480i32;
-        let client_h = ((client_w as f64 / aspect).round() as i32).clamp(180, 720);
+        let dpi = unsafe { GetDpiForWindow(host.main_hwnd as *mut _) }.clamp(96, 384) as f64;
+        let scale = dpi / 96.0;
+        let client_w = (480.0 * scale).round() as i32;
+        let client_h = ((client_w as f64 / aspect).round() as i32).clamp(
+            (180.0 * scale).round() as i32,
+            (720.0 * scale).round() as i32,
+        );
+        let style: WINDOW_STYLE = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN;
+        let ex_style: WINDOW_EX_STYLE = WS_EX_TOPMOST;
+        let mut wr = RECT {
+            left: 0,
+            top: 0,
+            right: client_w,
+            bottom: client_h,
+        };
+        let _ = unsafe { AdjustWindowRectEx(&mut wr, style, false, ex_style) };
+        let outer_w = (wr.right - wr.left).max((240.0 * scale).round() as i32);
+        let outer_h = (wr.bottom - wr.top).max((160.0 * scale).round() as i32);
 
         let pip_hwnd = if let Some(existing) = host.pip_hwnd
             && unsafe { IsWindow(Some(HWND(existing as *mut _))) }.as_bool()
         {
-            HWND(existing as *mut _)
+            let existing_hwnd = HWND(existing as *mut _);
+            unsafe {
+                let _ = SetWindowPos(
+                    existing_hwnd,
+                    None,
+                    0,
+                    0,
+                    outer_w,
+                    outer_h,
+                    SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE,
+                );
+            }
+            existing_hwnd
         } else {
             ensure_window_classes();
-            let style: WINDOW_STYLE = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN;
-            let ex_style: WINDOW_EX_STYLE = WS_EX_TOPMOST;
-            let mut wr = RECT {
-                left: 0,
-                top: 0,
-                right: client_w,
-                bottom: client_h,
-            };
-            let _ = unsafe { AdjustWindowRectEx(&mut wr, style, false, ex_style) };
-            let outer_w = (wr.right - wr.left).max(240);
-            let outer_h = (wr.bottom - wr.top).max(160);
-
             let title: Vec<u16> = "FocusView — Picture in Picture"
                 .encode_utf16()
                 .chain(Some(0))
@@ -572,7 +602,6 @@ mod windows_impl {
             unsafe {
                 let _ = SetWindowLongPtrW(created, GWLP_USERDATA, boxed_arc as isize);
             }
-            host.pip_userdata = boxed_arc as usize;
             host.pip_hwnd = Some(created.0 as usize);
             created
         };
@@ -583,11 +612,11 @@ mod windows_impl {
             let _ = GetClientRect(pip_hwnd, &mut cr);
             let w = (cr.right - cr.left).max(1);
             let h = (cr.bottom - cr.top).max(1);
-            let style = GetWindowLongPtrW(child, GWL_STYLE);
+            let cur_style = GetWindowLongPtrW(child, GWL_STYLE);
             let _ = SetWindowLongPtrW(
                 child,
                 GWL_STYLE,
-                style | ((WS_CHILD.0 | WS_VISIBLE.0 | WS_DISABLED.0) as isize),
+                cur_style | ((WS_CHILD.0 | WS_DISABLED.0) as isize),
             );
             let _ = SetWindowPos(
                 child,
@@ -646,13 +675,9 @@ mod windows_impl {
             if let Some(pip) = host.pip_hwnd.take() {
                 let pip_hwnd = HWND(pip as *mut _);
                 if IsWindow(Some(pip_hwnd)).as_bool() {
-                    let _ = SetWindowLongPtrW(pip_hwnd, GWLP_USERDATA, 0);
+                    // `WM_NCDESTROY` inside `pip_wnd_proc` clears and frees `GWLP_USERDATA`.
                     let _ = DestroyWindow(pip_hwnd);
                 }
-            }
-            if host.pip_userdata != 0 {
-                let ptr = std::mem::replace(&mut host.pip_userdata, 0) as *mut Arc<PipBridge>;
-                drop(Box::from_raw(ptr));
             }
         }
     }

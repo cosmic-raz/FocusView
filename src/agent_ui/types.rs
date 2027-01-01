@@ -15,8 +15,42 @@ use focusview_cloud::{Provider, Review, chat, images, matrix};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::PathBuf,
-    sync::Arc,
+    sync::{Arc, mpsc},
+    thread::JoinHandle,
 };
+
+pub(super) struct ThumbJob {
+    pub path: PathBuf,
+    pub max_edge: u32,
+    pub inline: bool,
+}
+
+pub(super) struct ThumbDecoded {
+    pub path: PathBuf,
+    pub inline: bool,
+    pub image: Option<eframe::egui::ColorImage>,
+}
+
+pub(super) struct ThumbWorker {
+    pub tx: Option<mpsc::Sender<ThumbJob>>,
+    pub rx: mpsc::Receiver<ThumbDecoded>,
+    pub join: Option<JoinHandle<()>>,
+}
+
+impl ThumbWorker {
+    pub fn shutdown(&mut self) {
+        self.tx = None;
+        if let Some(join) = self.join.take() {
+            let _ = join.join();
+        }
+    }
+}
+
+impl Drop for ThumbWorker {
+    fn drop(&mut self) {
+        self.shutdown();
+    }
+}
 
 #[derive(Clone, Debug, Default)]
 pub struct ViewportContext {
@@ -35,30 +69,44 @@ pub struct ViewportContext {
 }
 
 impl ViewportContext {
+    #[cfg(test)]
     pub fn format_for_prompt(&self) -> String {
+        self.format_for_prompt_with_privacy(true, true)
+    }
+
+    pub fn format_for_prompt_with_privacy(
+        &self,
+        include_session_context: bool,
+        include_active_file: bool,
+    ) -> String {
         let mut lines = Vec::new();
-        if let Some(file) = &self.current_file {
+        if (include_session_context || include_active_file)
+            && let Some(file) = &self.current_file
+        {
             let mut desc = format!("Active viewport file: {file}");
-            if let Some((idx, total)) = self.index_in_folder {
+            if include_session_context && let Some((idx, total)) = self.index_in_folder {
                 desc.push_str(&format!(" ({idx} of {total} in folder)"));
             }
             if let Some([w, h]) = self.dimensions {
                 desc.push_str(&format!(", {w}x{h} px"));
             }
-            if let Some(bytes) = self.file_bytes.filter(|&b| b > 0) {
+            if include_session_context && let Some(bytes) = self.file_bytes.filter(|&b| b > 0) {
                 if bytes >= 1024 * 1024 {
                     desc.push_str(&format!(", {:.1} MB", bytes as f64 / (1024.0 * 1024.0)));
                 } else {
                     desc.push_str(&format!(", {} KB", bytes.div_ceil(1024)));
                 }
             }
-            if self.is_favorite {
+            if include_session_context && self.is_favorite {
                 desc.push_str(", marked Favorite");
             }
-            if self.in_editor {
+            if include_session_context && self.in_editor {
                 desc.push_str(", open in non-destructive Editor");
             }
             lines.push(desc);
+        }
+        if !include_session_context {
+            return lines.join("\n");
         }
         if let Some(folder) = &self.folder_name {
             if let Some(path) = &self.folder_path {
@@ -84,7 +132,10 @@ impl ViewportContext {
             ));
         }
         if !self.stage_mode.is_empty() {
-            lines.push(format!("Active FocusView workspace view: {}", self.stage_mode));
+            lines.push(format!(
+                "Active FocusView workspace view: {}",
+                self.stage_mode
+            ));
         }
         if !self.selected_files.is_empty() {
             let selected: Vec<&str> = self
@@ -180,7 +231,9 @@ pub enum Action {
     Viewer(chat::ToolCall),
     Open(PathBuf),
     SaveGeneratedToFolder(PathBuf),
-    CaptureVideoFrame { auto_prompt: Option<String> },
+    CaptureVideoFrame {
+        auto_prompt: Option<String>,
+    },
     ApplyGrade(focusview_edit::edit_model::Adjustments),
     ComparePreview(PathBuf),
     ToggleFavorite,
@@ -262,6 +315,12 @@ pub struct State {
     pub(super) task_started_at: Option<std::time::Instant>,
     pub(super) attachment_thumbs: BTreeMap<PathBuf, Option<TextureHandle>>,
     pub(super) inline_image_thumbs: BTreeMap<PathBuf, Option<TextureHandle>>,
+    pub(super) attachment_thumb_lru: BTreeMap<PathBuf, u64>,
+    pub(super) inline_thumb_lru: BTreeMap<PathBuf, u64>,
+    pub(super) thumb_touch_clock: u64,
+    pub(super) inflight_thumbs: BTreeSet<(PathBuf, bool)>,
+    pub(super) thumb_worker: Option<ThumbWorker>,
+    pub(super) generated_card_cache: BTreeMap<usize, (usize, String, Vec<PathBuf>)>,
     pub active_annotation_path: Option<PathBuf>,
     pub active_annotations: Vec<media::Annotation>,
     pub(super) focus_prompt_next_frame: bool,
@@ -329,9 +388,33 @@ impl State {
             task_started_at: None,
             attachment_thumbs: BTreeMap::new(),
             inline_image_thumbs: BTreeMap::new(),
+            attachment_thumb_lru: BTreeMap::new(),
+            inline_thumb_lru: BTreeMap::new(),
+            thumb_touch_clock: 0,
+            inflight_thumbs: BTreeSet::new(),
+            thumb_worker: None,
+            generated_card_cache: BTreeMap::new(),
             active_annotation_path: None,
             active_annotations: Vec::new(),
             focus_prompt_next_frame: false,
+        }
+    }
+}
+
+impl Drop for State {
+    fn drop(&mut self) {
+        if !self.key_input.is_empty() {
+            // SAFETY: Overwriting UTF-8 bytes with 0x00 preserves UTF-8 validity and wipes any typed key.
+            unsafe {
+                for b in self.key_input.as_bytes_mut() {
+                    std::ptr::write_volatile(b, 0);
+                }
+            }
+            std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+            self.key_input.clear();
+        }
+        if let Some(mut worker) = self.thumb_worker.take() {
+            worker.shutdown();
         }
     }
 }

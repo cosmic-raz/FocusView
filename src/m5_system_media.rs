@@ -235,17 +235,19 @@ impl SystemMediaBridge {
             SystemMediaTransportControls,
             SystemMediaTransportControlsButtonPressedEventArgs,
         >::new(move |_, args| {
-            if let (Some(shared), Some(button)) =
-                (weak.upgrade(), args.as_ref().and_then(|a| a.Button().ok()))
-            {
-                let mut state = shared
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                if accept_button(&mut state, button) {
-                    drop(state);
-                    ctx.request_repaint();
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                if let (Some(shared), Some(button)) =
+                    (weak.upgrade(), args.as_ref().and_then(|a| a.Button().ok()))
+                {
+                    let mut state = shared
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    if accept_button(&mut state, button) {
+                        drop(state);
+                        ctx.request_repaint();
+                    }
                 }
-            }
+            }));
             Ok(())
         });
         let token = controls.ButtonPressed(&handler)?;

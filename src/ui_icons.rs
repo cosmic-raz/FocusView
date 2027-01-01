@@ -825,12 +825,23 @@ fn draw_icon(c: &Canvas<'_>, icon: Icon) {
         Icon::StageFile => {
             // Single image frame with subtle horizon mountain ridge and sun dot.
             c.closed_path(&[(-0.78, -0.66), (0.78, -0.66), (0.78, 0.66), (-0.78, 0.66)]);
-            c.open_path(&[(-0.74, 0.44), (-0.22, -0.06), (0.14, 0.28), (0.44, 0.02), (0.74, 0.36)]);
+            c.open_path(&[
+                (-0.74, 0.44),
+                (-0.22, -0.06),
+                (0.14, 0.28),
+                (0.44, 0.02),
+                (0.74, 0.36),
+            ]);
             c.dot(0.38, -0.32, (c.radius * 0.14).clamp(1.1, 1.8));
         }
         Icon::StageFolder => {
             // 2x2 contact sheet / gallery grid.
-            c.closed_path(&[(-0.78, -0.78), (-0.12, -0.78), (-0.12, -0.12), (-0.78, -0.12)]);
+            c.closed_path(&[
+                (-0.78, -0.78),
+                (-0.12, -0.78),
+                (-0.12, -0.12),
+                (-0.78, -0.12),
+            ]);
             c.closed_path(&[(0.12, -0.78), (0.78, -0.78), (0.78, -0.12), (0.12, -0.12)]);
             c.closed_path(&[(-0.78, 0.12), (-0.12, 0.12), (-0.12, 0.78), (-0.78, 0.78)]);
             c.closed_path(&[(0.12, 0.12), (0.78, 0.12), (0.78, 0.78), (0.12, 0.78)]);
@@ -843,12 +854,7 @@ fn draw_icon(c: &Canvas<'_>, icon: Icon) {
         }
         Icon::AnnotateBrush => {
             // Freehand curved highlight stroke.
-            c.open_path(&[
-                (-0.74, 0.56),
-                (-0.34, -0.34),
-                (0.14, 0.24),
-                (0.68, -0.54),
-            ]);
+            c.open_path(&[(-0.74, 0.56), (-0.34, -0.34), (0.14, 0.24), (0.68, -0.54)]);
             c.dot(-0.74, 0.56, (c.radius * 0.14).clamp(1.0, 1.8));
         }
         Icon::AnnotateBox => {

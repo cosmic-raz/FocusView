@@ -167,7 +167,7 @@ fn crash_log_path() -> Option<PathBuf> {
             std::env::var_os("LOCALAPPDATA")
                 .map(PathBuf::from)
                 .filter(|p| p.is_absolute())
-                .map(|p| p.join("FocusViewRust"))
+                .map(|p| p.join("FocusView"))
         })
         .map(|dir| dir.join("crash.log"))
 }
@@ -269,13 +269,21 @@ fn main() -> eframe::Result {
         .init();
 
     let mut start_in_tray = false;
+    let mut request_quit = false;
     let mut opening: Option<PathBuf> = None;
     for arg in std::env::args_os().skip(1) {
         if arg == "--tray" {
             start_in_tray = true;
+        } else if arg == "--quit" {
+            request_quit = true;
         } else if opening.is_none() {
             opening = Some(PathBuf::from(arg));
         }
+    }
+    if request_quit {
+        #[cfg(windows)]
+        let _ = tray_handoff::request_quit_existing_instances();
+        return Ok(());
     }
     #[cfg(windows)]
     if !benchmark

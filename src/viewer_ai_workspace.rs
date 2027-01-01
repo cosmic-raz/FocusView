@@ -36,7 +36,10 @@ impl Viewer {
         let gap = 3.0_f32;
         let pad = 4.0_f32;
         let pill_w = btn_w * 2.0 + gap + pad * 2.0;
-        let pill_pos = pos2(stage.right() - pill_w - 14.0, stage.top() + CONTROL_TOP_INSET);
+        let pill_pos = pos2(
+            stage.right() - pill_w - 14.0,
+            stage.top() + CONTROL_TOP_INSET,
+        );
         let current_mode = self.ai_workspace.mode;
         let mut next_mode = None;
 
@@ -62,17 +65,11 @@ impl Viewer {
                                 ),
                             ] {
                                 let active = current_mode == mode;
-                                let (rect, resp) = ui.allocate_exact_size(
-                                    vec2(btn_w, btn_h),
-                                    egui::Sense::click(),
-                                );
+                                let (rect, resp) = ui
+                                    .allocate_exact_size(vec2(btn_w, btn_h), egui::Sense::click());
                                 let resp = focus_visible(resp).on_hover_text(tip);
                                 resp.widget_info(|| {
-                                    egui::WidgetInfo::labeled(
-                                        egui::WidgetType::Button,
-                                        true,
-                                        tip,
-                                    )
+                                    egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tip)
                                 });
                                 let hovered = resp.hovered() || resp.has_focus();
                                 if active {
@@ -218,8 +215,8 @@ impl Viewer {
                                     vec2(ann_btn, ann_btn),
                                     egui::Sense::click(),
                                 );
-                                let undo_resp =
-                                    focus_visible(undo_resp).on_hover_text("Undo last AI mark (Ctrl+Z)");
+                                let undo_resp = focus_visible(undo_resp)
+                                    .on_hover_text("Undo last AI mark (Ctrl+Z)");
                                 if undo_resp.hovered() {
                                     ui.painter().rect_filled(undo_rect, 5., SURFACE_HOVER);
                                 }
@@ -389,7 +386,8 @@ impl Viewer {
             }
         }
 
-        if self.ai_workspace.annotations.is_empty() && self.ai_workspace.draft_annotation.is_none() {
+        if self.ai_workspace.annotations.is_empty() && self.ai_workspace.draft_annotation.is_none()
+        {
             return;
         }
         let painter = ui.painter().with_clip_rect(image_rect);
@@ -605,12 +603,9 @@ impl Viewer {
                                 ui.spacing_mut().item_spacing.x = 2.;
                                 for size in [TileSize::Small, TileSize::Medium, TileSize::Large] {
                                     let active = self.ai_workspace.tile_size == size;
-                                    let (rect, resp) = ui.allocate_exact_size(
-                                        vec2(24., 24.),
-                                        egui::Sense::click(),
-                                    );
-                                    let resp =
-                                        focus_visible(resp).on_hover_text("Thumbnail size");
+                                    let (rect, resp) = ui
+                                        .allocate_exact_size(vec2(24., 24.), egui::Sense::click());
+                                    let resp = focus_visible(resp).on_hover_text("Thumbnail size");
                                     let hovered = resp.hovered() || resp.has_focus();
                                     if active {
                                         ui.painter().rect_filled(rect, 5., ACCENT_SURFACE);
@@ -691,8 +686,8 @@ impl Viewer {
                 let avail_w = (grid_rect.width() - 12.).max(120.);
                 let target_w = self.ai_workspace.tile_size.px();
                 let cols = ((avail_w + gap) / (target_w + gap)).floor().max(2.0) as usize;
-                let tile_w = ((avail_w - gap * (cols.saturating_sub(1) as f32)) / cols as f32)
-                    .max(96.0);
+                let tile_w =
+                    ((avail_w - gap * (cols.saturating_sub(1) as f32)) / cols as f32).max(96.0);
                 let img_h = (tile_w * 0.74).round();
                 let tile_h = img_h + 26.0;
                 let row_count = visible_indices.len().div_ceil(cols);
@@ -908,10 +903,8 @@ impl Viewer {
                                         start_drag = Some((drag_paths, thumb.texture, aspect));
                                     }
                                     // Filename caption
-                                    let name = path
-                                        .file_name()
-                                        .unwrap_or_default()
-                                        .to_string_lossy();
+                                    let name =
+                                        path.file_name().unwrap_or_default().to_string_lossy();
                                     let cap_rect = Rect::from_min_max(
                                         pos2(rect.left() + 6., well.bottom() + 2.),
                                         pos2(rect.right() - 6., rect.bottom() - 2.),
@@ -975,10 +968,7 @@ impl Viewer {
                 paths,
                 texture,
                 aspect,
-                start: ui
-                    .ctx()
-                    .pointer_latest_pos()
-                    .unwrap_or(stage.center()),
+                start: ui.ctx().pointer_latest_pos().unwrap_or(stage.center()),
                 moved: true,
             });
         }
@@ -1074,9 +1064,7 @@ impl Viewer {
                                 if focus_visible(
                                     ui.add(
                                         egui::Button::new(
-                                            RichText::new("Clear")
-                                                .size(10.)
-                                                .color(TEXT_MUTED),
+                                            RichText::new("Clear").size(10.).color(TEXT_MUTED),
                                         )
                                         .frame_when_inactive(false),
                                     ),

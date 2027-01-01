@@ -40,11 +40,11 @@ impl Drop for Handle {
 
 struct RequestState {
     ptr: *mut c_void,
-    in_call: bool,
     closed: bool,
 }
-// SAFETY: WinHttpCloseHandle is thread-safe in WinHTTP and synchronized via Mutex
-// so `ptr` is closed at most once and never passed to WinHTTP after closure.
+// SAFETY: WinHTTP `HINTERNET` values are internal table handles with generation counters,
+// and `WinHttpCloseHandle` is thread-safe for aborting an in-flight synchronous WinHTTP call.
+// The `Mutex` guarantees `WinHttpCloseHandle` runs at most once.
 unsafe impl Send for RequestState {}
 
 struct SharedRequest(Mutex<RequestState>);
@@ -55,7 +55,6 @@ impl SharedRequest {
         } else {
             Ok(Arc::new(Self(Mutex::new(RequestState {
                 ptr: p,
-                in_call: false,
                 closed: false,
             }))))
         }
@@ -78,20 +77,14 @@ impl SharedRequest {
     ) -> Result<T> {
         check(cancel, deadline)?;
         let raw = {
-            let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
+            let state = self.0.lock().unwrap_or_else(|e| e.into_inner());
             if state.closed || state.ptr.is_null() {
                 check(cancel, deadline)?;
                 return Err("Model download cancelled; unfinished artifact discarded.".into());
             }
-            state.in_call = true;
             state.ptr
         };
-        let out = f(raw);
-        {
-            let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
-            state.in_call = false;
-        }
-        Ok(out)
+        Ok(f(raw))
     }
 }
 impl Drop for SharedRequest {
@@ -337,6 +330,11 @@ impl Transport for Http {
                     raw,
                     WINHTTP_OPTION_AUTOLOGON_POLICY,
                     WINHTTP_AUTOLOGON_SECURITY_LEVEL_HIGH,
+                )?;
+                option_raw(
+                    raw,
+                    WINHTTP_OPTION_ENABLE_FEATURE,
+                    WINHTTP_ENABLE_SSL_REVOCATION,
                 )
             })??;
             let watcher = CancelWatcher::spawn(request.clone(), cancel.clone(), deadline)?;

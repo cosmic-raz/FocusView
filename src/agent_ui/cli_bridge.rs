@@ -5,24 +5,159 @@ use focusview_agent::task::Progress;
 use focusview_cloud::{Cancellation, Error, Provider, Result, chat};
 use serde_json::Value;
 use std::{
+    ffi::c_void,
     fs,
-    io::{BufRead, BufReader, Read, Write},
+    io::{Read, Write},
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::{Child, Command, ExitStatus, Stdio},
     sync::{
         Arc, Mutex,
         atomic::{AtomicU64, Ordering},
         mpsc,
     },
     thread,
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 #[cfg(windows)]
-use std::os::windows::process::CommandExt;
+use std::os::windows::{io::AsRawHandle, process::CommandExt};
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+const MAX_CLI_STDOUT_BYTES: usize = 2 * 1024 * 1024;
+const MAX_CLI_LINE_BYTES: usize = 512 * 1024;
+const MAX_CLI_PROBE_BYTES: usize = 256 * 1024;
+
+#[cfg(windows)]
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn CreateJobObjectW(attributes: *const c_void, name: *const u16) -> *mut c_void;
+    fn SetInformationJobObject(
+        job: *mut c_void,
+        info_class: i32,
+        info: *const c_void,
+        info_len: u32,
+    ) -> i32;
+    fn AssignProcessToJobObject(job: *mut c_void, process: *mut c_void) -> i32;
+    fn TerminateJobObject(job: *mut c_void, exit_code: u32) -> i32;
+    fn CloseHandle(handle: *mut c_void) -> i32;
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct JobObjectBasicLimitInformation {
+    per_process_user_time_limit: i64,
+    per_job_user_time_limit: i64,
+    limit_flags: u32,
+    minimum_working_set_size: usize,
+    maximum_working_set_size: usize,
+    active_process_limit: u32,
+    affinity: usize,
+    priority_class: u32,
+    scheduling_class: u32,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct IoCounters {
+    read_operation_count: u64,
+    write_operation_count: u64,
+    other_operation_count: u64,
+    read_transfer_count: u64,
+    write_transfer_count: u64,
+    other_transfer_count: u64,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct JobObjectExtendedLimitInformation {
+    basic: JobObjectBasicLimitInformation,
+    io_info: IoCounters,
+    process_memory_limit: usize,
+    job_memory_limit: usize,
+    peak_process_memory_used: usize,
+    peak_job_memory_used: usize,
+}
+
+#[cfg(all(windows, target_pointer_width = "64"))]
+const _: () = assert!(std::mem::size_of::<JobObjectExtendedLimitInformation>() == 144);
+
+#[cfg(windows)]
+struct JobGuard(*mut c_void);
+
+#[cfg(windows)]
+impl JobGuard {
+    fn attach(child: &Child) -> Option<Self> {
+        const JOB_OBJECT_EXTENDED_LIMIT_INFORMATION: i32 = 9;
+        const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: u32 = 0x0000_2000;
+        // SAFETY: Win32 anonymous Job Object configured with KILL_ON_JOB_CLOSE so
+        // the entire CLI child process tree terminates cleanly on cancel, timeout, or drop.
+        unsafe {
+            let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+            if job.is_null() {
+                return None;
+            }
+            let mut info: JobObjectExtendedLimitInformation = std::mem::zeroed();
+            info.basic.limit_flags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            if SetInformationJobObject(
+                job,
+                JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
+                (&raw const info).cast(),
+                std::mem::size_of::<JobObjectExtendedLimitInformation>() as u32,
+            ) == 0
+            {
+                CloseHandle(job);
+                return None;
+            }
+            if AssignProcessToJobObject(job, child.as_raw_handle() as *mut c_void) == 0 {
+                CloseHandle(job);
+                return None;
+            }
+            Some(Self(job))
+        }
+    }
+
+    fn terminate(&mut self) {
+        if !self.0.is_null() {
+            // SAFETY: Valid job handle owned uniquely by `JobGuard`.
+            unsafe {
+                TerminateJobObject(self.0, 1);
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+impl Drop for JobGuard {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            // SAFETY: Closing the job handle triggers KILL_ON_JOB_CLOSE for any surviving children.
+            unsafe {
+                CloseHandle(self.0);
+            }
+            self.0 = std::ptr::null_mut();
+        }
+    }
+}
+
+#[cfg(not(windows))]
+struct JobGuard;
+#[cfg(not(windows))]
+impl JobGuard {
+    fn attach(_child: &Child) -> Option<Self> {
+        None
+    }
+    fn terminate(&mut self) {}
+}
+
+fn terminate_child(child: &mut Child, job: &mut Option<JobGuard>) {
+    if let Some(j) = job.as_mut() {
+        j.terminate();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    *job = None;
+}
 
 static TEMP_NONCE: AtomicU64 = AtomicU64::new(1);
 
@@ -53,6 +188,9 @@ pub fn probe(provider: Provider) -> CliStatus {
 fn find_on_path(candidates: &[&str]) -> Option<PathBuf> {
     let path_var = std::env::var_os("PATH")?;
     for dir in std::env::split_paths(&path_var) {
+        if dir.as_os_str().is_empty() || !dir.is_absolute() {
+            continue;
+        }
         for name in candidates {
             let full = dir.join(name);
             if full.is_file() {
@@ -71,16 +209,21 @@ fn find_codex_binary() -> Option<PathBuf> {
             .join("Codex")
             .join("bin")
             .join("codex.exe");
-        if desktop_cli.is_file() {
+        if desktop_cli.is_absolute() && desktop_cli.is_file() {
             return Some(desktop_cli);
         }
     }
-    if let Some(found) = find_on_path(&["codex.exe", "codex.cmd", "codex"]) {
+    let path_names: &[&str] = if cfg!(windows) {
+        &["codex.exe", "codex.cmd"]
+    } else {
+        &["codex"]
+    };
+    if let Some(found) = find_on_path(path_names) {
         return Some(found);
     }
     if let Some(appdata) = std::env::var_os("APPDATA") {
         let npm = PathBuf::from(appdata).join("npm").join("codex.cmd");
-        if npm.is_file() {
+        if npm.is_absolute() && npm.is_file() {
             return Some(npm);
         }
     }
@@ -88,12 +231,12 @@ fn find_codex_binary() -> Option<PathBuf> {
 }
 
 fn find_agy_binary() -> Option<PathBuf> {
-    if let Some(found) = find_on_path(&["agy.exe", "agy.cmd", "agy"]) {
-        return Some(found);
-    }
     if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")) {
-        let local_bin = PathBuf::from(&home).join(".local").join("bin").join("agy.exe");
-        if local_bin.is_file() {
+        let local_bin = PathBuf::from(&home)
+            .join(".local")
+            .join("bin")
+            .join("agy.exe");
+        if local_bin.is_absolute() && local_bin.is_file() {
             return Some(local_bin);
         }
     }
@@ -103,28 +246,149 @@ fn find_agy_binary() -> Option<PathBuf> {
             .join("Antigravity")
             .join("bin")
             .join("agy.exe");
-        if prog.is_file() {
+        if prog.is_absolute() && prog.is_file() {
             return Some(prog);
         }
     }
-    None
+    let path_names: &[&str] = if cfg!(windows) {
+        &["agy.exe", "agy.cmd"]
+    } else {
+        &["agy"]
+    };
+    find_on_path(path_names)
+}
+
+fn is_batch_script(bin: &Path) -> bool {
+    bin.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("cmd") || ext.eq_ignore_ascii_case("bat"))
 }
 
 fn command_for_binary(bin: &Path) -> Command {
-    let is_script = bin
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("cmd") || ext.eq_ignore_ascii_case("bat"));
-    let mut cmd = if cfg!(windows) && is_script {
-        let mut c = Command::new("cmd.exe");
-        c.arg("/C").arg(bin);
-        c
-    } else {
-        Command::new(bin)
-    };
+    // Always invoke `Command::new(bin)` directly (never `cmd.exe /C`) so Rust's
+    // stdlib CVE-2024-24576 batch-script argument escaping and `%SystemRoot%` resolution
+    // remain enforced for `.cmd`/`.bat` shims.
+    let mut cmd = Command::new(bin);
     #[cfg(windows)]
     cmd.creation_flags(CREATE_NO_WINDOW);
     cmd
+}
+
+pub(super) fn valid_model_arg(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 128
+        && !value.starts_with('-')
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'/' | b'-'))
+}
+
+pub(super) fn valid_session_id(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 128
+        && !value.starts_with('-')
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+}
+
+fn read_bounded(mut reader: impl Read, cap: usize) -> Vec<u8> {
+    let mut buf = Vec::new();
+    let mut chunk = [0u8; 4096];
+    while let Ok(n) = reader.read(&mut chunk) {
+        if n == 0 {
+            break;
+        }
+        if buf.len() < cap {
+            let take = (cap - buf.len()).min(n);
+            buf.extend_from_slice(&chunk[..take]);
+        }
+    }
+    buf
+}
+
+fn run_command_bounded(
+    cmd: &mut Command,
+    timeout: Duration,
+    cap: usize,
+) -> Option<(ExitStatus, Vec<u8>, Vec<u8>)> {
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = cmd.spawn().ok()?;
+    let mut job = JobGuard::attach(&child);
+    let stdout = child.stdout.take()?;
+    let stderr = child.stderr.take()?;
+    let out_thread = thread::spawn(move || read_bounded(stdout, cap));
+    let err_thread = thread::spawn(move || read_bounded(stderr, cap));
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    terminate_child(&mut child, &mut job);
+                    let _ = out_thread.join();
+                    let _ = err_thread.join();
+                    return None;
+                }
+                thread::sleep(Duration::from_millis(25));
+            }
+            Err(_) => {
+                terminate_child(&mut child, &mut job);
+                let _ = out_thread.join();
+                let _ = err_thread.join();
+                return None;
+            }
+        }
+    };
+    let out_bytes = out_thread.join().unwrap_or_default();
+    let err_bytes = err_thread.join().unwrap_or_default();
+    Some((status, out_bytes, err_bytes))
+}
+
+fn stream_bounded_lines(mut reader: impl Read, tx: mpsc::Sender<String>, total_cap: usize) {
+    let mut total = 0usize;
+    let mut line_buf = Vec::new();
+    let mut line_overflow = false;
+    let mut chunk = [0u8; 4096];
+    while let Ok(n) = reader.read(&mut chunk) {
+        if n == 0 {
+            break;
+        }
+        for &b in &chunk[..n] {
+            total = total.saturating_add(1);
+            if total > total_cap {
+                return;
+            }
+            if b == b'\n' {
+                if !line_overflow {
+                    if line_buf.last() == Some(&b'\r') {
+                        line_buf.pop();
+                    }
+                    let line = String::from_utf8_lossy(&line_buf).into_owned();
+                    if tx.send(line).is_err() {
+                        return;
+                    }
+                }
+                line_buf.clear();
+                line_overflow = false;
+            } else if !line_overflow {
+                if line_buf.len() < MAX_CLI_LINE_BYTES {
+                    line_buf.push(b);
+                } else {
+                    line_buf.clear();
+                    line_overflow = true;
+                }
+            }
+        }
+    }
+    if !line_overflow && !line_buf.is_empty() && total <= total_cap {
+        if line_buf.last() == Some(&b'\r') {
+            line_buf.pop();
+        }
+        let _ = tx.send(String::from_utf8_lossy(&line_buf).into_owned());
+    }
 }
 
 fn codex_home_dir() -> Option<PathBuf> {
@@ -148,7 +412,7 @@ fn read_codex_configured_model() -> Option<String> {
             let rest = rest.trim_start();
             if let Some(val) = rest.strip_prefix('=') {
                 let val = val.trim().trim_matches('"').trim_matches('\'').trim();
-                if !val.is_empty() && val.len() <= 80 {
+                if val.len() <= 80 && valid_model_arg(val) {
                     return Some(val.to_owned());
                 }
             }
@@ -172,16 +436,12 @@ pub(super) fn parse_codex_models_cache(bytes: &[u8], default_model: Option<&str>
         }
         if let Some(slug) = item["slug"].as_str() {
             let slug = slug.trim();
-            if !slug.is_empty()
-                && slug.len() <= 128
-                && !slug.chars().any(char::is_control)
-                && !slugs.iter().any(|existing| existing == slug)
-            {
+            if valid_model_arg(slug) && !slugs.iter().any(|existing| existing == slug) {
                 slugs.push(slug.to_owned());
             }
         }
     }
-    if let Some(def) = default_model.map(str::trim).filter(|s| !s.is_empty()) {
+    if let Some(def) = default_model.map(str::trim).filter(|s| valid_model_arg(s)) {
         if let Some(pos) = slugs.iter().position(|s| s == def) {
             if pos > 0 {
                 let item = slugs.remove(pos);
@@ -227,20 +487,16 @@ fn probe_codex() -> CliStatus {
     let default_model = read_codex_configured_model();
     let models = list_codex_models();
     let mut cmd = command_for_binary(&bin);
-    cmd.args(["login", "status"])
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    match cmd.output() {
-        Ok(out) => {
+    cmd.args(["login", "status"]);
+    match run_command_bounded(&mut cmd, Duration::from_secs(5), MAX_CLI_PROBE_BYTES) {
+        Some((status, stdout, stderr)) => {
             let combined = format!(
                 "{} {}",
-                String::from_utf8_lossy(&out.stdout),
-                String::from_utf8_lossy(&out.stderr)
+                String::from_utf8_lossy(&stdout),
+                String::from_utf8_lossy(&stderr)
             );
             let trimmed = combined.trim();
-            let logged_in = out.status.success()
-                || trimmed.to_ascii_lowercase().contains("logged in");
+            let logged_in = status.success() || trimmed.to_ascii_lowercase().contains("logged in");
             if logged_in {
                 let status_line = if trimmed.is_empty() {
                     "Signed in with ChatGPT".to_owned()
@@ -275,7 +531,7 @@ fn probe_codex() -> CliStatus {
                 }
             }
         }
-        Err(_) => CliStatus {
+        None => CliStatus {
             installed: true,
             signed_in: None,
             binary: Some(bin),
@@ -298,8 +554,7 @@ pub(super) fn parse_agy_models_output(raw: &str) -> Vec<String> {
             continue;
         }
         let slug = trimmed.split('\t').next().unwrap_or("").trim();
-        if !slug.is_empty()
-            && slug.len() <= 128
+        if valid_model_arg(slug)
             && slug
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
@@ -316,14 +571,13 @@ pub fn list_agy_models() -> Vec<String> {
         return Vec::new();
     };
     let mut cmd = command_for_binary(&bin);
-    cmd.arg("models")
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let Ok(out) = cmd.output() else {
+    cmd.arg("models");
+    let Some((_, stdout_bytes, _)) =
+        run_command_bounded(&mut cmd, Duration::from_secs(5), MAX_CLI_PROBE_BYTES)
+    else {
         return Vec::new();
     };
-    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stdout = String::from_utf8_lossy(&stdout_bytes);
     parse_agy_models_output(&stdout)
 }
 
@@ -376,14 +630,42 @@ pub fn open_login_terminal(provider: Provider) -> std::result::Result<(), String
     }) else {
         return Err("CLI binary is not installed on this PC.".into());
     };
-    let bin_str = bin.to_string_lossy();
+    if !bin.is_absolute() {
+        return Err("CLI binary path must be absolute.".into());
+    }
+    let Some(bin_str) = bin.to_str() else {
+        return Err("CLI binary path contains unsupported characters.".into());
+    };
+    if bin_str.chars().any(|c| {
+        c.is_control() || matches!(c, '"' | '&' | '|' | '<' | '>' | '^' | '%' | '!' | ';' | '`')
+    }) {
+        return Err("Refusing to launch CLI binary path containing shell metacharacters.".into());
+    }
+    let system_root = std::env::var_os("SystemRoot")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| PathBuf::from(r"C:\Windows"));
+    let cmd_exe = system_root.join("System32").join("cmd.exe");
+    if !cmd_exe.is_file() {
+        return Err("System cmd.exe was not found.".into());
+    }
+    let cmd_exe_str = cmd_exe
+        .to_str()
+        .ok_or_else(|| "Invalid SystemRoot path.".to_owned())?;
     let launch_cmd = match provider {
         Provider::CodexCli => format!("\"{bin_str}\" login"),
-        Provider::AntigravityCli => format!("\"{bin_str}\""),
+        Provider::AntigravityCli => format!("\"{bin_str}\" login"),
         _ => return Err("Unsupported CLI provider.".into()),
     };
-    Command::new("cmd.exe")
-        .args(["/C", "start", "FocusView CLI Sign-In", "cmd.exe", "/K", &launch_cmd])
+    Command::new(&cmd_exe)
+        .args([
+            "/C",
+            "start",
+            "FocusView CLI Sign-In",
+            cmd_exe_str,
+            "/K",
+            &launch_cmd,
+        ])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -506,14 +788,36 @@ fn rescue_generated_images(
     let Some(dir) = temp_dir else {
         return;
     };
+    if let Ok(dir_meta) = fs::symlink_metadata(dir) {
+        if focusview_file_identity::is_reparse_or_link(dir, &dir_meta) {
+            return;
+        }
+    } else {
+        return;
+    }
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
     let gen_dir = cache_root.join("generated");
+    if fs::create_dir_all(&gen_dir).is_err() {
+        return;
+    }
+    if fs::symlink_metadata(&gen_dir)
+        .map(|m| !m.is_dir() || focusview_file_identity::is_reparse_or_link(&gen_dir, &m))
+        .unwrap_or(true)
+    {
+        return;
+    }
     let mut rescued_any = Vec::new();
     for entry in entries.flatten() {
         let src = entry.path();
-        if !src.is_file()
+        let Ok(meta) = fs::symlink_metadata(&src) else {
+            continue;
+        };
+        if !meta.is_file()
+            || focusview_file_identity::is_reparse_or_link(&src, &meta)
+            || meta.len() == 0
+            || meta.len() > 64 * 1024 * 1024
             || !crate::m5_formats::image(&src)
             || input_paths
                 .iter()
@@ -521,31 +825,59 @@ fn rescue_generated_images(
         {
             continue;
         }
-        if fs::create_dir_all(&gen_dir).is_err() {
-            continue;
-        }
-        let stem = src
+        let stem: String = src
             .file_stem()
             .map(|s| s.to_string_lossy().into_owned())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| "generated".into());
-        let ext = src
+            .unwrap_or_else(|| "generated".into())
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'))
+            .take(64)
+            .collect();
+        let stem = if stem.is_empty() {
+            "generated".to_owned()
+        } else {
+            stem
+        };
+        let ext: String = src
             .extension()
             .map(|e| e.to_string_lossy().into_owned())
-            .filter(|e| !e.is_empty())
-            .unwrap_or_else(|| "png".into());
-        let mut dst = gen_dir.join(format!("{stem}.{ext}"));
-        if dst.exists() {
-            let stamp = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map_or(0, |d| d.as_millis());
-            dst = gen_dir.join(format!(
-                "{stem}_{stamp}_{}.{ext}",
-                TEMP_NONCE.fetch_add(1, Ordering::Relaxed)
-            ));
-        }
-        let moved = fs::rename(&src, &dst).is_ok()
-            || (fs::copy(&src, &dst).is_ok() && fs::remove_file(&src).is_ok());
+            .unwrap_or_else(|| "png".into())
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric())
+            .take(8)
+            .collect();
+        let ext = if ext.is_empty() {
+            "png".to_owned()
+        } else {
+            ext
+        };
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis());
+        let dst = gen_dir.join(format!(
+            "{stem}_{stamp}_{}.{ext}",
+            TEMP_NONCE.fetch_add(1, Ordering::Relaxed)
+        ));
+        let moved = {
+            let mut ok = false;
+            if let Ok(mut reader) = fs::File::open(&src)
+                && let Ok(mut writer) = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&dst)
+            {
+                if std::io::copy(&mut reader, &mut writer).is_ok() && writer.sync_all().is_ok() {
+                    ok = true;
+                } else {
+                    drop(writer);
+                    let _ = fs::remove_file(&dst);
+                }
+            }
+            if ok {
+                let _ = fs::remove_file(&src);
+            }
+            ok
+        };
         if !moved {
             continue;
         }
@@ -570,8 +902,11 @@ fn rescue_generated_images(
     }
     for (dst_raw, replaced) in rescued_any {
         if !replaced && !reply_text.contains(&dst_raw) {
-            let escaped = serde_json::to_string(&dst_raw).unwrap_or_else(|_| format!("\"{dst_raw}\""));
-            reply_text.push_str(&format!("\n\n```focusview-image\n{{\"path\":{escaped}}}\n```"));
+            let escaped =
+                serde_json::to_string(&dst_raw).unwrap_or_else(|_| format!("\"{dst_raw}\""));
+            reply_text.push_str(&format!(
+                "\n\n```focusview-image\n{{\"path\":{escaped}}}\n```"
+            ));
         }
     }
 }
@@ -593,6 +928,7 @@ pub fn run_chat(
             &image_paths,
             attachment_names,
             resume_session_id,
+            cache_root,
             cancel,
             progress,
         )?,
@@ -622,29 +958,40 @@ fn run_codex(
     image_paths: &[PathBuf],
     attachment_names: &[String],
     resume_session_id: Option<&str>,
+    cache_root: &Path,
     cancel: &Cancellation,
     progress: &Progress,
 ) -> Result<chat::Reply> {
     let bin = find_codex_binary().ok_or(Error::Credential)?;
     let mut cmd = command_for_binary(&bin);
-    let resuming = resume_session_id.is_some_and(|id| !id.trim().is_empty());
-    if let Some(session_id) = resume_session_id.filter(|id| !id.trim().is_empty()) {
+    let valid_resume = resume_session_id
+        .map(str::trim)
+        .filter(|id| valid_session_id(id));
+    let resuming = valid_resume.is_some();
+    let model = request.model.trim();
+    if !model.is_empty() && !model.eq_ignore_ascii_case("default") && !valid_model_arg(model) {
+        return Err(Error::InvalidRequest);
+    }
+    if let Some(session_id) = valid_resume {
         cmd.args([
             "exec",
+            "--sandbox",
+            "read-only",
+            "--color",
+            "never",
             "resume",
             "--skip-git-repo-check",
             "--ignore-user-config",
             "--ignore-rules",
             "--json",
         ]);
-        let model = request.model.trim();
         if !model.is_empty() && !model.eq_ignore_ascii_case("default") {
             cmd.arg("-m").arg(model);
         }
         for path in image_paths {
             cmd.arg("-i").arg(path);
         }
-        cmd.arg(session_id).arg("-");
+        cmd.arg("--").arg(session_id).arg("-");
     } else {
         cmd.args([
             "exec",
@@ -657,7 +1004,6 @@ fn run_codex(
             "never",
             "--json",
         ]);
-        let model = request.model.trim();
         if !model.is_empty() && !model.eq_ignore_ascii_case("default") {
             cmd.arg("-m").arg(model);
         }
@@ -666,33 +1012,25 @@ fn run_codex(
         }
         cmd.arg("-");
     }
+    let work_dir = cache_root.join("generated");
+    if fs::create_dir_all(&work_dir).is_ok() {
+        cmd.current_dir(&work_dir);
+    }
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
     let prompt = compose_prompt(request, &[], attachment_names, resuming);
     let mut child = cmd.spawn().map_err(|_| Error::Transport)?;
-    if let Some(mut stdin) = child.stdin.take() {
-        let _ = stdin.write_all(prompt.as_bytes());
-    }
+    let mut job = JobGuard::attach(&child);
+    let stdin = child.stdin.take();
     let stdout = child.stdout.take().ok_or(Error::Transport)?;
     let stderr = child.stderr.take().ok_or(Error::Transport)?;
 
     let stderr_buf = Arc::new(Mutex::new(String::new()));
     let stderr_slot = stderr_buf.clone();
     let stderr_thread = thread::spawn(move || {
-        let mut buf = Vec::new();
-        let mut chunk = [0u8; 4096];
-        let mut reader = stderr;
-        while let Ok(n) = reader.read(&mut chunk) {
-            if n == 0 {
-                break;
-            }
-            if buf.len() < 16384 {
-                let take = (16384 - buf.len()).min(n);
-                buf.extend_from_slice(&chunk[..take]);
-            }
-        }
+        let buf = read_bounded(stderr, 16384);
         if let Ok(mut guard) = stderr_slot.lock() {
             *guard = String::from_utf8_lossy(&buf).into_owned();
         }
@@ -700,29 +1038,42 @@ fn run_codex(
 
     let (line_tx, line_rx) = mpsc::channel::<String>();
     let stdout_thread = thread::spawn(move || {
-        let reader = BufReader::new(stdout);
-        for line in reader.lines().map_while(std::result::Result::ok) {
-            if line_tx.send(line).is_err() {
-                break;
-            }
-        }
+        stream_bounded_lines(stdout, line_tx, MAX_CLI_STDOUT_BYTES);
+    });
+
+    // Write prompt to stdin on a background thread AFTER stdout/stderr drain threads
+    // are active so large prompts can never deadlock on OS pipe buffers.
+    let stdin_thread = stdin.map(|mut pipe| {
+        let bytes = prompt.into_bytes();
+        thread::spawn(move || {
+            let _ = pipe.write_all(&bytes);
+            let _ = pipe.flush();
+        })
     });
 
     let mut latest_text = String::new();
     let mut streamed_len = 0usize;
     let mut cli_error: Option<String> = None;
-    let mut thread_id: Option<String> = resume_session_id.map(str::to_owned);
-    let deadline = std::time::Instant::now() + Duration::from_secs(180);
+    let mut thread_id: Option<String> = valid_resume.map(str::to_owned);
+    let deadline = Instant::now() + Duration::from_secs(180);
 
     loop {
         if cancel.is_cancelled() {
-            let _ = child.kill();
-            let _ = child.wait();
+            terminate_child(&mut child, &mut job);
+            if let Some(t) = stdin_thread {
+                let _ = t.join();
+            }
+            let _ = stdout_thread.join();
+            let _ = stderr_thread.join();
             return Err(Error::Cancelled);
         }
-        if std::time::Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
+        if Instant::now() >= deadline {
+            terminate_child(&mut child, &mut job);
+            if let Some(t) = stdin_thread {
+                let _ = t.join();
+            }
+            let _ = stdout_thread.join();
+            let _ = stderr_thread.join();
             return Err(Error::Timeout);
         }
         match line_rx.recv_timeout(Duration::from_millis(40)) {
@@ -739,7 +1090,10 @@ fn run_codex(
                             progress.append(&text[streamed_len..]);
                             streamed_len = text.len();
                             latest_text = text;
-                        } else if !text.is_empty() && text != latest_text {
+                        } else if !text.is_empty()
+                            && text != latest_text
+                            && latest_text.len() < 131_072
+                        {
                             if !latest_text.is_empty() {
                                 progress.append("\n\n");
                                 latest_text.push_str("\n\n");
@@ -757,6 +1111,10 @@ fn run_codex(
     }
 
     let status = child.wait().map_err(|_| Error::Transport)?;
+    drop(job);
+    if let Some(t) = stdin_thread {
+        let _ = t.join();
+    }
     let _ = stdout_thread.join();
     let _ = stderr_thread.join();
 
@@ -793,45 +1151,53 @@ fn run_agy(
     let bin = find_agy_binary().ok_or(Error::Credential)?;
     let mut cmd = command_for_binary(&bin);
     cmd.args(["--output-format", "stream-json", "--disable-slash-commands"]);
-    let resuming = resume_session_id.is_some_and(|id| !id.trim().is_empty());
-    if let Some(conv_id) = resume_session_id.filter(|id| !id.trim().is_empty()) {
+    let valid_resume = resume_session_id
+        .map(str::trim)
+        .filter(|id| valid_session_id(id));
+    let resuming = valid_resume.is_some();
+    if let Some(conv_id) = valid_resume {
         cmd.arg("--conversation").arg(conv_id);
     }
     let model = request.model.trim();
     if !model.is_empty() && !model.eq_ignore_ascii_case("default") {
+        if !valid_model_arg(model) {
+            return Err(Error::InvalidRequest);
+        }
         cmd.arg("--model").arg(model);
     }
     if let Some(dir) = image_paths.first().and_then(|p| p.parent()) {
         cmd.arg("--add-dir").arg(dir);
-        cmd.current_dir(dir);
+    }
+    // Never set `current_dir` to the temporary attachment folder (`cli-*`) so
+    // `TempDirGuard::drop` can always delete private photo previews immediately.
+    let gen_dir = cache_root.join("generated");
+    if fs::create_dir_all(&gen_dir).is_ok() {
+        cmd.current_dir(&gen_dir);
     } else if cache_root.is_dir() {
         cmd.current_dir(cache_root);
     }
-    let prompt = compose_prompt(request, image_paths, attachment_names, resuming);
+    let raw_prompt = compose_prompt(request, image_paths, attachment_names, resuming);
+    let mut prompt: String = raw_prompt.chars().take(24_000).collect();
+    if is_batch_script(&bin) {
+        prompt = prompt
+            .chars()
+            .map(|c| if matches!(c, '\r' | '\n') { ' ' } else { c })
+            .collect();
+    }
     cmd.arg("-p").arg(&prompt);
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
     let mut child = cmd.spawn().map_err(|_| Error::Transport)?;
+    let mut job = JobGuard::attach(&child);
     let stdout = child.stdout.take().ok_or(Error::Transport)?;
     let stderr = child.stderr.take().ok_or(Error::Transport)?;
 
     let stderr_buf = Arc::new(Mutex::new(String::new()));
     let stderr_slot = stderr_buf.clone();
     let stderr_thread = thread::spawn(move || {
-        let mut buf = Vec::new();
-        let mut chunk = [0u8; 4096];
-        let mut reader = stderr;
-        while let Ok(n) = reader.read(&mut chunk) {
-            if n == 0 {
-                break;
-            }
-            if buf.len() < 16384 {
-                let take = (16384 - buf.len()).min(n);
-                buf.extend_from_slice(&chunk[..take]);
-            }
-        }
+        let buf = read_bounded(stderr, 16384);
         if let Ok(mut guard) = stderr_slot.lock() {
             *guard = String::from_utf8_lossy(&buf).into_owned();
         }
@@ -839,29 +1205,26 @@ fn run_agy(
 
     let (line_tx, line_rx) = mpsc::channel::<String>();
     let stdout_thread = thread::spawn(move || {
-        let reader = BufReader::new(stdout);
-        for line in reader.lines().map_while(std::result::Result::ok) {
-            if line_tx.send(line).is_err() {
-                break;
-            }
-        }
+        stream_bounded_lines(stdout, line_tx, MAX_CLI_STDOUT_BYTES);
     });
 
     let mut accumulated = String::new();
     let mut final_result: Option<String> = None;
-    let mut conversation_id: Option<String> = resume_session_id.map(str::to_owned);
+    let mut conversation_id: Option<String> = valid_resume.map(str::to_owned);
     let mut cli_error: Option<String> = None;
-    let deadline = std::time::Instant::now() + Duration::from_secs(180);
+    let deadline = Instant::now() + Duration::from_secs(180);
 
     loop {
         if cancel.is_cancelled() {
-            let _ = child.kill();
-            let _ = child.wait();
+            terminate_child(&mut child, &mut job);
+            let _ = stdout_thread.join();
+            let _ = stderr_thread.join();
             return Err(Error::Cancelled);
         }
-        if std::time::Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
+        if Instant::now() >= deadline {
+            terminate_child(&mut child, &mut job);
+            let _ = stdout_thread.join();
+            let _ = stderr_thread.join();
             return Err(Error::Timeout);
         }
         match line_rx.recv_timeout(Duration::from_millis(40)) {
@@ -870,7 +1233,9 @@ fn run_agy(
                     if let Some(cid) = ev.conversation_id {
                         conversation_id = Some(cid);
                     }
-                    if let Some(delta) = ev.delta {
+                    if let Some(delta) = ev.delta
+                        && accumulated.len() < 131_072
+                    {
                         progress.append(&delta);
                         accumulated.push_str(&delta);
                     }
@@ -888,6 +1253,7 @@ fn run_agy(
     }
 
     let status = child.wait().map_err(|_| Error::Transport)?;
+    drop(job);
     let _ = stdout_thread.join();
     let _ = stderr_thread.join();
 
@@ -928,7 +1294,8 @@ fn parse_codex_thread_id(line: &str) -> Option<String> {
     if root["type"].as_str() == Some("thread.started") {
         root["thread_id"]
             .as_str()
-            .filter(|s| !s.is_empty() && s.len() <= 128)
+            .map(str::trim)
+            .filter(|s| valid_session_id(s))
             .map(str::to_owned)
     } else {
         None
@@ -981,7 +1348,8 @@ pub(super) fn parse_agy_stream_line(line: &str) -> Option<AgyStreamEvent> {
         Some("init") => {
             let cid = root["conversation_id"]
                 .as_str()
-                .filter(|s| !s.is_empty() && s.len() <= 128)
+                .map(str::trim)
+                .filter(|s| valid_session_id(s))
                 .map(str::to_owned)?;
             Some(AgyStreamEvent {
                 conversation_id: Some(cid),
@@ -1010,7 +1378,8 @@ pub(super) fn parse_agy_stream_line(line: &str) -> Option<AgyStreamEvent> {
             let cid = res["conversation_id"]
                 .as_str()
                 .or_else(|| root["conversation_id"].as_str())
-                .filter(|s| !s.is_empty() && s.len() <= 128)
+                .map(str::trim)
+                .filter(|s| valid_session_id(s))
                 .map(str::to_owned);
             let status = res["status"].as_str().unwrap_or("");
             if status.eq_ignore_ascii_case("SUCCESS") {
@@ -1098,7 +1467,8 @@ mod tests {
         assert_eq!(ev.delta.as_deref(), Some("Solid royal "));
         assert!(ev.error.is_none());
 
-        let result_line = r#"{"event":"result","result":{"status":"SUCCESS","response":"Solid royal blue\n"}}"#;
+        let result_line =
+            r#"{"event":"result","result":{"status":"SUCCESS","response":"Solid royal blue\n"}}"#;
         let res = parse_agy_stream_line(result_line).unwrap();
         assert_eq!(res.final_response.as_deref(), Some("Solid royal blue\n"));
         assert!(res.error.is_none());

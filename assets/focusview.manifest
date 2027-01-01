@@ -2,8 +2,8 @@
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
   <assemblyIdentity
     type="win32"
-    name="FocusView.Rust.Independent"
-    version="1.0.1.0"
+    name="FocusView"
+    version="1.0.3.0"
     processorArchitecture="*" />
 
   <dependency>

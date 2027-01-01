@@ -24,13 +24,42 @@ pub struct AtomicFile {
 fn fingerprint(data: &[u8]) -> [u8; 32] {
     Sha256::digest(data).into()
 }
+fn is_symlink_or_reparse(meta: &fs::Metadata) -> bool {
+    if meta.file_type().is_symlink() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+        if (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) != 0 {
+            return true;
+        }
+    }
+    false
+}
+fn ensure_not_link(path: &Path, label: &str) -> Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if is_symlink_or_reparse(&meta) => {
+            Err(format!("{label} cannot use a symlink or reparse point."))
+        }
+        Ok(_) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
 fn read(path: &Path, limit: usize, label: &str) -> Result<Option<Vec<u8>>> {
+    ensure_not_link(path, label)?;
     let file = match File::open(path) {
         Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e.to_string()),
     };
-    if file.metadata().map_err(|e| e.to_string())?.len() > limit as u64 {
+    let meta = file.metadata().map_err(|e| e.to_string())?;
+    if is_symlink_or_reparse(&meta) {
+        return Err(format!("{label} cannot use a symlink or reparse point."));
+    }
+    if meta.len() > limit as u64 {
         return Err(format!("{label} is too large; existing file preserved."));
     }
     let mut bytes = Vec::new();
@@ -42,21 +71,29 @@ fn read(path: &Path, limit: usize, label: &str) -> Result<Option<Vec<u8>>> {
     }
     Ok(Some(bytes))
 }
+/// Read-only bounded read used when another FocusView window holds the write lease.
+pub fn read_unleased(path: &Path, limit: usize, label: &str) -> Result<Option<Vec<u8>>> {
+    read(path, limit, label)
+}
 fn lease(path: &Path, limit: usize, label: &str) -> Result<File> {
     if !path.is_absolute() || path.file_name().is_none() || limit == 0 || limit > 1024 * 1024 * 1024
     {
         return Err("Private state needs an absolute file path and a 1 byte–1 GiB budget.".into());
     }
-    fs::create_dir_all(path.parent().ok_or("Private state has no parent")?)
-        .map_err(|e| e.to_string())?;
+    let parent = path.parent().ok_or("Private state has no parent")?;
+    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    ensure_not_link(parent, label)?;
+    ensure_not_link(path, label)?;
     let mut lock = path.as_os_str().to_owned();
     lock.push(".lock");
+    let lock_path = PathBuf::from(lock);
+    ensure_not_link(&lock_path, label)?;
     let lease = OpenOptions::new()
         .read(true)
         .write(true)
         .create(true)
         .truncate(false)
-        .open(PathBuf::from(lock))
+        .open(lock_path)
         .map_err(|e| e.to_string())?;
     lease
         .try_lock()

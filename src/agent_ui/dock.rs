@@ -90,6 +90,7 @@ impl Panel {
         if let Err(error) = self.ensure_backend() {
             self.error(error);
         }
+        self.poll_thumb_worker(ui.ctx());
         self.ensure_catalog_probed();
         self.poll_catalog(ui.ctx());
         let maximum = right_dock_width_limit(ui.available_width());
@@ -308,9 +309,11 @@ impl Panel {
                     };
                     let hist = focus_visible(
                         ui.add(
-                            egui::Button::new(RichText::new("History").size(10.5).color(hist_color))
-                                .frame_when_inactive(false)
-                                .min_size(vec2(44., 24.)),
+                            egui::Button::new(
+                                RichText::new("History").size(10.5).color(hist_color),
+                            )
+                            .frame_when_inactive(false)
+                            .min_size(vec2(44., 24.)),
                         ),
                     )
                     .on_hover_text("Browse saved FocusView AI chats");
@@ -325,7 +328,9 @@ impl Panel {
                         section_heading(ui, "FOCUSVIEW AI");
                         ui.add(
                             egui::Label::new(
-                                RichText::new(self.header_subtitle()).size(9.).color(TEXT_MUTED),
+                                RichText::new(self.header_subtitle())
+                                    .size(9.)
+                                    .color(TEXT_MUTED),
                             )
                             .truncate(),
                         );
@@ -340,10 +345,8 @@ impl Panel {
         }
         let mut content_top = (header.bottom() + if short { 3. } else { 5. }).min(dock.bottom());
         if !short && !compact && !self.history_open && dock.height() >= 260. {
-            let skill_bar = egui::Rect::from_min_size(
-                pos2(dock.left(), content_top),
-                vec2(dock.width(), 24.),
-            );
+            let skill_bar =
+                egui::Rect::from_min_size(pos2(dock.left(), content_top), vec2(dock.width(), 24.));
             content_top = (skill_bar.bottom() + 4.).min(dock.bottom());
             ui.scope_builder(
                 egui::UiBuilder::new()
@@ -572,6 +575,7 @@ impl Panel {
         self.cli_session_id = None;
         self.history_open = false;
         self.applied_rename_cards.clear();
+        self.generated_card_cache.clear();
         self.transcript.clear();
         self.prompt.clear();
         self.generated = None;
@@ -1301,10 +1305,12 @@ impl Panel {
                             ui.close();
                         }
                         ui.separator();
-                        if focus_visible(ui.add(
-                            egui::Button::new("AI Providers & subscriptions…")
-                                .frame_when_inactive(false),
-                        ))
+                        if focus_visible(
+                            ui.add(
+                                egui::Button::new("AI Providers & subscriptions…")
+                                    .frame_when_inactive(false),
+                            ),
+                        )
                         .clicked()
                         {
                             self.settings_visible = true;
@@ -1438,9 +1444,7 @@ impl Panel {
                                         if ui
                                             .add(
                                                 egui::Button::new(
-                                                    RichText::new("×")
-                                                        .size(11.)
-                                                        .color(TEXT_MUTED),
+                                                    RichText::new("×").size(11.).color(TEXT_MUTED),
                                                 )
                                                 .frame_when_inactive(false)
                                                 .min_size(vec2(18., 18.)),
@@ -1464,9 +1468,7 @@ impl Panel {
                             meta.push(format!("{} msgs", item.message_count));
                             ui.add(
                                 egui::Label::new(
-                                    RichText::new(meta.join(" · "))
-                                        .size(9.)
-                                        .color(TEXT_MUTED),
+                                    RichText::new(meta.join(" · ")).size(9.).color(TEXT_MUTED),
                                 )
                                 .truncate(),
                             );
@@ -1512,11 +1514,32 @@ impl Panel {
         for p in &bubble_paths {
             let _ = self.load_attachment_thumb(ui.ctx(), p);
         }
-        let inline_paths: Vec<PathBuf> = self.transcript[visible_start..]
-            .iter()
-            .filter(|e| e.role == "ASSISTANT")
-            .flat_map(|e| cards::extract_generated_images(&e.content).1)
-            .collect();
+        let mut inline_paths: Vec<PathBuf> = Vec::new();
+        for (offset, entry) in self.transcript[visible_start..].iter().enumerate() {
+            if entry.role != "ASSISTANT" {
+                continue;
+            }
+            let idx = visible_start + offset;
+            let content_len = entry.content.len();
+            let cached_paths = match self.generated_card_cache.get(&idx) {
+                Some((len, _, paths)) if *len == content_len => paths.clone(),
+                _ => {
+                    let snippet: String = entry.content.chars().take(8000).collect();
+                    let sanitized = cards::sanitize_leaked_temp_links(
+                        &snippet,
+                        self.viewport.current_file.as_deref(),
+                    );
+                    let (after_grade, _) = super::grade::extract_grade(&sanitized);
+                    let (after_meta, _) = cards::extract_metadata(&after_grade);
+                    let (after_rename, _) = cards::extract_rename(&after_meta);
+                    let (body, extracted) = cards::extract_generated_images(&after_rename);
+                    self.generated_card_cache
+                        .insert(idx, (content_len, body, extracted.clone()));
+                    extracted
+                }
+            };
+            inline_paths.extend(cached_paths);
+        }
         for p in &inline_paths {
             let _ = self.load_inline_image_thumb(ui.ctx(), p);
         }
@@ -1576,6 +1599,7 @@ impl Panel {
                             let inline_thumbs = &self.inline_image_thumbs;
                             let applied_renames = &self.applied_rename_cards;
                             let has_undo = self.has_rename_undo;
+                            let generated_cache = &self.generated_card_cache;
                             let total = self.transcript.len();
                             let start = total.saturating_sub(14);
                             let last_assistant_idx = self.transcript[start..]
@@ -1586,6 +1610,10 @@ impl Panel {
                                 .map(|(o, _)| start + o);
                             for (offset, entry) in self.transcript[start..].iter().enumerate() {
                                 let idx = start + offset;
+                                let precomputed_generated = generated_cache
+                                    .get(&idx)
+                                    .filter(|(len, _, _)| *len == entry.content.len())
+                                    .map(|(_, body, paths)| (body.as_str(), paths.as_slice()));
                                 let card_out = message_card(
                                     ui,
                                     entry,
@@ -1600,6 +1628,7 @@ impl Panel {
                                     inline_thumbs,
                                     applied_renames.contains(&idx),
                                     has_undo,
+                                    precomputed_generated,
                                 );
                                 if card_out.copied {
                                     let snippet: String =
@@ -1663,11 +1692,11 @@ impl Panel {
                                     inline_thumbs,
                                     false,
                                     false,
+                                    None,
                                 );
                             } else if self.task.is_some() && self.preparing.is_none() {
-                                let elapsed = self
-                                    .task_started_at
-                                    .map_or(0, |t| t.elapsed().as_secs());
+                                let elapsed =
+                                    self.task_started_at.map_or(0, |t| t.elapsed().as_secs());
                                 ui.horizontal(|ui| {
                                     ui.add_space(2.);
                                     ui.add(egui::Spinner::new().size(12.).color(ACCENT));
@@ -1681,9 +1710,8 @@ impl Panel {
                                         .color(TEXT_MUTED),
                                     );
                                 });
-                                ui.ctx().request_repaint_after(
-                                    std::time::Duration::from_millis(250),
-                                );
+                                ui.ctx()
+                                    .request_repaint_after(std::time::Duration::from_millis(250));
                             }
                             if let Some(draft) = self.draft.as_mut().filter(|d| d.inline_card) {
                                 if !egui::Popup::is_any_open(ui.ctx())
@@ -1711,7 +1739,10 @@ impl Panel {
 
         if !slash_matches.is_empty() && slash_h > 20. {
             let popup_rect = egui::Rect::from_min_max(
-                pos2(total_rect.left(), (total_rect.bottom() - slash_h + 4.).max(total_rect.top())),
+                pos2(
+                    total_rect.left(),
+                    (total_rect.bottom() - slash_h + 4.).max(total_rect.top()),
+                ),
                 total_rect.max,
             );
             ui.scope_builder(
@@ -1835,11 +1866,7 @@ impl Panel {
         }
     }
 
-    fn quick_action_chips(
-        &self,
-        ui: &mut Ui,
-        picked: &mut Option<(String, bool, bool, bool)>,
-    ) {
+    fn quick_action_chips(&self, ui: &mut Ui, picked: &mut Option<(String, bool, bool, bool)>) {
         let configured = self.configured_provider_list();
         if configured.is_empty() {
             return;
@@ -1948,39 +1975,141 @@ impl Panel {
         });
     }
 
+    pub(super) fn poll_thumb_worker(&mut self, ctx: &egui::Context) {
+        let mut completed = Vec::new();
+        if let Some(worker) = &self.thumb_worker {
+            while let Ok(item) = worker.rx.try_recv() {
+                completed.push(item);
+            }
+        }
+        for item in completed {
+            self.inflight_thumbs
+                .remove(&(item.path.clone(), item.inline));
+            self.thumb_touch_clock = self.thumb_touch_clock.wrapping_add(1);
+            let tick = self.thumb_touch_clock;
+            if item.inline {
+                Self::evict_oldest_thumb(
+                    &mut self.inline_image_thumbs,
+                    &mut self.inline_thumb_lru,
+                    32,
+                );
+                let tex = item.image.map(|color| {
+                    ctx.load_texture(
+                        format!("agent-inline-gen-{}", item.path.to_string_lossy()),
+                        color,
+                        egui::TextureOptions::LINEAR,
+                    )
+                });
+                self.inline_image_thumbs.insert(item.path.clone(), tex);
+                self.inline_thumb_lru.insert(item.path, tick);
+            } else {
+                Self::evict_oldest_thumb(
+                    &mut self.attachment_thumbs,
+                    &mut self.attachment_thumb_lru,
+                    160,
+                );
+                let tex = item.image.map(|color| {
+                    ctx.load_texture(
+                        format!("agent-attach-thumb-{}", item.path.to_string_lossy()),
+                        color,
+                        egui::TextureOptions::LINEAR,
+                    )
+                });
+                self.attachment_thumbs.insert(item.path.clone(), tex);
+                self.attachment_thumb_lru.insert(item.path, tick);
+            }
+        }
+    }
+
+    fn evict_oldest_thumb(
+        map: &mut std::collections::BTreeMap<PathBuf, Option<egui::TextureHandle>>,
+        lru: &mut std::collections::BTreeMap<PathBuf, u64>,
+        cap: usize,
+    ) {
+        while map.len() >= cap {
+            let oldest = lru
+                .iter()
+                .min_by_key(|(_, tick)| *tick)
+                .map(|(k, _)| k.clone())
+                .or_else(|| map.keys().next().cloned());
+            let Some(victim) = oldest else {
+                break;
+            };
+            map.remove(&victim);
+            lru.remove(&victim);
+        }
+    }
+
+    fn queue_thumb_decode(
+        &mut self,
+        ctx: &egui::Context,
+        path: &std::path::Path,
+        max_edge: u32,
+        inline: bool,
+    ) {
+        if self.closing || self.backend.as_ref().is_some_and(Backend::fixture) {
+            return;
+        }
+        let key = (path.to_path_buf(), inline);
+        if self.inflight_thumbs.contains(&key) || self.inflight_thumbs.len() >= 64 {
+            return;
+        }
+        if self.thumb_worker.is_none() {
+            let (job_tx, job_rx) = std::sync::mpsc::channel::<ThumbJob>();
+            let (done_tx, done_rx) = std::sync::mpsc::channel::<ThumbDecoded>();
+            let wake = ctx.clone();
+            if let Ok(join) = std::thread::Builder::new()
+                .name("focusview-agent-thumbs".into())
+                .spawn(move || {
+                    while let Ok(job) = job_rx.recv() {
+                        let image = decode_bounded_agent_thumb(&job.path, job.max_edge, job.inline);
+                        if done_tx
+                            .send(ThumbDecoded {
+                                path: job.path,
+                                inline: job.inline,
+                                image,
+                            })
+                            .is_err()
+                        {
+                            break;
+                        }
+                        wake.request_repaint();
+                    }
+                })
+            {
+                self.thumb_worker = Some(ThumbWorker {
+                    tx: Some(job_tx),
+                    rx: done_rx,
+                    join: Some(join),
+                });
+            }
+        }
+        if let Some(tx) = self.thumb_worker.as_ref().and_then(|w| w.tx.as_ref())
+            && tx
+                .send(ThumbJob {
+                    path: path.to_path_buf(),
+                    max_edge,
+                    inline,
+                })
+                .is_ok()
+        {
+            self.inflight_thumbs.insert(key);
+        }
+    }
+
     fn load_attachment_thumb(
         &mut self,
         ctx: &egui::Context,
         path: &std::path::Path,
     ) -> Option<egui::TextureHandle> {
-        if let Some(existing) = self.attachment_thumbs.get(path) {
-            return existing.clone();
+        if let Some(existing) = self.attachment_thumbs.get(path).cloned() {
+            self.thumb_touch_clock = self.thumb_touch_clock.wrapping_add(1);
+            self.attachment_thumb_lru
+                .insert(path.to_path_buf(), self.thumb_touch_clock);
+            return existing;
         }
-        if self.backend.as_ref().is_some_and(Backend::fixture) {
-            return None;
-        }
-        if self.attachment_thumbs.len() >= 48 {
-            self.attachment_thumbs.clear();
-        }
-        let handle = std::fs::metadata(path)
-            .ok()
-            .filter(|m| m.is_file() && m.len() <= 32 * 1024 * 1024)
-            .and_then(|_| image::open(path).ok())
-            .map(|img| {
-                let thumb = img.thumbnail(64, 64).to_rgba8();
-                let color = egui::ColorImage::from_rgba_unmultiplied(
-                    [thumb.width() as usize, thumb.height() as usize],
-                    thumb.as_raw(),
-                );
-                ctx.load_texture(
-                    format!("agent-attach-thumb-{}", path.to_string_lossy()),
-                    color,
-                    egui::TextureOptions::LINEAR,
-                )
-            });
-        self.attachment_thumbs
-            .insert(path.to_path_buf(), handle.clone());
-        handle
+        self.queue_thumb_decode(ctx, path, 64, false);
+        None
     }
 
     fn load_inline_image_thumb(
@@ -1988,34 +2117,14 @@ impl Panel {
         ctx: &egui::Context,
         path: &std::path::Path,
     ) -> Option<egui::TextureHandle> {
-        if let Some(existing) = self.inline_image_thumbs.get(path) {
-            return existing.clone();
+        if let Some(existing) = self.inline_image_thumbs.get(path).cloned() {
+            self.thumb_touch_clock = self.thumb_touch_clock.wrapping_add(1);
+            self.inline_thumb_lru
+                .insert(path.to_path_buf(), self.thumb_touch_clock);
+            return existing;
         }
-        if self.backend.as_ref().is_some_and(Backend::fixture) {
-            return None;
-        }
-        if self.inline_image_thumbs.len() >= 16 {
-            self.inline_image_thumbs.clear();
-        }
-        let handle = std::fs::metadata(path)
-            .ok()
-            .filter(|m| m.is_file() && m.len() <= 48 * 1024 * 1024)
-            .and_then(|_| image::open(path).ok())
-            .map(|img| {
-                let preview = img.thumbnail(512, 512).to_rgba8();
-                let color = egui::ColorImage::from_rgba_unmultiplied(
-                    [preview.width() as usize, preview.height() as usize],
-                    preview.as_raw(),
-                );
-                ctx.load_texture(
-                    format!("agent-inline-gen-{}", path.to_string_lossy()),
-                    color,
-                    egui::TextureOptions::LINEAR,
-                )
-            });
-        self.inline_image_thumbs
-            .insert(path.to_path_buf(), handle.clone());
-        handle
+        self.queue_thumb_decode(ctx, path, 512, true);
+        None
     }
 
     fn generated_preview(&mut self, ui: &mut Ui) {
@@ -2121,11 +2230,7 @@ fn inline_review_card(
                 let extra_count = draft.extra_sources.len();
                 let kb = draft.review.attachment_bytes.div_ceil(1024);
                 let meta = if extra_count > 0 {
-                    format!(
-                        "{} metadata-free JPEGs · {} KB total",
-                        1 + extra_count,
-                        kb
-                    )
+                    format!("{} metadata-free JPEGs · {} KB total", 1 + extra_count, kb)
                 } else {
                     format!(
                         "Metadata-free JPEG · {} × {} · {} KB",
@@ -2145,9 +2250,7 @@ fn inline_review_card(
                         egui::TextureOptions::LINEAR,
                     )
                 });
-                ui.add(
-                    egui::Image::new(&*texture).max_size(vec2(ui.available_width(), 108.)),
-                );
+                ui.add(egui::Image::new(&*texture).max_size(vec2(ui.available_width(), 108.)));
             }
             ui.add_space(4.);
             ui.horizontal(|ui| {
@@ -2236,6 +2339,7 @@ fn message_card(
     inline_thumbs: &std::collections::BTreeMap<PathBuf, Option<egui::TextureHandle>>,
     rename_applied: bool,
     has_rename_undo: bool,
+    precomputed_generated: Option<(&str, &[PathBuf])>,
 ) -> CardOutput {
     let role = entry.role.as_str();
     let is_user = role == "YOU";
@@ -2278,7 +2382,11 @@ fn message_card(
         (after_meta, None)
     };
     let (body, generated_images) = if is_assistant {
-        cards::extract_generated_images(&after_rename)
+        if let Some((cached_body, cached_paths)) = precomputed_generated {
+            (cached_body.to_owned(), cached_paths.to_vec())
+        } else {
+            cards::extract_generated_images(&after_rename)
+        }
     } else {
         (after_rename, Vec::new())
     };
@@ -2335,11 +2443,9 @@ fn message_card(
                             });
                         }
                         ui.add(
-                            egui::Label::new(
-                                RichText::new(&body).size(11.5).color(TEXT_PRIMARY),
-                            )
-                            .selectable(true)
-                            .wrap(),
+                            egui::Label::new(RichText::new(&body).size(11.5).color(TEXT_PRIMARY))
+                                .selectable(true)
+                                .wrap(),
                         );
                     });
                 });
@@ -2356,7 +2462,11 @@ fn message_card(
             .inner_margin(egui::Margin::symmetric(10, 8))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.label(RichText::new("Couldn't complete request").size(9.5).color(ACCENT));
+                ui.label(
+                    RichText::new("Couldn't complete request")
+                        .size(9.5)
+                        .color(ACCENT),
+                );
                 ui.add(
                     egui::Label::new(RichText::new(&body).size(11.).color(TEXT_PRIMARY))
                         .selectable(true)
@@ -2475,12 +2585,8 @@ fn message_card(
                         }
                         if !meta.keywords.is_empty() {
                             ui.add_space(2.);
-                            let preview: Vec<&str> = meta
-                                .keywords
-                                .iter()
-                                .take(14)
-                                .map(String::as_str)
-                                .collect();
+                            let preview: Vec<&str> =
+                                meta.keywords.iter().take(14).map(String::as_str).collect();
                             let suffix = if meta.keywords.len() > 14 {
                                 format!(" (+{} more)", meta.keywords.len() - 14)
                             } else {
@@ -2536,8 +2642,7 @@ fn message_card(
                                 )
                                 .clicked()
                             {
-                                output.copy_text =
-                                    Some(("keywords".into(), meta.keywords_csv()));
+                                output.copy_text = Some(("keywords".into(), meta.keywords_csv()));
                             }
                             if can_act
                                 && !meta.title.is_empty()
@@ -2573,8 +2678,7 @@ fn message_card(
                                 )
                                 .clicked()
                             {
-                                output.write_metadata =
-                                    Some((None, Some(meta.keywords_csv())));
+                                output.write_metadata = Some((None, Some(meta.keywords_csv())));
                             }
                         });
                     });
@@ -2605,9 +2709,11 @@ fn message_card(
                         });
                         if preview.is_empty() && !rename_applied {
                             ui.label(
-                                RichText::new("No matching files in the current folder need renaming.")
-                                    .size(10.)
-                                    .color(TEXT_MUTED),
+                                RichText::new(
+                                    "No matching files in the current folder need renaming.",
+                                )
+                                .size(10.)
+                                .color(TEXT_MUTED),
                             );
                         } else {
                             for (old_n, new_n) in preview.iter().take(6) {
@@ -2632,11 +2738,7 @@ fn message_card(
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing = vec2(6., 4.);
                             if rename_applied {
-                                ui.label(
-                                    RichText::new("✓ Rename applied")
-                                        .size(10.)
-                                        .color(ACCENT),
-                                );
+                                ui.label(RichText::new("✓ Rename applied").size(10.).color(ACCENT));
                                 if has_rename_undo
                                     && focus_visible(
                                         ui.add(
@@ -2693,10 +2795,15 @@ fn message_card(
                         .inner_margin(egui::Margin::same(6))
                         .show(ui, |ui| {
                             ui.set_width(ui.available_width());
-                            if let Some(tex) = inline_thumbs.get(img_path).and_then(|o| o.as_ref()) {
+                            if let Some(tex) = inline_thumbs.get(img_path).and_then(|o| o.as_ref())
+                            {
                                 let avail_w = ui.available_width().clamp(80., 360.);
                                 let sz = tex.size_vec2();
-                                let aspect = if sz.y > 0. { (sz.x / sz.y).clamp(0.35, 3.0) } else { 1.0 };
+                                let aspect = if sz.y > 0. {
+                                    (sz.x / sz.y).clamp(0.35, 3.0)
+                                } else {
+                                    1.0
+                                };
                                 let mut draw_w = avail_w;
                                 let mut draw_h = draw_w / aspect;
                                 if draw_h > 250. {
@@ -2710,7 +2817,8 @@ fn message_card(
                                 let img_resp = img_resp
                                     .on_hover_cursor(egui::CursorIcon::PointingHand)
                                     .on_hover_text("Click to open in FocusView");
-                                ui.painter().rect_filled(img_rect, 5., crate::ui_chrome::CANVAS);
+                                ui.painter()
+                                    .rect_filled(img_rect, 5., crate::ui_chrome::CANVAS);
                                 ui.painter().image(
                                     tex.id(),
                                     img_rect.shrink(1.),
@@ -2886,10 +2994,8 @@ fn message_card(
                         let short = model.rsplit_once('/').map_or(model.as_str(), |(_, t)| t);
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             ui.add(
-                                egui::Label::new(
-                                    RichText::new(short).size(8.5).color(TEXT_MUTED),
-                                )
-                                .truncate(),
+                                egui::Label::new(RichText::new(short).size(8.5).color(TEXT_MUTED))
+                                    .truncate(),
                             );
                         });
                     }
@@ -3110,4 +3216,68 @@ fn build_inline_markdown_job(line: &str, prefix: Option<&str>) -> egui::text::La
         job.append(&line[plain_start..], 0., normal);
     }
     job
+}
+
+fn decode_bounded_agent_thumb(
+    path: &std::path::Path,
+    max_edge: u32,
+    inline: bool,
+) -> Option<egui::ColorImage> {
+    if inline {
+        if !cards::is_safe_generated_preview_file(path) {
+            return None;
+        }
+    } else {
+        if !path.is_absolute()
+            || !cards::is_local_drive_path(path)
+            || !crate::m5_formats::image(path)
+        {
+            return None;
+        }
+        let meta = std::fs::symlink_metadata(path).ok()?;
+        if !meta.is_file()
+            || focusview_file_identity::is_reparse_or_link(path, &meta)
+            || meta.len() == 0
+            || meta.len() > 64 * 1024 * 1024
+        {
+            return None;
+        }
+    }
+    // Use bounded ImageReader limits first to block decompression bombs, falling back
+    // to FocusView's native WIC/RAW/AVIF/JXL thumbnail pipeline for camera RAW/HEIC/AVIF.
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(16_384);
+    limits.max_image_height = Some(16_384);
+    limits.max_alloc = Some(256 * 1024 * 1024);
+    if let Ok(reader) = image::ImageReader::open(path)
+        && let Ok(mut reader) = reader.with_guessed_format()
+    {
+        reader.limits(limits);
+        if let Ok((w, h)) = reader.into_dimensions()
+            && w > 0
+            && h > 0
+            && w <= 16_384
+            && h <= 16_384
+            && (w as u64).saturating_mul(h as u64) <= 100_000_000
+            && let Ok(reader2) = image::ImageReader::open(path)
+            && let Ok(mut reader2) = reader2.with_guessed_format()
+        {
+            let mut limits2 = image::Limits::default();
+            limits2.max_image_width = Some(16_384);
+            limits2.max_image_height = Some(16_384);
+            limits2.max_alloc = Some(256 * 1024 * 1024);
+            reader2.limits(limits2);
+            if let Ok(img) = reader2.decode() {
+                let thumb = img.thumbnail(max_edge, max_edge).to_rgba8();
+                return Some(egui::ColorImage::from_rgba_unmultiplied(
+                    [thumb.width() as usize, thumb.height() as usize],
+                    thumb.as_raw(),
+                ));
+            }
+        }
+    }
+    if !inline && let Ok(Some(px)) = crate::thumbnails::decode_thumb(path, || false) {
+        return Some(egui::ColorImage::from_rgba_unmultiplied(px.size, &px.rgba));
+    }
+    None
 }

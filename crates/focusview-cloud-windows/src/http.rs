@@ -44,11 +44,11 @@ impl Drop for Handle {
 
 struct RequestState {
     ptr: *mut c_void,
-    in_call: bool,
     closed: bool,
 }
-// SAFETY: WinHttpCloseHandle is thread-safe in WinHTTP and synchronized via Mutex
-// so `ptr` is never closed more than once and never passed to WinHTTP after closure.
+// SAFETY: WinHTTP `HINTERNET` values are internal table handles with generation counters,
+// and `WinHttpCloseHandle` is explicitly documented as thread-safe for aborting an in-flight
+// synchronous WinHTTP call. The `Mutex` guarantees `WinHttpCloseHandle` runs at most once.
 unsafe impl Send for RequestState {}
 
 struct SharedRequest(Mutex<RequestState>);
@@ -59,7 +59,6 @@ impl SharedRequest {
         } else {
             Ok(Arc::new(Self(Mutex::new(RequestState {
                 ptr: value,
-                in_call: false,
                 closed: false,
             }))))
         }
@@ -87,20 +86,14 @@ impl SharedRequest {
     ) -> Result<T> {
         checkpoint(cancel, deadline)?;
         let raw = {
-            let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
+            let state = self.0.lock().unwrap_or_else(|e| e.into_inner());
             if state.closed || state.ptr.is_null() {
                 checkpoint(cancel, deadline)?;
                 return Err(Error::Cancelled);
             }
-            state.in_call = true;
             state.ptr
         };
-        let output = f(raw);
-        {
-            let mut state = self.0.lock().unwrap_or_else(|e| e.into_inner());
-            state.in_call = false;
-        }
-        Ok(output)
+        Ok(f(raw))
     }
 }
 impl Drop for SharedRequest {
@@ -547,13 +540,27 @@ pub fn exchange_openrouter_pkce(
 ) -> Result<Vec<u8>> {
     let deadline = Instant::now() + Duration::from_secs(20);
     checkpoint(cancel, deadline)?;
-    let body = format!(
+    let mut body = format!(
         "{{\"code\":{},\"code_verifier\":{},\"code_challenge_method\":\"S256\"}}",
         serde_json_string(code),
         serde_json_string(code_verifier)
     )
     .into_bytes();
-    let agent = wide("FocusViewRust/1.0 OpenRouter-PKCE");
+    struct ZeroizeGuard<'a>(&'a mut [u8]);
+    impl Drop for ZeroizeGuard<'_> {
+        fn drop(&mut self) {
+            for b in self.0.iter_mut() {
+                unsafe {
+                    ptr::write_volatile(b, 0);
+                }
+            }
+            std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+        }
+    }
+    let body_len = body.len();
+    let body_ptr = body.as_ptr();
+    let _zeroize_req = ZeroizeGuard(&mut body);
+    let agent = wide("FocusView/1.0 OpenRouter-PKCE");
     let session = Handle::new(unsafe {
         WinHttpOpen(
             agent.as_ptr(),
@@ -604,15 +611,17 @@ pub fn exchange_openrouter_pkce(
         Ok(())
     })??;
     let _watcher = CancelWatcher::spawn(request.clone(), cancel.clone(), deadline)?;
-    let headers = wide("Content-Type: application/json\r\nAccept-Encoding: identity\r\nX-Title: FocusView\r\n");
+    let headers = wide(
+        "Content-Type: application/json\r\nAccept-Encoding: identity\r\nX-Title: FocusView\r\n",
+    );
     let sent = request.call(cancel, deadline, |raw| unsafe {
         WinHttpSendRequest(
             raw,
             headers.as_ptr(),
             (headers.len() - 1) as u32,
-            body.as_ptr().cast(),
-            body.len() as u32,
-            body.len() as u32,
+            body_ptr.cast(),
+            body_len as u32,
+            body_len as u32,
             0,
         )
     })?;
@@ -627,25 +636,42 @@ pub fn exchange_openrouter_pkce(
     }
     let mut output = Vec::new();
     let mut buffer = [0u8; 4096];
-    loop {
-        update_request_timeouts(&request, cancel, deadline)?;
-        let mut count = 0u32;
-        let read_ok = request.call(cancel, deadline, |raw| unsafe {
-            WinHttpReadData(
-                raw,
-                buffer.as_mut_ptr().cast(),
-                buffer.len() as u32,
-                &mut count,
-            )
-        })?;
-        completed_io(read_ok, cancel, deadline)?;
-        if count == 0 {
-            break;
+    let read_res: Result<()> = (|| {
+        loop {
+            update_request_timeouts(&request, cancel, deadline)?;
+            let mut count = 0u32;
+            let read_ok = request.call(cancel, deadline, |raw| unsafe {
+                WinHttpReadData(
+                    raw,
+                    buffer.as_mut_ptr().cast(),
+                    buffer.len() as u32,
+                    &mut count,
+                )
+            })?;
+            completed_io(read_ok, cancel, deadline)?;
+            if count == 0 {
+                break;
+            }
+            if output.len().saturating_add(count as usize) > 65536 {
+                return Err(Error::Limit);
+            }
+            output.extend_from_slice(&buffer[..count as usize]);
         }
-        if output.len().saturating_add(count as usize) > 65536 {
-            return Err(Error::Limit);
+        Ok(())
+    })();
+    for b in &mut buffer {
+        unsafe {
+            ptr::write_volatile(b, 0);
         }
-        output.extend_from_slice(&buffer[..count as usize]);
+    }
+    if let Err(err) = read_res {
+        for b in &mut output {
+            unsafe {
+                ptr::write_volatile(b, 0);
+            }
+        }
+        std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+        return Err(err);
     }
     Ok(output)
 }

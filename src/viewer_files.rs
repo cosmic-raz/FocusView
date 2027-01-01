@@ -197,6 +197,54 @@ impl Viewer {
                     self.nav.wipe = false;
                     self.nav.linked = false;
                     self.nav.active = Pane::Primary;
+                } else if self.nav.compare {
+                    let primary_invalid = self.nav.files.len() < 2
+                        || self.nav.selected[0]
+                            .is_none_or(|i| crate::m5_formats::audio(&self.nav.files[i]));
+                    if primary_invalid {
+                        self.nav.compare = false;
+                        self.nav.wipe = false;
+                        self.nav.linked = false;
+                        self.nav.active = Pane::Primary;
+                        self.nav.selected[1] = None;
+                    } else if let Some(primary) = self.nav.selected[0] {
+                        let compare_invalid = self.nav.selected[1].is_none_or(|j| {
+                            j == primary || crate::m5_formats::audio(&self.nav.files[j])
+                        });
+                        if compare_invalid {
+                            let replacement = (1..self.nav.files.len())
+                                .filter_map(|step| {
+                                    self.browser.adjacent(Some(primary), step as isize)
+                                })
+                                .find(|&j| {
+                                    j != primary && !crate::m5_formats::audio(&self.nav.files[j])
+                                })
+                                .or_else(|| {
+                                    (0..self.nav.files.len()).find(|&j| {
+                                        j != primary
+                                            && !crate::m5_formats::audio(&self.nav.files[j])
+                                    })
+                                });
+                            if let Some(j) = replacement {
+                                self.nav.selected[1] = Some(j);
+                            } else {
+                                self.nav.compare = false;
+                                self.nav.wipe = false;
+                                self.nav.linked = false;
+                                self.nav.active = Pane::Primary;
+                                self.nav.selected[1] = None;
+                            }
+                        }
+                        if self.nav.wipe
+                            && [0, 1].into_iter().any(|p| {
+                                self.nav.selected[p].is_some_and(|idx| {
+                                    crate::m5_formats::playback(&self.nav.files[idx])
+                                })
+                            })
+                        {
+                            self.nav.wipe = false;
+                        }
+                    }
                 }
                 for pane in [Pane::Primary, Pane::Compare] {
                     let i = pane.index();
@@ -325,6 +373,14 @@ impl Viewer {
             }
             Err(error) => {
                 self.refresh_failures = self.refresh_failures.saturating_add(1);
+                if self
+                    .browser
+                    .directory
+                    .as_ref()
+                    .is_some_and(|dir| !dir.exists())
+                {
+                    self.monitor.set_directory(None);
+                }
                 self.global_message =
                     format!("Folder temporarily unavailable · {error} · F5 to retry");
                 if self.refresh_failures <= 3 {

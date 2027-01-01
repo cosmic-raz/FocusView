@@ -1,6 +1,6 @@
 //! Joined editor task ownership. The GUI can stop and poll without blocking;
 //! Drop joins as a fallback without holding task/result locks.
-use super::{FilterThumbKey, Job, Outcome, execute, render_filter_thumbnails};
+use super::{EditSource, FilterThumbKey, Job, Outcome, execute, render_filter_thumbnails};
 use eframe::egui;
 use image::RgbaImage;
 use std::{
@@ -11,15 +11,29 @@ use std::{
     thread::{self, JoinHandle},
 };
 
+pub enum ThumbSource {
+    Source(Arc<EditSource>),
+    Pixels(Arc<RgbaImage>),
+}
+
+impl ThumbSource {
+    fn pixels(&self) -> &RgbaImage {
+        match self {
+            Self::Source(source) => &source.pixels,
+            Self::Pixels(pixels) => pixels,
+        }
+    }
+}
+
 #[derive(Default)]
 struct WorkerQueue {
     primary: Option<(u64, Job)>,
-    thumbnails: Option<(u64, FilterThumbKey, Arc<RgbaImage>)>,
+    thumbnails: Option<(u64, FilterThumbKey, ThumbSource)>,
 }
 
 enum WorkItem {
     Primary(u64, Job),
-    Thumbnails(u64, FilterThumbKey, Arc<RgbaImage>),
+    Thumbnails(u64, FilterThumbKey, ThumbSource),
 }
 
 struct Shared {
@@ -123,12 +137,13 @@ impl EditWorker {
                                 ctx.request_repaint();
                             }
                         }
-                        WorkItem::Thumbnails(seq, key, pixels) => {
+                        WorkItem::Thumbnails(seq, key, thumb_source) => {
                             let cancelled = || {
                                 worker.stop.load(Ordering::Acquire)
                                     || worker.thumb_latest.load(Ordering::Acquire) != seq
                             };
-                            if let Ok(images) = render_filter_thumbnails(&pixels, &cancelled)
+                            if let Ok(images) =
+                                render_filter_thumbnails(thumb_source.pixels(), &cancelled)
                                 && !worker.stop.load(Ordering::Acquire)
                                 && worker.thumb_latest.load(Ordering::Acquire) == seq
                             {
@@ -166,13 +181,13 @@ impl EditWorker {
         self.shared.wake.notify_one();
         Ok(id)
     }
-    pub fn request_filter_thumbnails(&self, key: FilterThumbKey, pixels: Arc<RgbaImage>) {
+    pub fn request_filter_thumbnails(&self, key: FilterThumbKey, source: ThumbSource) {
         let mut queue = self.shared.queue.lock().unwrap_or_else(|p| p.into_inner());
         if self.stopping() || self.join.as_ref().is_none_or(JoinHandle::is_finished) {
             return;
         }
         let seq = self.shared.thumb_latest.fetch_add(1, Ordering::AcqRel) + 1;
-        queue.thumbnails = Some((seq, key, pixels));
+        queue.thumbnails = Some((seq, key, source));
         self.shared.wake.notify_one();
     }
     pub fn take_filter_thumbnails(&self) -> Option<(FilterThumbKey, Box<[RgbaImage; 16]>)> {

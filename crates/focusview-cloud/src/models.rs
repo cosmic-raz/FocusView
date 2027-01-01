@@ -6,7 +6,9 @@ pub fn build(provider: Provider) -> WireRequest {
 pub fn build_with_base(provider: Provider, base_url: Option<&str>) -> WireRequest {
     let url = match provider {
         Provider::OpenAI => "https://api.openai.com/v1/models".to_owned(),
-        Provider::Gemini => "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000".to_owned(),
+        Provider::Gemini => {
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000".to_owned()
+        }
         Provider::Claude => "https://api.anthropic.com/v1/models?limit=1000".to_owned(),
         Provider::OpenRouter => "https://openrouter.ai/api/v1/models".to_owned(),
         Provider::MiniMax => "https://api.minimax.io/v1/models".to_owned(),

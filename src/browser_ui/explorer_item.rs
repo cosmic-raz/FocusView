@@ -455,10 +455,8 @@ fn thumbnail(
         Some(crate::m5_formats::Route::Video | crate::m5_formats::Route::Audio)
     ) && rect.width() >= 36.
     {
-        let badge = Rect::from_min_size(
-            pos2(rect.left() + 4., rect.bottom() - 18.),
-            vec2(16., 14.),
-        );
+        let badge =
+            Rect::from_min_size(pos2(rect.left() + 4., rect.bottom() - 18.), vec2(16., 14.));
         painter.rect_filled(badge, 3., Color32::from_rgba_unmultiplied(10, 10, 12, 205));
         let badge_icon = if route == Some(crate::m5_formats::Route::Video) {
             crate::ui_chrome::Icon::Play

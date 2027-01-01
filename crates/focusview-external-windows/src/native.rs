@@ -30,7 +30,7 @@ fn wide(value: &str) -> Result<Vec<u16>> {
     result.push(0);
     Ok(result)
 }
-struct Apartment;
+struct Apartment(std::marker::PhantomData<*mut ()>);
 impl Apartment {
     fn new() -> Result<Self> {
         let hr = unsafe { CoInitializeEx(ptr::null(), COINIT_APARTMENTTHREADED as u32) };
@@ -40,7 +40,7 @@ impl Apartment {
                 hr as u32
             ))
         } else {
-            Ok(Self)
+            Ok(Self(std::marker::PhantomData))
         }
     }
 }

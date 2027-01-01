@@ -102,11 +102,7 @@ fn show_inner(
                     "Copy folder path"
                 });
                 btn.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::WidgetType::Button,
-                        enabled,
-                        "Copy folder path",
-                    )
+                    egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, "Copy folder path")
                 });
                 let icon = if recently_copied {
                     crate::ui_chrome::Icon::Check
@@ -273,12 +269,10 @@ fn breadcrumb(
                         let parent = hidden[index];
                         let path = crate::browser::display_path(parent);
                         let label = seg_label(parent);
-                        if focus_visible(
-                            ui.add_sized(
-                                [ui.available_width(), 28.],
-                                egui::Button::new(&label).wrap_mode(egui::TextWrapMode::Truncate),
-                            ),
-                        )
+                        if focus_visible(ui.add_sized(
+                            [ui.available_width(), 28.],
+                            egui::Button::new(&label).wrap_mode(egui::TextWrapMode::Truncate),
+                        ))
                         .on_hover_text(path)
                         .clicked()
                         {
@@ -310,7 +304,10 @@ fn breadcrumb(
         let text_w = measure_seg(ui, &label);
         let seg_rect = Rect::from_min_max(
             pos2(cursor_x, rect.top() + 3.),
-            pos2((cursor_x + text_w + 6.).min(rect.right()), rect.bottom() - 3.),
+            pos2(
+                (cursor_x + text_w + 6.).min(rect.right()),
+                rect.bottom() - 3.,
+            ),
         );
         let seg_resp = ui
             .add_enabled_ui(!loading, |ui| {
@@ -622,19 +619,23 @@ fn edit(
                     .interact_pos()
                     .is_some_and(|p| !bar_rect.contains(p))
         });
-    if !submitted
-        && (escape_pressed || clicked_outside)
-        && browser.directory.is_some()
-    {
+    if !submitted && (escape_pressed || clicked_outside) && browser.directory.is_some() {
         browser.cancel_address_edit();
         ui.ctx().memory_mut(|m| m.surrender_focus(id));
         return None;
     }
-    let path = browser.path_text.trim();
+    let path = strip_outer_quotes(browser.path_text.trim());
     if submitted && !loading && !path.is_empty() {
         return Some(BrowserAction::Open(PathBuf::from(path)));
     }
     None
+}
+
+fn strip_outer_quotes(text: &str) -> &str {
+    text.strip_prefix('"')
+        .and_then(|s| s.strip_suffix('"'))
+        .unwrap_or(text)
+        .trim()
 }
 
 #[cfg(test)]

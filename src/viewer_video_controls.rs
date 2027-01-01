@@ -1134,7 +1134,11 @@ impl Viewer {
         }
         if do_download {
             self.preferences.media_playback_enabled = true;
-            self.components.start_media_download(ui.ctx());
+            if focusview_media::PUBLISHED_RELEASE.is_some() {
+                self.components.start_media_download(ui.ctx());
+            } else {
+                self.components.open_local_libmpv_picker(ui.ctx());
+            }
         }
         if do_locate {
             self.components.open_local_libmpv_picker(ui.ctx());

@@ -81,6 +81,7 @@ impl EditorScreen {
             });
             if auto_btn.clicked() {
                 self.draft.auto_enhance = !self.draft.auto_enhance;
+                self.commit_draft();
             }
 
             // Compact ghost Reset adjustments button
@@ -113,14 +114,25 @@ impl EditorScreen {
                     filter_strength,
                     ..Default::default()
                 };
+                self.commit_draft();
             }
         });
     }
 
     fn tonal_adjustments(&mut self, ui: &mut Ui) {
+        let pointer_down = ui.input(|i| i.pointer.primary_down());
+        let mut commit_now = false;
+        let mut check_commit = |resp: egui::Response| {
+            if resp.drag_stopped()
+                || resp.double_clicked()
+                || (resp.changed() && !resp.dragged() && !pointer_down)
+            {
+                commit_now = true;
+            }
+        };
         controls::group_divider(ui);
         controls::section(ui, "LIGHT");
-        controls::hairline_slider(
+        check_commit(controls::hairline_slider(
             ui,
             &mut self.draft.exposure,
             -2.0..=2.0,
@@ -129,14 +141,14 @@ impl EditorScreen {
             "Exposure",
             0.05,
             SliderFormat::ExposureEv,
-        );
+        ));
         for (value, name) in [
             (&mut self.draft.brightness, "Brightness"),
             (&mut self.draft.contrast, "Contrast"),
             (&mut self.draft.highlights, "Highlights"),
             (&mut self.draft.shadows, "Shadows"),
         ] {
-            controls::hairline_slider(
+            check_commit(controls::hairline_slider(
                 ui,
                 value,
                 -100.0..=100.0,
@@ -145,7 +157,7 @@ impl EditorScreen {
                 name,
                 1.0,
                 SliderFormat::SignedInt,
-            );
+            ));
         }
 
         controls::group_divider(ui);
@@ -155,7 +167,7 @@ impl EditorScreen {
             (&mut self.draft.warmth, "Warmth"),
             (&mut self.draft.tint, "Tint"),
         ] {
-            controls::hairline_slider(
+            check_commit(controls::hairline_slider(
                 ui,
                 value,
                 -100.0..=100.0,
@@ -164,7 +176,7 @@ impl EditorScreen {
                 name,
                 1.0,
                 SliderFormat::SignedInt,
-            );
+            ));
         }
 
         controls::group_divider(ui);
@@ -174,7 +186,7 @@ impl EditorScreen {
             (&mut self.draft.grain, "Grain"),
             (&mut self.draft.sharpness, "Sharpness"),
         ] {
-            controls::hairline_slider(
+            check_commit(controls::hairline_slider(
                 ui,
                 value,
                 0.0..=100.0,
@@ -183,9 +195,9 @@ impl EditorScreen {
                 name,
                 1.0,
                 SliderFormat::UnsignedInt,
-            );
+            ));
         }
-        controls::hairline_slider(
+        check_commit(controls::hairline_slider(
             ui,
             &mut self.draft.clarity,
             -100.0..=100.0,
@@ -194,8 +206,8 @@ impl EditorScreen {
             "Clarity",
             1.0,
             SliderFormat::SignedInt,
-        );
-        controls::hairline_slider(
+        ));
+        check_commit(controls::hairline_slider(
             ui,
             &mut self.draft.vignette,
             0.0..=100.0,
@@ -204,7 +216,10 @@ impl EditorScreen {
             "Vignette",
             1.0,
             SliderFormat::UnsignedInt,
-        );
+        ));
+        if commit_now {
+            self.commit_draft();
+        }
     }
 
     pub(super) fn filters_dock_ui(&mut self, ui: &mut Ui) {
@@ -226,7 +241,10 @@ impl EditorScreen {
             if (self.draft.filter_strength - before_strength).abs() > f32::EPSILON {
                 self.schedule();
             }
-            if resp.drag_stopped() || resp.double_clicked() {
+            if resp.drag_stopped()
+                || resp.double_clicked()
+                || (resp.changed() && !resp.dragged() && !ui.input(|i| i.pointer.primary_down()))
+            {
                 self.commit_draft();
             }
             controls::group_divider(ui);

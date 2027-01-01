@@ -51,8 +51,27 @@ impl Viewer {
                         generation: self.nav.generations[pane.index()],
                         path: shown.path.clone(),
                         stamp: shown.stamp,
-                    });
+                    })
+                    .or_else(|| self.metadata.pending_agent_capture());
             self.metadata.sync(ui.ctx(), capture);
+            if let Some(agent_res) = self.metadata.take_agent_edit() {
+                match agent_res {
+                    Ok((info, prop, initial)) => {
+                        self.metadata_edit =
+                            Some(crate::metadata_edit_ui::Dialog::new_with_initial_text(
+                                info, prop, initial,
+                            ));
+                        self.agent.status =
+                            "Opened metadata editor pre-filled with AI suggestion.".into();
+                        ui.ctx().request_repaint();
+                    }
+                    Err(err) => {
+                        self.agent.status =
+                            format!("Metadata write unavailable for this file format: {err}");
+                        ui.ctx().request_repaint();
+                    }
+                }
+            }
         }
         if !self.info {
             return;

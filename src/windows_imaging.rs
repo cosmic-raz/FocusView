@@ -20,8 +20,19 @@ use windows::core::{PCWSTR, RuntimeType};
 use windows_future::IAsyncOperation;
 
 pub const OUTPUT_LIMIT_BYTES: usize = 64 * 1024 * 1024;
-pub const FINAL_OUTPUT_LIMIT_BYTES: usize = 128 * 1024 * 1024;
-pub const FINAL_MAX_EDGE: u32 = 8192;
+pub const FINAL_OUTPUT_LIMIT_BYTES: usize = 400_000_000;
+pub const FINAL_MAX_EDGE: u32 = 16_384;
+
+/// Returns true when `path` carries Windows cloud-files / offline recall attributes
+/// (`FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_OPEN | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`)
+/// so background thumbnail scanning never triggers unintended OneDrive/cloud hydration.
+pub(crate) fn is_cloud_placeholder_or_offline(path: &Path) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const CLOUD_RECALL_MASK: u32 = 0x0000_1000 | 0x0004_0000 | 0x0040_0000;
+    std::fs::symlink_metadata(path)
+        .map(|m| (m.file_attributes() & CLOUD_RECALL_MASK) != 0)
+        .unwrap_or(false)
+}
 
 #[path = "windows_shell_thumbnail.rs"]
 pub(crate) mod shell_thumbnail;
@@ -67,7 +78,7 @@ pub fn full_pixel_bytes(width: u32, height: u32, gpu_edge: u32) -> Result<usize,
         return Err("Source exceeds the single-texture dimension limit; preview retained".into());
     }
     if bytes > FINAL_OUTPUT_LIMIT_BYTES as u64 {
-        return Err("Source exceeds the 128 MiB final-surface budget; preview retained".into());
+        return Err("Source exceeds the 400 MiB final-surface budget; preview retained".into());
     }
     usize::try_from(bytes).map_err(|_| "Full-resolution output exceeds address space".into())
 }
@@ -479,6 +490,7 @@ pub fn decode_video_thumbnail(
     edge: u32,
     mut cancelled: impl FnMut() -> bool,
 ) -> Result<Option<NativeFrame>, String> {
+    use std::time::Instant;
     use windows::Storage::{
         FileProperties::{ThumbnailMode, ThumbnailOptions, ThumbnailType},
         StorageFile,
@@ -487,27 +499,37 @@ pub fn decode_video_thumbnail(
     if cancelled() {
         return Ok(None);
     }
+    let cloud_only = is_cloud_placeholder_or_offline(path);
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut timed_cancel = || cancelled() || Instant::now() >= deadline;
     let _apartment = Apartment::enter()?;
     let op = StorageFile::GetFileFromPathAsync(&crate::native_shell::storage_path(path)?)
         .map_err(|e| e.to_string())?;
-    let Some(file) = await_local(op, &mut cancelled)? else {
+    let Some(file) = await_local(op, &mut timed_cancel)? else {
+        if Instant::now() >= deadline {
+            return Err("Windows video thumbnail request timed out".into());
+        }
         return Ok(None);
     };
+    let options = if cloud_only {
+        ThumbnailOptions::ResizeThumbnail | ThumbnailOptions::ReturnOnlyIfCached
+    } else {
+        ThumbnailOptions::ResizeThumbnail
+    };
     let op = file
-        .GetThumbnailAsync(
-            ThumbnailMode::VideosView,
-            edge,
-            ThumbnailOptions::ResizeThumbnail,
-        )
+        .GetThumbnailAsync(ThumbnailMode::VideosView, edge, options)
         .map_err(|e| e.to_string())?;
-    let Some(thumbnail) = await_local(op, &mut cancelled)? else {
+    let Some(thumbnail) = await_local(op, &mut timed_cancel)? else {
+        if Instant::now() >= deadline {
+            return Err("Windows video thumbnail request timed out".into());
+        }
         return Ok(None);
     };
     if thumbnail.Type().map_err(|e| e.to_string())? != ThumbnailType::Image {
         return Err("No video frame thumbnail is available from Windows".into());
     }
     let stream = ReadStream(thumbnail.cast().map_err(|e| e.to_string())?);
-    decode_stream(&stream.0, edge, 16_000_000, false, cancelled)
+    decode_stream(&stream.0, edge, 16_000_000, false, &mut timed_cancel)
 }
 
 #[cfg(test)]
@@ -687,11 +709,12 @@ mod tests {
     fn full_surface_limits_reject_without_downscaling() {
         assert_eq!(full_pixel_bytes(6000, 4000, 8192).unwrap(), 96_000_000);
         assert_eq!(
-            full_pixel_bytes(8192, 4096, 8192).unwrap(),
-            FINAL_OUTPUT_LIMIT_BYTES
+            full_pixel_bytes(10_000, 10_000, 16_384).unwrap(),
+            400_000_000
         );
-        assert!(full_pixel_bytes(8192, 8192, 8192).is_err());
-        assert!(full_pixel_bytes(9000, 16, 16384).is_err());
+        assert!(full_pixel_bytes(16_384, 6_400, 16_384).is_err());
+        assert!(full_pixel_bytes(9000, 16, 8192).is_err());
+        assert!(full_pixel_bytes(17_000, 16, 32_768).is_err());
         assert!(full_pixel_bytes(5000, 16, 4096).is_err());
         assert!(full_pixel_bytes(0, 16, 8192).is_err());
         assert!(full_pixel_bytes(u32::MAX, u32::MAX, u32::MAX).is_err());

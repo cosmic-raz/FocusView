@@ -14,6 +14,9 @@ pub struct Panel {
     message: String,
     closing: bool,
     edit: Option<(Arc<Info>, focusview_metadata_edit::value::Property)>,
+    pending_agent_edit: Option<(Capture, focusview_metadata_edit::value::Property, String)>,
+    ready_agent_edit:
+        Option<Result<(Arc<Info>, focusview_metadata_edit::value::Property, String), String>>,
 }
 impl Panel {
     #[cfg(test)]
@@ -60,11 +63,21 @@ impl Panel {
         {
             match completed.info {
                 Ok(info) => {
+                    if let Some((pending_cap, prop, initial)) = self.pending_agent_edit.take()
+                        && pending_cap == completed.capture
+                    {
+                        self.ready_agent_edit = Some(Ok((info.clone(), prop, initial)));
+                    }
                     self.fields = fields(&info);
                     self.info = Some(info);
                     self.message.clear();
                 }
                 Err(error) => {
+                    if let Some((pending_cap, _, _)) = self.pending_agent_edit.take()
+                        && pending_cap == completed.capture
+                    {
+                        self.ready_agent_edit = Some(Err(error.clone()));
+                    }
                     self.message = format!("Image information unavailable · {error}");
                 }
             }
@@ -72,6 +85,41 @@ impl Panel {
     }
     pub fn take_edit(&mut self) -> Option<(Arc<Info>, focusview_metadata_edit::value::Property)> {
         self.edit.take()
+    }
+
+    pub fn pending_agent_capture(&self) -> Option<Capture> {
+        self.pending_agent_edit.as_ref().map(|(c, _, _)| c.clone())
+    }
+
+    pub fn request_agent_edit(
+        &mut self,
+        ctx: &egui::Context,
+        capture: Capture,
+        property: focusview_metadata_edit::value::Property,
+        initial: String,
+    ) {
+        if self.closing {
+            return;
+        }
+        if self.capture.as_ref() == Some(&capture)
+            && let Some(info) = &self.info
+        {
+            self.pending_agent_edit = None;
+            self.ready_agent_edit = Some(Ok((info.clone(), property, initial)));
+            ctx.request_repaint();
+            return;
+        }
+        let prev_capture = self.capture.clone();
+        self.pending_agent_edit = Some((capture.clone(), property, initial));
+        if prev_capture.as_ref() != Some(&capture) {
+            self.sync(ctx, Some(capture));
+        }
+    }
+
+    pub fn take_agent_edit(
+        &mut self,
+    ) -> Option<Result<(Arc<Info>, focusview_metadata_edit::value::Property, String), String>> {
+        self.ready_agent_edit.take()
     }
 
     pub fn summary(&self) -> Option<([u32; 2], [&str; 3])> {

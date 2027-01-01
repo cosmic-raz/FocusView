@@ -1,7 +1,7 @@
 //! One settings worker. Bounded requests/results, final flush and owned join.
 use crate::{
     preferences::Preferences,
-    preferences_file::{Disk, Loaded, Snapshot},
+    preferences_file::{Disk, Loaded, Placement, Snapshot, migrate_legacy_appdata_if_needed},
 };
 use eframe::egui;
 use focusview_storage::{DocumentSource, SaveRecord};
@@ -45,9 +45,10 @@ pub struct Runtime {
     busy: bool,
     pending: Option<(SaveId, Snapshot)>,
     next_id: u64,
-    closing: bool,
+    pub closing: bool,
     sent_close: bool,
     next_save: Instant,
+    last_autosaved: Option<(Preferences, Option<Placement>)>,
     pub loaded: bool,
     pub readonly: bool,
     pub diagnostic: Option<String>,
@@ -78,21 +79,31 @@ impl Runtime {
         let join = thread::Builder::new()
             .name("focusview-settings".into())
             .spawn(move || {
+                if let Ok(ref target_path) = path {
+                    migrate_legacy_appdata_if_needed(target_path);
+                }
+                let target_clone = path.as_ref().ok().cloned();
                 let opened = path.and_then(Disk::open);
                 let (mut disk, loaded) = match opened {
                     Ok((file, loaded)) => (Some(file), loaded),
-                    Err(error) => (
-                        None,
-                        Loaded {
-                            preferences: Preferences::default(),
-                            window: None,
-                            readonly: true,
-                            diagnostic: Some(format!(
-                                "Settings unavailable; existing files preserved: {error}"
-                            )),
-                            source: DocumentSource::Defaults,
-                        },
-                    ),
+                    Err(error) => {
+                        let loaded = if error.contains("is in use by another window/process")
+                            && let Some(ref p) = target_clone
+                        {
+                            Disk::read_locked_readonly(p, &error)
+                        } else {
+                            Loaded {
+                                preferences: Preferences::default(),
+                                window: None,
+                                readonly: true,
+                                diagnostic: Some(format!(
+                                    "Settings unavailable; existing files preserved: {error}"
+                                )),
+                                source: DocumentSource::Defaults,
+                            }
+                        };
+                        (None, loaded)
+                    }
                 };
                 let _ = results.send(Event::Loaded(Box::new(loaded)));
                 ctx.request_repaint();
@@ -142,6 +153,7 @@ impl Runtime {
             closing: false,
             sent_close: false,
             next_save: Instant::now() + Duration::from_secs(20),
+            last_autosaved: None,
             loaded: false,
             readonly: false,
             diagnostic: None,
@@ -155,6 +167,7 @@ impl Runtime {
                     self.loaded = true;
                     self.readonly = loaded.readonly;
                     self.diagnostic = loaded.diagnostic.clone();
+                    self.last_autosaved = Some((loaded.preferences.clone(), loaded.window.clone()));
                 }
                 Event::Saved {
                     result, readonly, ..
@@ -168,7 +181,8 @@ impl Runtime {
                             }
                         }
                         Err(error) => {
-                            self.diagnostic = Some(format!("Settings were not saved: {error}"))
+                            self.last_autosaved = None;
+                            self.diagnostic = Some(format!("Settings were not saved: {error}"));
                         }
                     }
                 }
@@ -181,13 +195,33 @@ impl Runtime {
         events
     }
     pub fn due(&self) -> bool {
-        self.loaded && !self.closing && Instant::now() >= self.next_save
+        self.loaded && !self.readonly && !self.closing && Instant::now() >= self.next_save
+    }
+    /// Queues a periodic autosave ONLY if the snapshot actually differs from the last
+    /// saved/loaded state, avoiding redundant RON serialization and worker wakeups when idle.
+    pub fn queue_if_changed(&mut self, snapshot: Snapshot) -> Option<SaveId> {
+        if self.readonly || self.closing || self.send.is_none() {
+            return None;
+        }
+        if !snapshot.merge_with_loaded
+            && self
+                .last_autosaved
+                .as_ref()
+                .is_some_and(|(p, w)| p == &snapshot.preferences && w == &snapshot.window)
+        {
+            self.next_save = Instant::now() + Duration::from_secs(20);
+            return None;
+        }
+        self.queue(snapshot)
     }
     pub fn queue(&mut self, snapshot: Snapshot) -> Option<SaveId> {
         if self.closing || self.send.is_none() {
             return None;
         }
         self.next_save = Instant::now() + Duration::from_secs(20);
+        if !snapshot.merge_with_loaded {
+            self.last_autosaved = Some((snapshot.preferences.clone(), snapshot.window.clone()));
+        }
         let id = self.stage(snapshot)?;
         self.dispatch();
         Some(id)

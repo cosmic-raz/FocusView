@@ -571,25 +571,34 @@ fn adjustments(
         }
     }
     let amount = a.sharpness / 100.0 * 1.5 + a.clarity / 100.0 * 0.65;
-    if amount.abs() > 0.001 {
-        let base = image.clone();
+    if amount.abs() > 0.001 && width > 0 && height > 0 {
+        let stride = width as usize * 4;
+        let mut row_prev = image.as_raw()[..stride].to_vec();
+        let mut row_curr = row_prev.clone();
+        let mut row_next = vec![0u8; stride];
         for y in 0..height {
             if y % 8 == 0 {
                 check_cancel(cancelled)?;
             }
+            if y + 1 < height {
+                let start = (y as usize + 1) * stride;
+                row_next.copy_from_slice(&image.as_raw()[start..start + stride]);
+            } else {
+                row_next.copy_from_slice(&row_curr);
+            }
+            let rows = [&row_prev[..], &row_curr[..], &row_next[..]];
             for x in 0..width {
-                let p = base.get_pixel(x, y);
+                let px = x as usize * 4;
+                let p = &row_curr[px..px + 4];
                 if p[3] == 0 {
                     continue;
                 }
                 let mut blur = [0.0f32; 3];
                 let mut weights = 0.0;
-                for dy in -1..=1 {
+                for row in rows {
                     for dx in -1..=1 {
-                        let q = base.get_pixel(
-                            (x as i64 + dx).clamp(0, width as i64 - 1) as u32,
-                            (y as i64 + dy).clamp(0, height as i64 - 1) as u32,
-                        );
+                        let qx = (x as i64 + dx).clamp(0, width as i64 - 1) as usize * 4;
+                        let q = &row[qx..qx + 4];
                         let weight = q[3] as f32 / 255.0;
                         if weight > 0.0 {
                             for c in 0..3 {
@@ -606,6 +615,8 @@ fn adjustments(
                     }
                 }
             }
+            row_prev.copy_from_slice(&row_curr);
+            std::mem::swap(&mut row_curr, &mut row_next);
         }
     }
     if a.grain > 0.0 {

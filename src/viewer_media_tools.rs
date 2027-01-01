@@ -41,6 +41,60 @@ pub(in crate::viewer) struct MediaTools {
     picker: Option<JoinHandle<PickerResult>>,
     export_rx: Option<Receiver<Result<PathBuf, String>>>,
     agent_frame_rx: Option<(Receiver<Result<PathBuf, String>>, Option<String>)>,
+    temp_agent_frames: Vec<PathBuf>,
+    pub(super) artwork_worker: super::AudioArtworkWorker,
+}
+
+impl Drop for MediaTools {
+    fn drop(&mut self) {
+        for path in self.temp_agent_frames.drain(..) {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+fn agent_frame_cache_dir() -> PathBuf {
+    std::env::var_os("FOCUSVIEW_AGENT_CACHE")
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("FOCUSVIEW_PROFILE_DIR")
+                .map(|p| PathBuf::from(p).join("agent-previews"))
+        })
+        .or_else(|| {
+            std::env::var_os("LOCALAPPDATA").map(|p| {
+                PathBuf::from(p)
+                    .join("FocusViewRust")
+                    .join("agent-previews")
+            })
+        })
+        .unwrap_or_else(std::env::temp_dir)
+}
+
+fn sweep_stale_video_frames(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let now = std::time::SystemTime::now();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if !name.starts_with("video-frame-") || !name.ends_with(".png") {
+            continue;
+        }
+        if let Ok(meta) = std::fs::symlink_metadata(&path)
+            && meta.is_file()
+            && !focusview_file_identity::is_reparse_or_link(&path, &meta)
+            && meta
+                .modified()
+                .ok()
+                .and_then(|m| now.duration_since(m).ok())
+                .is_some_and(|age| age >= std::time::Duration::from_secs(3600))
+        {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
 }
 
 impl MediaTools {
@@ -210,6 +264,11 @@ impl Viewer {
             match rx.try_recv() {
                 Ok(Ok(saved_path)) => {
                     let (_, auto_prompt) = self.media_tools.agent_frame_rx.take().unwrap();
+                    while self.media_tools.temp_agent_frames.len() >= 4 {
+                        let old = self.media_tools.temp_agent_frames.remove(0);
+                        let _ = std::fs::remove_file(old);
+                    }
+                    self.media_tools.temp_agent_frames.push(saved_path.clone());
                     self.agent.attach_captured_frame(saved_path, auto_prompt);
                     self.show_media_osd("Frame attached to AI", ctx);
                     ctx.request_repaint();
@@ -248,14 +307,9 @@ impl Viewer {
             self.agent.status = "Video engine is not active.".into();
             return;
         };
-        let cache_dir = std::env::var_os("LOCALAPPDATA")
-            .map(|p| {
-                PathBuf::from(p)
-                    .join("FocusViewRust")
-                    .join("agent-previews")
-            })
-            .unwrap_or_else(std::env::temp_dir);
+        let cache_dir = agent_frame_cache_dir();
         let _ = std::fs::create_dir_all(&cache_dir);
+        sweep_stale_video_frames(&cache_dir);
         let stamp = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());

@@ -1026,9 +1026,56 @@ impl MediaEngine {
     }
 
     /// Signals quit, wakes `mpv_wait_event`, and joins the worker thread cleanly.
+    /// On Windows, pumps pending non-queued cross-thread `SendMessage` deliveries
+    /// (`PeekMessageW` with `PM_NOREMOVE` and an unused filter range) while waiting
+    /// so `libmpv`'s w32 VO child-window teardown on the worker thread can never
+    /// deadlock against the UI thread owning `--wid`.
     pub fn shutdown(&mut self) {
         if let Some(worker) = self.worker.take() {
             self.shared.enqueue(MediaCommand::Quit);
+            #[cfg(windows)]
+            {
+                #[repr(C)]
+                struct RawMsg {
+                    hwnd: *mut std::ffi::c_void,
+                    message: u32,
+                    wparam: usize,
+                    lparam: isize,
+                    time: u32,
+                    pt_x: i32,
+                    pt_y: i32,
+                }
+                #[link(name = "user32")]
+                unsafe extern "system" {
+                    fn PeekMessageW(
+                        msg: *mut RawMsg,
+                        hwnd: *mut std::ffi::c_void,
+                        filter_min: u32,
+                        filter_max: u32,
+                        remove_msg: u32,
+                    ) -> i32;
+                }
+                while !worker.is_finished() {
+                    let mut msg = RawMsg {
+                        hwnd: std::ptr::null_mut(),
+                        message: 0,
+                        wparam: 0,
+                        lparam: 0,
+                        time: 0,
+                        pt_x: 0,
+                        pt_y: 0,
+                    };
+                    // SAFETY: `PM_NOREMOVE` (0) with `0xFFFF..=0xFFFF` dispatches pending
+                    // cross-thread `SendMessage`s to this thread's windows without removing
+                    // or reordering any queued input messages.
+                    unsafe {
+                        let _ = PeekMessageW(&mut msg, std::ptr::null_mut(), 0xFFFF, 0xFFFF, 0);
+                    }
+                    if !worker.is_finished() {
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                }
+            }
             let _ = worker.join();
         }
     }
@@ -1125,6 +1172,14 @@ fn run_worker(
     }
 
     // Install thread-safe wakeup pointer BEFORE observing/loading or entering wait loop.
+    // Declared AFTER `mpv` so reverse drop order ALWAYS clears `shared.wakeup` BEFORE
+    // `mpv_terminate_destroy`, even on early return or panic unwind.
+    struct WakeupGuard<'a>(&'a SharedCore);
+    impl Drop for WakeupGuard<'_> {
+        fn drop(&mut self) {
+            clear_wakeup(self.0);
+        }
+    }
     {
         let mut wake = shared
             .wakeup
@@ -1135,6 +1190,7 @@ fn run_worker(
             lib: Arc::clone(&lib),
         });
     }
+    let _wakeup_guard = WakeupGuard(&shared);
 
     let initial_status = initial_status_from(kind, &initial, file_bytes);
 
@@ -1150,8 +1206,11 @@ fn run_worker(
     observe_all_properties(&mpv);
     apply_initial_runtime_properties(&mpv, &state.status);
 
+    if shared.shutdown.load(Ordering::Acquire) {
+        return;
+    }
+
     if let Err(err) = mpv.command(&["loadfile", &file_path, "replace"]) {
-        clear_wakeup(&shared);
         publish_fatal(&shared, &on_repaint, format!("Could not load media: {err}"));
         return;
     }
@@ -1208,8 +1267,8 @@ fn run_worker(
         }
     }
 
-    // Clear wakeup slot BEFORE `mpv` drops (`mpv_terminate_destroy`).
-    clear_wakeup(&shared);
+    // Clear wakeup slot explicitly before `mpv` drops (`_wakeup_guard` also enforces this on unwind).
+    drop(_wakeup_guard);
     drop(mpv);
 }
 
@@ -1239,6 +1298,10 @@ fn configure_mpv(
 ) -> Result<(), String> {
     let _ = mpv.set_option_str(c"config", "no");
     let _ = mpv.set_option_str(c"load-scripts", "no");
+    let _ = mpv.set_option_str(c"access-references", "no");
+    let _ = mpv.set_option_str(c"ytdl", "no");
+    let _ = mpv.set_option_str(c"sub-auto", "no");
+    let _ = mpv.set_option_str(c"load-unsafe-playlists", "no");
     let _ = mpv.set_option_str(c"osc", "no");
     let _ = mpv.set_option_str(c"osd-level", "0");
     let _ = mpv.set_option_str(c"input-default-bindings", "no");

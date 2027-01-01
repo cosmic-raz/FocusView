@@ -59,6 +59,14 @@ impl LibraryPanel {
                 }
             }
         }
-        ctx.request_repaint_after(Duration::from_millis(250));
+        if let Some(delay) = watch.next_due_in() {
+            if self.busy || self.query_at.is_some() || self.stopping {
+                ctx.request_repaint_after(delay.max(Duration::from_millis(120)));
+            } else if delay.is_zero() {
+                ctx.request_repaint();
+            } else {
+                ctx.request_repaint_after(delay);
+            }
+        }
     }
 }

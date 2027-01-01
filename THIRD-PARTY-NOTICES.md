@@ -41,7 +41,8 @@ ImageMagick Studio LLC endorses this project.
 
 | Runtime component | Interface | Upstream licence | Acquisition / location |
 |---|---|---|---|
-| `libmpv-2.dll` (mpv / FFmpeg) | libmpv C client ABI v2 (`crates/focusview-media`) | GPL-2.0-or-later or LGPL-2.1-or-later (build-dependent; GPL-3.0-compatible) | Loaded dynamically on demand via `LoadLibraryExW` from `<app_dir>\libmpv-2.dll` or `%LOCALAPPDATA%\FocusViewRust\components\media\libmpv-2.dll`; not committed to version control |
+| `libmpv-2.dll` (`mpv` `v0.42.0-269-gafd386480` / FFmpeg, Copyright © 2000–2026 mpv/MPlayer/mplayer2 projects) | libmpv C client ABI v2 (`crates/focusview-media`) | GPL-2.0-or-later / GPL-3.0-or-later or LGPL-2.1-or-later (GPL-3.0-compatible; upstream source: `https://github.com/mpv-player/mpv` commit `afd386480`) | Bundled in official Windows installer/portable packages (`<app_dir>\libmpv-2.dll`) and loaded dynamically on demand via `LoadLibraryExW` (or from `%LOCALAPPDATA%\FocusViewRust\components\media\libmpv-2.dll`); binary not committed to git |
+| `vcruntime140.dll`, `vcruntime140_1.dll` | Microsoft Visual C++ Redistributable runtime | Microsoft Visual Studio Redistributable License Terms | Bundled alongside `FocusView.exe` in official Windows packages for clean-install compatibility; not committed to git |
 | ONNX Runtime + pinned AI models | `focusview-onnx` / `focusview-models` | MIT (`onnxruntime`) + per-model licences below | Downloaded on demand by the user; weights are not distributed in this repository |
 
 Note: Legacy WinRT audio-effect (`focusview-audio-effect`) and external QA VLC

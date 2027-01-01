@@ -1,26 +1,30 @@
 //! Copy-only Windows Shell drag from a single Explorer or Filmstrip item.
 #![cfg(windows)]
 
-use std::path::Path;
+use std::{marker::PhantomData, path::Path};
 use windows::{
     Win32::{
         Foundation::HWND,
         System::{
             Com::IDataObject,
             Ole::{DROPEFFECT_COPY, IDropSource, OleInitialize, OleUninitialize},
+            Threading::{GetCurrentProcessId, GetCurrentThreadId},
         },
-        UI::Shell::{BHID_DataObject, IShellItem, SHCreateItemFromParsingName, SHDoDragDrop},
+        UI::{
+            Shell::{BHID_DataObject, IShellItem, SHCreateItemFromParsingName, SHDoDragDrop},
+            WindowsAndMessaging::{GetWindowThreadProcessId, IsWindow},
+        },
     },
     core::PCWSTR,
 };
 
-struct Apartment;
+struct Apartment(PhantomData<*mut ()>);
 
 impl Apartment {
     fn enter() -> windows::core::Result<Self> {
         // SAFETY: balanced on the same UI thread, after the drag data is released.
         unsafe { OleInitialize(None) }?;
-        Ok(Self)
+        Ok(Self(PhantomData))
     }
 }
 
@@ -29,6 +33,15 @@ impl Drop for Apartment {
         // SAFETY: this guard represents one successful OleInitialize call.
         unsafe { OleUninitialize() };
     }
+}
+
+fn owns_ui_window(hwnd: HWND) -> bool {
+    if hwnd.is_invalid() || !unsafe { IsWindow(Some(hwnd)) }.as_bool() {
+        return false;
+    }
+    let mut pid = 0u32;
+    let tid = unsafe { GetWindowThreadProcessId(hwnd, Some(&mut pid)) };
+    tid != 0 && tid == unsafe { GetCurrentThreadId() } && pid == unsafe { GetCurrentProcessId() }
 }
 
 fn data_object(path: &Path) -> Result<IDataObject, String> {
@@ -41,20 +54,17 @@ fn data_object(path: &Path) -> Result<IDataObject, String> {
 }
 
 pub(crate) fn start(owner: usize, path: &Path) -> Result<(), String> {
+    let hwnd = HWND(owner as *mut _);
+    if !owns_ui_window(hwnd) {
+        return Err("Drag owner window is unavailable.".into());
+    }
     let _apartment = Apartment::enter().map_err(|error| error.to_string())?;
     let data = data_object(path)?;
-    // SAFETY: owner is the live winit HWND on this thread. The Shell owns the
+    // SAFETY: `hwnd` is verified live and owned by this UI thread. The Shell owns the
     // modal drag loop and its default drop source. Only Copy is advertised.
-    unsafe {
-        SHDoDragDrop(
-            Some(HWND(owner as *mut _)),
-            &data,
-            None::<&IDropSource>,
-            DROPEFFECT_COPY,
-        )
-    }
-    .map(|_| ())
-    .map_err(|error| error.to_string())
+    unsafe { SHDoDragDrop(Some(hwnd), &data, None::<&IDropSource>, DROPEFFECT_COPY) }
+        .map(|_| ())
+        .map_err(|error| error.to_string())
 }
 
 #[cfg(test)]

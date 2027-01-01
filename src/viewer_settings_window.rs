@@ -576,11 +576,26 @@ fn check_github_latest_release(current: &str) -> UpdateStatus {
                 let Some(tag) = val.get("tag_name").and_then(|v| v.as_str()) else {
                     return UpdateStatus::Failed("GitHub release metadata had no tag name.".into());
                 };
-                let tag_clean = tag.trim().to_owned();
+                let tag_clean: String = tag
+                    .trim()
+                    .chars()
+                    .filter(|c| !c.is_control())
+                    .take(64)
+                    .collect();
+                if tag_clean.is_empty() {
+                    return UpdateStatus::Failed(
+                        "GitHub release metadata had an invalid tag.".into(),
+                    );
+                }
+                let allowed_prefix = format!("{GITHUB_RELEASES_URL}/");
                 let html_url = val
                     .get("html_url")
                     .and_then(|v| v.as_str())
-                    .filter(|u| u.starts_with(GITHUB_RELEASES_URL))
+                    .filter(|u| {
+                        (*u == GITHUB_RELEASES_URL || u.starts_with(&allowed_prefix))
+                            && u.len() <= 512
+                            && !u.chars().any(char::is_control)
+                    })
                     .unwrap_or(GITHUB_RELEASES_URL)
                     .to_owned();
                 if is_newer_semver(current, &tag_clean) {
@@ -598,9 +613,9 @@ fn check_github_latest_release(current: &str) -> UpdateStatus {
             Err(focusview_cloud::Error::Timeout) => {
                 UpdateStatus::Failed("GitHub Releases timed out. Try again in a moment.".into())
             }
-            Err(focusview_cloud::Error::Provider(code)) => UpdateStatus::Failed(format!(
-                "GitHub Releases returned HTTP {code}."
-            )),
+            Err(focusview_cloud::Error::Provider(code)) => {
+                UpdateStatus::Failed(format!("GitHub Releases returned HTTP {code}."))
+            }
             Err(_) => UpdateStatus::Failed(
                 "Could not reach GitHub Releases. Check your internet connection.".into(),
             ),

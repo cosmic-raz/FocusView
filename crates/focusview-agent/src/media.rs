@@ -148,8 +148,14 @@ fn rasterize_annotations(pixels: &mut RgbaImage, annotations: &[Annotation]) {
                         let head = (len * 0.24).clamp(radius * 3.5, w.max(h) * 0.045);
                         let nx = -uy;
                         let ny = ux;
-                        let w1 = (p1.0 - ux * head + nx * head * 0.55, p1.1 - uy * head + ny * head * 0.55);
-                        let w2 = (p1.0 - ux * head - nx * head * 0.55, p1.1 - uy * head - ny * head * 0.55);
+                        let w1 = (
+                            p1.0 - ux * head + nx * head * 0.55,
+                            p1.1 - uy * head + ny * head * 0.55,
+                        );
+                        let w2 = (
+                            p1.0 - ux * head - nx * head * 0.55,
+                            p1.1 - uy * head - ny * head * 0.55,
+                        );
                         draw_segment(pixels, p1, w1, r, color);
                         draw_segment(pixels, p1, w2, r, color);
                     }

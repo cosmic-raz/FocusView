@@ -79,7 +79,7 @@ pub struct WorkspaceState {
     pub tile_size: TileSize,
     pub folder_selected: Vec<PathBuf>,
     pub folder_anchor: Option<usize>,
-    pub last_rename_undo: Option<Vec<(PathBuf, PathBuf)>>,
+    pub last_rename_undo: Option<(PathBuf, Vec<(PathBuf, PathBuf)>)>,
     pub annotate_tool: Option<AnnotateTool>,
     pub annotation_path: Option<PathBuf>,
     pub annotations: Vec<focusview_agent::media::Annotation>,
@@ -128,7 +128,10 @@ impl WorkspaceState {
         if visible.is_empty() || target_idx >= visible.len() {
             return;
         }
-        let anchor = self.folder_anchor.unwrap_or(target_idx).min(visible.len() - 1);
+        let anchor = self
+            .folder_anchor
+            .unwrap_or(target_idx)
+            .min(visible.len() - 1);
         let (lo, hi) = if anchor <= target_idx {
             (anchor, target_idx)
         } else {

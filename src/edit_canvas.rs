@@ -230,6 +230,192 @@ impl EditorScreen {
             Err(error) => self.error = error,
         }
     }
+}
+
+fn drag_crop_bounds(
+    before: [f32; 4],
+    origin: [f32; 2],
+    p: [f32; 2],
+    handle: u8,
+    output_size: [u32; 2],
+    aspect: Option<f32>,
+) -> Option<[f32; 4]> {
+    let dx = p[0] - origin[0];
+    let dy = p[1] - origin[1];
+    let minw = 1.0 / output_size[0].max(1) as f32;
+    let minh = 1.0 / output_size[1].max(1) as f32;
+    if handle == 16 {
+        let dx = dx.clamp(-before[0], 1.0 - before[2]);
+        let dy = dy.clamp(-before[1], 1.0 - before[3]);
+        let c = [
+            before[0] + dx,
+            before[1] + dy,
+            before[2] + dx,
+            before[3] + dy,
+        ];
+        return (c[2] - c[0] >= minw && c[3] - c[1] >= minh).then_some(c);
+    }
+
+    if let Some(aspect) = aspect.filter(|a| a.is_finite() && *a > 0.0) {
+        let ratio = aspect * output_size[1].max(1) as f32 / output_size[0].max(1) as f32;
+        if !ratio.is_finite() || ratio <= 0.0 {
+            return None;
+        }
+        let min_norm_w = minw.max(minh * ratio);
+        let min_norm_h = min_norm_w / ratio;
+        let c = if handle == 0 {
+            let (ax, ay) = (origin[0], origin[1]);
+            let sx = if p[0] >= ax { 1.0 } else { -1.0 };
+            let sy = if p[1] >= ay { 1.0 } else { -1.0 };
+            let max_w = if sx > 0.0 { 1.0 - ax } else { ax };
+            let max_h = if sy > 0.0 { 1.0 - ay } else { ay };
+            let cap_w = max_w.min(max_h * ratio);
+            if cap_w < min_norm_w {
+                return None;
+            }
+            let want_w = (p[0] - ax).abs().max((p[1] - ay).abs() * ratio);
+            let w = want_w.clamp(min_norm_w, cap_w);
+            let h = w / ratio;
+            let (l, r) = if sx > 0.0 { (ax, ax + w) } else { (ax - w, ax) };
+            let (t, b) = if sy > 0.0 { (ay, ay + h) } else { (ay - h, ay) };
+            [l, t, r, b]
+        } else if (handle & 3) != 0 && (handle & 12) != 0 {
+            let (ax, sx, max_w, raw_w) = if handle & 1 != 0 {
+                (
+                    before[2],
+                    -1.0_f32,
+                    before[2],
+                    (before[2] - (before[0] + dx)).max(0.0),
+                )
+            } else {
+                (
+                    before[0],
+                    1.0_f32,
+                    1.0 - before[0],
+                    ((before[2] + dx) - before[0]).max(0.0),
+                )
+            };
+            let (ay, sy, max_h, raw_h) = if handle & 4 != 0 {
+                (
+                    before[3],
+                    -1.0_f32,
+                    before[3],
+                    (before[3] - (before[1] + dy)).max(0.0),
+                )
+            } else {
+                (
+                    before[1],
+                    1.0_f32,
+                    1.0 - before[1],
+                    ((before[3] + dy) - before[1]).max(0.0),
+                )
+            };
+            let cap_w = max_w.min(max_h * ratio);
+            if cap_w < min_norm_w {
+                return None;
+            }
+            let want_w = if (dx.abs() / ratio.max(1e-4)) >= dy.abs() {
+                raw_w
+            } else {
+                raw_h * ratio
+            };
+            let w = want_w.clamp(min_norm_w, cap_w);
+            let h = w / ratio;
+            let (l, r) = if sx > 0.0 { (ax, ax + w) } else { (ax - w, ax) };
+            let (t, b) = if sy > 0.0 { (ay, ay + h) } else { (ay - h, ay) };
+            [l, t, r, b]
+        } else if (handle & 3) != 0 {
+            let cy = (before[1] + before[3]) * 0.5;
+            let (ax, left_handle, max_w, raw_w) = if handle & 1 != 0 {
+                (
+                    before[2],
+                    true,
+                    before[2],
+                    (before[2] - (before[0] + dx)).max(0.0),
+                )
+            } else {
+                (
+                    before[0],
+                    false,
+                    1.0 - before[0],
+                    ((before[2] + dx) - before[0]).max(0.0),
+                )
+            };
+            let cap_w = max_w.min(ratio);
+            if cap_w < min_norm_w {
+                return None;
+            }
+            let w = raw_w.clamp(min_norm_w, cap_w);
+            let h = (w / ratio).min(1.0);
+            let t = (cy - h * 0.5).clamp(0.0, (1.0 - h).max(0.0));
+            let b = (t + h).min(1.0);
+            let (l, r) = if left_handle {
+                (ax - w, ax)
+            } else {
+                (ax, ax + w)
+            };
+            [l, t, r, b]
+        } else {
+            let cx = (before[0] + before[2]) * 0.5;
+            let (ay, top_handle, max_h, raw_h) = if handle & 4 != 0 {
+                (
+                    before[3],
+                    true,
+                    before[3],
+                    (before[3] - (before[1] + dy)).max(0.0),
+                )
+            } else {
+                (
+                    before[1],
+                    false,
+                    1.0 - before[1],
+                    ((before[3] + dy) - before[1]).max(0.0),
+                )
+            };
+            let cap_h = max_h.min(1.0 / ratio);
+            if cap_h < min_norm_h {
+                return None;
+            }
+            let h = raw_h.clamp(min_norm_h, cap_h);
+            let w = (h * ratio).min(1.0);
+            let l = (cx - w * 0.5).clamp(0.0, (1.0 - w).max(0.0));
+            let r = (l + w).min(1.0);
+            let (t, b) = if top_handle {
+                (ay - h, ay)
+            } else {
+                (ay, ay + h)
+            };
+            [l, t, r, b]
+        };
+        return (c[2] - c[0] >= minw && c[3] - c[1] >= minh).then_some(c);
+    }
+
+    let mut c = before;
+    if handle == 0 {
+        c = [
+            origin[0].min(p[0]),
+            origin[1].min(p[1]),
+            origin[0].max(p[0]),
+            origin[1].max(p[1]),
+        ];
+    } else {
+        if handle & 1 != 0 {
+            c[0] = (c[0] + dx).clamp(0.0, (c[2] - minw).max(0.0));
+        }
+        if handle & 2 != 0 {
+            c[2] = (c[2] + dx).clamp((c[0] + minw).min(1.0), 1.0);
+        }
+        if handle & 4 != 0 {
+            c[1] = (c[1] + dy).clamp(0.0, (c[3] - minh).max(0.0));
+        }
+        if handle & 8 != 0 {
+            c[3] = (c[3] + dy).clamp((c[1] + minh).min(1.0), 1.0);
+        }
+    }
+    (c[2] - c[0] >= minw && c[3] - c[1] >= minh).then_some(c)
+}
+
+impl EditorScreen {
     fn crop_interaction(&mut self, response: &egui::Response, rect: Rect) {
         let normalized = |p: Pos2| {
             [
@@ -270,46 +456,14 @@ impl EditorScreen {
             && let (Some(drag), Some(point)) = (self.crop_drag, response.interact_pointer_pos())
         {
             let p = normalized(point);
-            let dx = p[0] - drag.origin[0];
-            let dy = p[1] - drag.origin[1];
-            let mut c = drag.before;
-            let minw = 1.0 / self.output_size[0].max(1) as f32;
-            let minh = 1.0 / self.output_size[1].max(1) as f32;
-            if drag.handle == 0 {
-                c = [
-                    drag.origin[0].min(p[0]),
-                    drag.origin[1].min(p[1]),
-                    drag.origin[0].max(p[0]),
-                    drag.origin[1].max(p[1]),
-                ];
-            } else if drag.handle == 16 {
-                let dx = dx.clamp(-c[0], 1.0 - c[2]);
-                let dy = dy.clamp(-c[1], 1.0 - c[3]);
-                c = [c[0] + dx, c[1] + dy, c[2] + dx, c[3] + dy];
-            } else {
-                if drag.handle & 1 != 0 {
-                    c[0] = (c[0] + dx).clamp(0.0, (c[2] - minw).max(0.0));
-                }
-                if drag.handle & 2 != 0 {
-                    c[2] = (c[2] + dx).clamp((c[0] + minw).min(1.0), 1.0);
-                }
-                if drag.handle & 4 != 0 {
-                    c[1] = (c[1] + dy).clamp(0.0, (c[3] - minh).max(0.0));
-                }
-                if drag.handle & 8 != 0 {
-                    c[3] = (c[3] + dy).clamp((c[1] + minh).min(1.0), 1.0);
-                }
-            }
-            let aspect = self.crop_ratio();
-            if drag.handle != 16
-                && let Some(aspect) = aspect
-            {
-                let ratio = aspect * self.output_size[1] as f32 / self.output_size[0] as f32;
-                let width = (c[2] - c[0]).min((1.0 - c[1]) * ratio).max(minw);
-                c[2] = (c[0] + width).min(1.0);
-                c[3] = (c[1] + width / ratio).min(1.0);
-            }
-            if c[2] - c[0] >= minw && c[3] - c[1] >= minh {
+            if let Some(c) = drag_crop_bounds(
+                drag.before,
+                drag.origin,
+                p,
+                drag.handle,
+                self.output_size,
+                self.crop_ratio(),
+            ) {
                 self.crop = c;
                 self.crop_enabled = c != [0., 0., 1., 1.];
             }
@@ -1304,5 +1458,64 @@ mod tests {
             egui::CursorIcon::None,
             "Pointer outside drawable image rect must not hide OS cursor"
         );
+    }
+
+    #[test]
+    fn aspect_locked_crop_handles_anchor_opposite_edges_and_preserve_exact_ratio_at_bounds() {
+        let size = [1600, 1200];
+        let aspect = 16.0_f32 / 9.0; // pixel ratio 16:9 -> normalized ratio = (16/9)*(1200/1600) = 4/3
+        let norm_ratio = aspect * size[1] as f32 / size[0] as f32;
+        let before = [0.2, 0.25, 0.6, 0.55]; // width=0.4, height=0.3 -> 0.4/0.3 = 4/3
+
+        let assert_ratio = |c: [f32; 4], label: &str| {
+            assert!(
+                c[0] >= -1e-6 && c[1] >= -1e-6 && c[2] <= 1.0 + 1e-6 && c[3] <= 1.0 + 1e-6,
+                "{label}: out of [0,1] bounds: {c:?}"
+            );
+            let actual = (c[2] - c[0]) / (c[3] - c[1]);
+            assert!(
+                (actual - norm_ratio).abs() < 1e-4,
+                "{label}: aspect drifted: actual={actual} expected={norm_ratio} bounds={c:?}"
+            );
+        };
+
+        // 1. Top-left corner (1 | 4 = 5) dragged up-left past 0.0: bottom-right (0.6, 0.55) stays anchored!
+        let tl =
+            drag_crop_bounds(before, [0.2, 0.25], [0.0, 0.0], 1 | 4, size, Some(aspect)).unwrap();
+        assert_ratio(tl, "top-left corner");
+        assert!((tl[2] - 0.6).abs() < 1e-5 && (tl[3] - 0.55).abs() < 1e-5);
+
+        // 2. Bottom-right corner (2 | 8 = 10) dragged past bottom-right boundary: top-left (0.2, 0.25) stays anchored!
+        let br =
+            drag_crop_bounds(before, [0.6, 0.55], [1.0, 1.0], 2 | 8, size, Some(aspect)).unwrap();
+        assert_ratio(br, "bottom-right corner");
+        assert!((br[0] - 0.2).abs() < 1e-5 && (br[1] - 0.25).abs() < 1e-5);
+
+        // 3. Pure top edge (4) and pure bottom edge (8) resize smoothly while anchoring opposite vertical edge!
+        let top =
+            drag_crop_bounds(before, [0.4, 0.25], [0.4, 0.15], 4, size, Some(aspect)).unwrap();
+        assert_ratio(top, "top edge");
+        assert!((top[3] - 0.55).abs() < 1e-5 && top[1] < 0.24);
+
+        let bot =
+            drag_crop_bounds(before, [0.4, 0.55], [0.4, 0.70], 8, size, Some(aspect)).unwrap();
+        assert_ratio(bot, "bottom edge");
+        assert!((bot[1] - 0.25).abs() < 1e-5 && bot[3] > 0.69);
+
+        // 4. Pure left edge (1) and pure right edge (2) anchor opposite horizontal edge!
+        let left = drag_crop_bounds(before, [0.2, 0.4], [0.1, 0.4], 1, size, Some(aspect)).unwrap();
+        assert_ratio(left, "left edge");
+        assert!((left[2] - 0.6).abs() < 1e-5 && left[0] < 0.11);
+
+        let right =
+            drag_crop_bounds(before, [0.6, 0.4], [0.8, 0.4], 2, size, Some(aspect)).unwrap();
+        assert_ratio(right, "right edge");
+        assert!((right[0] - 0.2).abs() < 1e-5 && right[2] > 0.79);
+
+        // 5. New box (handle 0) drawn upward-left from (0.7, 0.7) toward (0.1, 0.1) anchors (0.7, 0.7)!
+        let drawn =
+            drag_crop_bounds(before, [0.7, 0.7], [0.1, 0.1], 0, size, Some(aspect)).unwrap();
+        assert_ratio(drawn, "new drawn box");
+        assert!((drawn[2] - 0.7).abs() < 1e-5 && (drawn[3] - 0.7).abs() < 1e-5);
     }
 }

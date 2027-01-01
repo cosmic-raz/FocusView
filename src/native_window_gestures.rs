@@ -4,6 +4,7 @@
 use std::{
     cell::RefCell,
     marker::PhantomData,
+    panic::{AssertUnwindSafe, catch_unwind},
     rc::Rc,
     sync::atomic::{AtomicBool, Ordering},
 };
@@ -12,9 +13,10 @@ use windows::Win32::{
     Graphics::Gdi::ScreenToClient,
     System::Threading::{GetCurrentProcessId, GetCurrentThreadId},
     UI::WindowsAndMessaging::{
-        GetWindowThreadProcessId, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT, HTCAPTION, HTLEFT,
-        HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, WM_CHAR, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS,
-        WM_NCDESTROY, WM_NCHITTEST,
+        GWL_STYLE, GetWindowLongPtrW, GetWindowThreadProcessId, HTBOTTOM, HTBOTTOMLEFT,
+        HTBOTTOMRIGHT, HTCAPTION, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, WM_CHAR,
+        WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCHITTEST, WS_CAPTION,
+        WS_CHILD,
     },
 };
 
@@ -120,15 +122,45 @@ unsafe extern "system" fn procedure(
     id: usize,
     data: usize,
 ) -> LRESULT {
+    catch_unwind(AssertUnwindSafe(|| unsafe {
+        procedure_inner(hwnd, message, wparam, lparam, id, data)
+    }))
+    .unwrap_or(LRESULT(0))
+}
+
+unsafe fn procedure_inner(
+    hwnd: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    id: usize,
+    data: usize,
+) -> LRESULT {
     if message == WM_NCHITTEST && data != 0 {
+        let state_ptr = data as *const State;
         let mut point = screen_point(lparam);
-        if unsafe { ScreenToClient(hwnd, &mut point) }.as_bool() {
+        if state_ptr.is_aligned() && unsafe { ScreenToClient(hwnd, &mut point) }.as_bool() {
             // SAFETY: the UI-thread owner retains this stable Box until removing
-            // our subclass. No borrow survives a call into the original procedure.
-            let hit = unsafe { &*(data as *const State) }.0.borrow().hit(point);
+            // our subclass. `try_borrow()` avoids any RefCell panic if re-entered.
+            let hit = unsafe { &*state_ptr }
+                .0
+                .try_borrow()
+                .ok()
+                .and_then(|regions| regions.hit(point));
             if let Some(hit) = hit {
                 return LRESULT(hit.hit() as isize);
             }
+        }
+    } else if message == WM_NCCALCSIZE {
+        // winit keeps WS_CAPTION on undecorated top-level windows and clears
+        // WS_OVERLAPPEDWINDOW (removing WS_CAPTION) exclusively while fullscreen.
+        // Returning 0 directly makes the client area fill 100% of the fullscreen
+        // monitor rect instead of letting winit's WM_NCCALCSIZE clamp a previously
+        // maximized window to monitorInfo.rcWork (which left an unpainted Win32
+        // non-client frame over the taskbar region) or shift by 1 px for shadow.
+        let style = unsafe { GetWindowLongPtrW(hwnd, GWL_STYLE) } as u32;
+        if (style & (WS_CAPTION.0 | WS_CHILD.0)) == 0 {
+            return LRESULT(0);
         }
     } else if message == WM_KEYDOWN && wparam.0 == 0x20 {
         let is_repeat = (lparam.0 & (1 << 30)) != 0;
@@ -250,5 +282,143 @@ mod tests {
         assert!(Window::new(1).is_none());
         let desktop = unsafe { windows::Win32::UI::WindowsAndMessaging::GetDesktopWindow() };
         assert!(Window::new(desktop.0 as usize).is_none());
+    }
+
+    #[test]
+    fn fullscreen_nccalcsize_preserves_full_monitor_rect_while_maximized_and_restores_work_area_on_exit()
+     {
+        use windows::{
+            Win32::{
+                Foundation::{HINSTANCE, RECT},
+                System::LibraryLoader::GetModuleHandleW,
+                UI::WindowsAndMessaging::{
+                    CreateWindowExW, DefWindowProcW, DestroyWindow, NCCALCSIZE_PARAMS,
+                    RegisterClassW, SendMessageW, SetWindowLongPtrW, WNDCLASSW, WS_BORDER,
+                    WS_CLIPSIBLINGS, WS_EX_WINDOWEDGE, WS_MAXIMIZE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX,
+                    WS_OVERLAPPEDWINDOW, WS_SIZEBOX, WS_SYSMENU,
+                },
+            },
+            core::PCWSTR,
+        };
+
+        // Emulates winit's undecorated WM_NCCALCSIZE handler when SW_MAXIMIZE is active:
+        // clamps rgrc[0] to monitorInfo.rcWork (excluding the 48 px taskbar).
+        unsafe extern "system" fn mock_winit_wndproc(
+            hwnd: HWND,
+            msg: u32,
+            wparam: WPARAM,
+            lparam: LPARAM,
+        ) -> LRESULT {
+            if msg == WM_NCCALCSIZE && wparam.0 != 0 {
+                let params = unsafe { &mut *(lparam.0 as *mut NCCALCSIZE_PARAMS) };
+                params.rgrc[0] = RECT {
+                    left: 0,
+                    top: 0,
+                    right: 1920,
+                    bottom: 1032,
+                };
+                return LRESULT(0);
+            }
+            unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
+        }
+
+        let class_name: Vec<u16> = "FocusViewFullscreenNccalcsizeTest\0"
+            .encode_utf16()
+            .collect();
+        let hinstance = HINSTANCE(unsafe { GetModuleHandleW(None) }.unwrap().0);
+        let wc = WNDCLASSW {
+            lpfnWndProc: Some(mock_winit_wndproc),
+            hInstance: hinstance,
+            lpszClassName: PCWSTR(class_name.as_ptr()),
+            ..Default::default()
+        };
+        unsafe {
+            let _ = RegisterClassW(&wc);
+        }
+
+        let maximized_windowed_style = WS_CAPTION
+            | WS_BORDER
+            | WS_CLIPSIBLINGS
+            | WS_SYSMENU
+            | WS_SIZEBOX
+            | WS_MAXIMIZEBOX
+            | WS_MINIMIZEBOX
+            | WS_MAXIMIZE;
+        let hwnd = unsafe {
+            CreateWindowExW(
+                WS_EX_WINDOWEDGE,
+                PCWSTR(class_name.as_ptr()),
+                PCWSTR::null(),
+                maximized_windowed_style,
+                0,
+                0,
+                1920,
+                1032,
+                None,
+                None,
+                Some(hinstance),
+                None,
+            )
+        }
+        .expect("create test HWND");
+
+        struct DestroyOnDrop(HWND);
+        impl Drop for DestroyOnDrop {
+            fn drop(&mut self) {
+                unsafe {
+                    let _ = DestroyWindow(self.0);
+                }
+            }
+        }
+        let _cleanup = DestroyOnDrop(hwnd);
+        let _subclass = Window::new(hwnd.0 as usize).expect("attach subclass");
+
+        let full_monitor = RECT {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1080,
+        };
+        let work_area = RECT {
+            left: 0,
+            top: 0,
+            right: 1920,
+            bottom: 1032,
+        };
+
+        let calc_client = |proposed: RECT| -> RECT {
+            let mut params = NCCALCSIZE_PARAMS {
+                rgrc: [proposed, RECT::default(), RECT::default()],
+                lppos: std::ptr::null_mut(),
+            };
+            let res = unsafe {
+                SendMessageW(
+                    hwnd,
+                    WM_NCCALCSIZE,
+                    Some(WPARAM(1)),
+                    Some(LPARAM((&mut params as *mut NCCALCSIZE_PARAMS) as isize)),
+                )
+            };
+            assert_eq!(res, LRESULT(0));
+            params.rgrc[0]
+        };
+
+        // 1. Maximized windowed (WS_CAPTION retained by winit): delegates to winit -> rcWork.
+        assert_eq!(calc_client(full_monitor), work_area);
+
+        // 2. Enter fullscreen from maximized (winit strips WS_OVERLAPPEDWINDOW, leaving WS_MAXIMIZE):
+        // subclass short-circuits WM_NCCALCSIZE -> full 1920x1080 monitor client area, zero non-client bar.
+        let fullscreen_from_maximized = maximized_windowed_style & !WS_OVERLAPPEDWINDOW;
+        unsafe {
+            SetWindowLongPtrW(hwnd, GWL_STYLE, fullscreen_from_maximized.0 as isize);
+        }
+        assert_eq!(calc_client(full_monitor), full_monitor);
+
+        // 3. Exit fullscreen back to maximized (winit restores WS_OVERLAPPEDWINDOW):
+        // delegates back to winit -> rcWork cleanly restored.
+        unsafe {
+            SetWindowLongPtrW(hwnd, GWL_STYLE, maximized_windowed_style.0 as isize);
+        }
+        assert_eq!(calc_client(full_monitor), work_area);
     }
 }

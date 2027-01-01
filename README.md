@@ -40,10 +40,10 @@
 
 Download the latest release from **[GitHub Releases](https://github.com/cosmic-raz/FocusView/releases/latest)**:
 
-- **Windows Installer (`FocusView-1.0.2-Setup.exe`) — *Recommended***
-  - Installs cleanly for your user account (no administrator prompt required), adds Start Menu & optional Desktop shortcuts, appears in **Windows Settings → Apps → Installed apps** with 1-click uninstall, and registers FocusView in **Windows Default Apps** & **Open with** so you can set it as your default image viewer.
-- **Portable Archive (`FocusView-1.0.2-win64-portable.zip`)**
-  - Extract anywhere and run `FocusView.exe` with zero installation.
+- **Windows Installer (`FocusView-1.0.3-Setup.exe`) — *Recommended***
+  - Installs cleanly for your user account (no administrator prompt required), bundles `libmpv-2.dll`, `focusview_filmstrip_component.dll`, and the MSVC C++ runtime DLLs so all image, video, and audio formats work out of the box, adds Start Menu & optional Desktop shortcuts, appears in **Windows Settings → Apps → Installed apps** with 1-click uninstall, and registers FocusView in **Windows Default Apps** & **Open with**.
+- **Portable Archive (`FocusView-1.0.3-win64-portable.zip`)**
+  - Extract anywhere and run `FocusView.exe` directly with zero installation (includes all runtime and media DLLs out of the box).
 
 ---
 
@@ -81,10 +81,12 @@ cargo build --release --locked
 
 ---
 
-## Optional Media Playback (`libmpv-2.dll`)
+## Media Playback (`libmpv-2.dll`)
 
-Still-image viewing works out of the box with zero external DLLs. To enable hardware-accelerated video and audio playback:
-1. Open **Settings → Components → Media Playback** in FocusView, or
+Official Windows release installers (`FocusView-1.0.3-Setup.exe`) and portable archives (`FocusView-1.0.3-win64-portable.zip`) bundle `libmpv-2.dll` (`mpv` C client ABI v2) alongside `FocusView.exe` so hardware-accelerated video and audio playback works right out of the box (loaded dynamically on demand so still-image startup stays instant).
+
+When building from source without a bundled DLL:
+1. Open **Settings → Components → Media Playback → Locate DLL…** in FocusView, or
 2. Place an official Windows x64 `libmpv-2.dll` (API v2) either next to `FocusView.exe` or at `%LOCALAPPDATA%\FocusViewRust\components\media\libmpv-2.dll`.
 
 ---

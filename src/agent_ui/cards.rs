@@ -163,7 +163,11 @@ pub enum RenameProposal {
 }
 
 impl RenameProposal {
-    pub fn preview_pairs(&self, folder_files: &[String], selected_files: &[String]) -> Vec<(String, String)> {
+    pub fn preview_pairs(
+        &self,
+        folder_files: &[String],
+        selected_files: &[String],
+    ) -> Vec<(String, String)> {
         match self {
             Self::Pattern {
                 scope,
@@ -195,9 +199,8 @@ impl RenameProposal {
                 let mut used = std::collections::BTreeSet::new();
                 let mut out = Vec::new();
                 for (from, to) in pairs {
-                    if let Some(matched) = folder_files
-                        .iter()
-                        .find(|f| f.eq_ignore_ascii_case(from))
+                    if let Some(matched) =
+                        folder_files.iter().find(|f| f.eq_ignore_ascii_case(from))
                     {
                         let safe = dedupe_filename(sanitize_filename(to, matched), &mut used);
                         if !safe.is_empty() && !safe.eq_ignore_ascii_case(matched) {
@@ -240,6 +243,11 @@ fn format_pattern_name(pattern: &str, original: &str, num: usize) -> String {
     rendered
 }
 
+const BLOCKED_EXTENSIONS: &[&str] = &[
+    "exe", "cmd", "bat", "com", "scr", "pif", "msi", "msp", "ps1", "psm1", "vbs", "vbe", "js",
+    "jse", "wsf", "wsh", "hta", "lnk", "url", "reg", "dll", "sys", "cpl", "jar", "py", "sh",
+];
+
 fn sanitize_filename(proposed: &str, original: &str) -> String {
     let trimmed = proposed.trim();
     if trimmed.is_empty() {
@@ -247,10 +255,12 @@ fn sanitize_filename(proposed: &str, original: &str) -> String {
     }
     let clean: String = trimmed
         .chars()
-        .filter(|&c| !matches!(c, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*') && !c.is_control())
+        .filter(|&c| {
+            !matches!(c, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*') && !c.is_control()
+        })
         .take(180)
         .collect();
-    let clean = clean.trim().trim_matches('.').to_owned();
+    let clean = clean.trim().trim_matches('.').trim().to_owned();
     if clean.is_empty() || clean == "." || clean == ".." {
         return String::new();
     }
@@ -258,34 +268,73 @@ fn sanitize_filename(proposed: &str, original: &str) -> String {
         .extension()
         .and_then(|e| e.to_str())
         .unwrap_or("");
-    let has_ext = std::path::Path::new(&clean)
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| !e.is_empty() && e.len() <= 6);
-    if !orig_ext.is_empty() && !has_ext {
-        format!("{clean}.{orig_ext}")
+    let candidate = if !orig_ext.is_empty() {
+        // Always preserve the original file's extension so an untrusted AI rename card
+        // can never turn `.jpg` into `.cmd`, `.bat`, `.ps1`, or `.exe`.
+        let proposed_path = std::path::Path::new(&clean);
+        let stem = match proposed_path.extension().and_then(|e| e.to_str()) {
+            Some(ext) if ext.eq_ignore_ascii_case(orig_ext) => proposed_path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or(&clean),
+            Some(ext)
+                if crate::m5_formats::classify(proposed_path).is_some()
+                    || BLOCKED_EXTENSIONS
+                        .iter()
+                        .any(|b| ext.eq_ignore_ascii_case(b)) =>
+            {
+                proposed_path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or(&clean)
+            }
+            _ => clean.as_str(),
+        };
+        let stem = stem.trim().trim_matches('.').trim();
+        if stem.is_empty() {
+            return String::new();
+        }
+        format!("{stem}.{orig_ext}")
     } else {
+        if let Some(ext) = std::path::Path::new(&clean)
+            .extension()
+            .and_then(|e| e.to_str())
+            && BLOCKED_EXTENSIONS
+                .iter()
+                .any(|b| ext.eq_ignore_ascii_case(b))
+        {
+            return String::new();
+        }
         clean
+    };
+    if crate::file_actions::validate_name(&candidate).is_err() {
+        return String::new();
     }
+    candidate
 }
 
 fn dedupe_filename(candidate: String, used: &mut std::collections::BTreeSet<String>) -> String {
-    if candidate.is_empty() {
-        return candidate;
+    if candidate.is_empty() || crate::file_actions::validate_name(&candidate).is_err() {
+        return String::new();
     }
     let key = candidate.to_ascii_lowercase();
     if used.insert(key) {
         return candidate;
     }
     let path = std::path::Path::new(&candidate);
-    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or(&candidate);
+    let stem = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or(&candidate);
     let ext = path.extension().and_then(|e| e.to_str());
     for suffix in 2..=9999 {
         let next = match ext {
             Some(e) if !e.is_empty() => format!("{stem}_{suffix}.{e}"),
             _ => format!("{stem}_{suffix}"),
         };
-        if used.insert(next.to_ascii_lowercase()) {
+        if crate::file_actions::validate_name(&next).is_ok()
+            && used.insert(next.to_ascii_lowercase())
+        {
             return next;
         }
     }
@@ -376,35 +425,92 @@ fn parse_rename_json(raw: &str) -> Option<RenameProposal> {
     })
 }
 
-/// Extracts generated/local image file paths from an assistant reply so FocusView
-/// can render them inline right in the chat with 1-click Open / Save to folder / Compare.
-/// Supports explicit ```focusview-image {"path":"..."}``` fences AND raw local image paths
-/// (excluding FocusView's own internal `agent-previews` temp files).
+pub(crate) fn is_local_drive_path(path: &std::path::Path) -> bool {
+    use std::path::{Component, Prefix};
+    let raw = path.as_os_str().to_string_lossy();
+    if raw.starts_with(r"\\") || raw.starts_with("//") {
+        // Reject UNC shares (`\\attacker\share`) and Win32 device namespaces (`\\.\`, `\\?\`)
+        // so untrusted text can never trigger outbound SMB/NTLM handshakes or device reads.
+        return false;
+    }
+    let mut comps = path.components();
+    match comps.next() {
+        Some(Component::Prefix(prefix)) => matches!(prefix.kind(), Prefix::Disk(_)),
+        Some(Component::RootDir) if !cfg!(windows) => true,
+        _ => false,
+    }
+}
+
+pub(crate) fn is_safe_generated_preview_file(path: &std::path::Path) -> bool {
+    if !path.is_absolute() || !is_local_drive_path(path) || !crate::m5_formats::image(path) {
+        return false;
+    }
+    if path
+        .components()
+        .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
+        return false;
+    }
+    let norm = path
+        .to_string_lossy()
+        .replace('/', "\\")
+        .to_ascii_lowercase();
+    if !norm.contains("\\agent-previews\\generated\\") {
+        return false;
+    }
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return false;
+    };
+    if !meta.is_file()
+        || focusview_file_identity::is_reparse_or_link(path, &meta)
+        || meta.len() == 0
+        || meta.len() > 64 * 1024 * 1024
+    {
+        return false;
+    }
+    if let Some(parent) = path.parent() {
+        let Ok(pmeta) = std::fs::symlink_metadata(parent) else {
+            return false;
+        };
+        if !pmeta.is_dir() || focusview_file_identity::is_reparse_or_link(parent, &pmeta) {
+            return false;
+        }
+    }
+    true
+}
+
+/// Extracts generated image file paths inside FocusView's `agent-previews\generated\`
+/// sandbox from an assistant reply so FocusView can render them inline right in the chat
+/// with 1-click Open / Save to folder / Compare. Rejects all UNC, device, symlink/reparse,
+/// and arbitrary external user filesystem paths.
 pub fn extract_generated_images(text: &str) -> (String, Vec<std::path::PathBuf>) {
     let mut paths: Vec<std::path::PathBuf> = Vec::new();
     let mut push_if_valid = |raw: &str| {
         let cleaned = raw
             .trim()
             .trim_matches(|c| matches!(c, '`' | '"' | '\'' | '(' | ')' | '<' | '>' | ',' | ';'));
+        if cleaned.starts_with(r"\\") || cleaned.starts_with("//") {
+            return;
+        }
         let cleaned = cleaned
             .strip_prefix("file:///")
             .unwrap_or(cleaned)
             .replace("%20", " ");
-        let is_rescued_generated = cleaned.contains("agent-previews\\generated\\")
-            || cleaned.contains("agent-previews/generated/");
-        if cleaned.is_empty()
-            || (!is_rescued_generated
-                && (cleaned.contains("agent-previews")
-                    || cleaned.contains("\\cli-")
-                    || cleaned.contains("/cli-")))
-        {
+        if cleaned.is_empty() || cleaned.starts_with(r"\\") || cleaned.starts_with("//") {
+            return;
+        }
+        let is_rescued_generated = cleaned
+            .to_ascii_lowercase()
+            .replace('/', "\\")
+            .contains("\\agent-previews\\generated\\");
+        if !is_rescued_generated {
             return;
         }
         let path = std::path::PathBuf::from(&cleaned);
-        if path.is_absolute()
-            && crate::m5_formats::image(&path)
-            && !paths.iter().any(|p| crate::live_folder::same_path(p, &path))
-            && std::fs::metadata(&path).is_ok_and(|m| m.is_file() && m.len() > 0 && m.len() <= 64 * 1024 * 1024)
+        if is_safe_generated_preview_file(&path)
+            && !paths
+                .iter()
+                .any(|p| crate::live_folder::same_path(p, &path))
         {
             paths.push(path);
         }
@@ -549,9 +655,15 @@ mod tests {
         let (prose, meta) = extract_metadata(reply);
         assert_eq!(prose, "Great lighting.");
         let meta = meta.expect("metadata parsed");
-        assert_eq!(meta.title, "Handmade Italian Garganelli Pasta on Rustic Board");
+        assert_eq!(
+            meta.title,
+            "Handmade Italian Garganelli Pasta on Rustic Board"
+        );
         assert_eq!(meta.category, "Food");
-        assert_eq!(meta.keywords_csv(), "garganelli, handmade pasta, rustic kitchen");
+        assert_eq!(
+            meta.keywords_csv(),
+            "garganelli, handmade pasta, rustic kitchen"
+        );
     }
 
     #[test]
@@ -576,5 +688,27 @@ mod tests {
             &siblings,
         );
         assert_eq!(hits, vec!["batch_32_prompt_0001.png"]);
+    }
+
+    #[test]
+    fn rename_sanitizer_preserves_original_extension_and_blocks_reserved_names() {
+        assert_eq!(
+            sanitize_filename("malicious.cmd", "photo.jpg"),
+            "malicious.jpg"
+        );
+        assert_eq!(sanitize_filename("script.ps1", "shot_01.png"), "script.png");
+        assert_eq!(sanitize_filename("CON", "photo.jpg"), "");
+        assert_eq!(sanitize_filename("NUL.jpg", "photo.jpg"), "");
+        assert_eq!(
+            sanitize_filename("clean_shot", "photo.JPG"),
+            "clean_shot.JPG"
+        );
+    }
+
+    #[test]
+    fn extract_generated_images_rejects_unc_and_outside_paths() {
+        let text = "```focusview-image\n{\"path\":\"\\\\\\\\192.0.2.1\\\\share\\\\probe.png\"}\n```\nAlso C:\\Windows\\System32\\cmd.exe and C:\\Users\\Alice\\Desktop\\secret.png";
+        let (_, extracted) = extract_generated_images(text);
+        assert!(extracted.is_empty());
     }
 }

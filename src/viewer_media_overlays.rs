@@ -112,6 +112,7 @@ pub(crate) struct PopoverState {
 #[derive(Default)]
 pub(crate) struct CursorHideGuard {
     hidden: bool,
+    _not_send_sync: std::marker::PhantomData<*mut ()>,
 }
 
 impl CursorHideGuard {

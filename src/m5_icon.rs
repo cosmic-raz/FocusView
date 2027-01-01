@@ -57,8 +57,14 @@ fn decode_bytes(bytes: &[u8]) -> Result<image::DynamicImage, String> {
         }
         image::DynamicImage::from_decoder(decoder).map_err(|e| e.to_string())
     } else {
-        image::load_from_memory_with_format(bytes, image::ImageFormat::Ico)
-            .map_err(|e| e.to_string())
+        let mut reader =
+            image::ImageReader::with_format(std::io::Cursor::new(bytes), image::ImageFormat::Ico);
+        let mut limits = image::Limits::default();
+        limits.max_image_width = Some(256);
+        limits.max_image_height = Some(256);
+        limits.max_alloc = Some(16 * 1024 * 1024);
+        reader.limits(limits);
+        reader.decode().map_err(|e| e.to_string())
     }
 }
 

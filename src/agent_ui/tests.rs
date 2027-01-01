@@ -1043,6 +1043,7 @@ fn rendered_markdown_strips_leaked_temp_links_and_keeps_metadata_card() {
         content: "Warm light in [image-1.jpg](file:///C:/Users/Example/AppData/Local/FocusViewRust/agent-previews/cli-1/image-1.jpg) with *garganelli* ridges.\n\n```focusview-metadata\n{\"title\":\"Handmade Garganelli Pasta\",\"category\":\"Food\",\"keywords\":[\"garganelli\",\"pasta\",\"flour\"]}\n```".into(),
         model: Some("gemini-4-neon-high".into()),
         attachments: vec![],
+        attachment_paths: vec![],
     });
     let text = rendered_text(&mut panel);
     assert!(text.contains("batch_32_prompt_0003.png"), "{text}");

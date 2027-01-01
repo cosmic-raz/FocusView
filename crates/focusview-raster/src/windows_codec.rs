@@ -42,13 +42,17 @@ fn wait<T: RuntimeType>(operation: IAsyncOperation<T>, cancel: &AtomicBool) -> R
     check(cancel)?;
     result.map_err(|e| e.to_string())
 }
-fn open_decoder(
-    path: &Path,
-    cancel: &AtomicBool,
-    kind: &str,
-) -> Result<(Apartment, Stream, BitmapDecoder)> {
+// Field declaration order guarantees `decoder` and `_stream` release their WinRT
+// COM interfaces BEFORE `_apartment` calls `RoUninitialize()`.
+struct OpenedDecoder {
+    decoder: BitmapDecoder,
+    _stream: Stream,
+    _apartment: Apartment,
+}
+
+fn open_decoder(path: &Path, cancel: &AtomicBool, kind: &str) -> Result<OpenedDecoder> {
     check(cancel)?;
-    let _apartment = Apartment::enter()?;
+    let apartment = Apartment::enter()?;
     use std::os::windows::ffi::OsStrExt;
     let mut wide: Vec<_> = path.as_os_str().encode_wide().collect();
     if wide.contains(&0) || wide.len() >= 32767 {
@@ -65,10 +69,15 @@ fn open_decoder(
         cancel,
     )
     .map_err(|e| format!("Installed Windows {kind} codec could not decode this source: {e}"))?;
-    Ok((_apartment, stream, decoder))
+    Ok(OpenedDecoder {
+        decoder,
+        _stream: stream,
+        _apartment: apartment,
+    })
 }
 pub(super) fn decode(path: &Path, cancel: &AtomicBool, kind: &str) -> Result<Raster> {
-    let (_apartment, _stream, decoder) = open_decoder(path, cancel, kind)?;
+    let opened = open_decoder(path, cancel, kind)?;
+    let decoder = &opened.decoder;
     let (width, height) = (
         decoder.PixelWidth().map_err(|e| e.to_string())?,
         decoder.PixelHeight().map_err(|e| e.to_string())?,
@@ -119,7 +128,8 @@ pub(super) fn decode(path: &Path, cancel: &AtomicBool, kind: &str) -> Result<Ras
 /// This is a read-only integrity comparison, not a viewer rendering contract.
 pub(super) fn integrity_pixels(path: &Path, cancel: &AtomicBool) -> Result<([u32; 2], [u8; 32])> {
     use sha2::{Digest, Sha256};
-    let (_apartment, _stream, decoder) = open_decoder(path, cancel, "metadata integrity")?;
+    let opened = open_decoder(path, cancel, "metadata integrity")?;
+    let decoder = &opened.decoder;
     if decoder.FrameCount().map_err(|e| e.to_string())? != 1 {
         return Err(
             "Metadata integrity needs a single stored frame; the original is unchanged.".into(),

@@ -707,20 +707,25 @@ impl Panel {
                                 || matches!(status, MediaEngineStatus::Error(_))
                             {
                                 ui.add_space(2.);
+                                let has_published_release =
+                                    focusview_media::PUBLISHED_RELEASE.is_some();
                                 ui.label(
-                                    RichText::new(
-                                        "Download the optional Media Playback add-on (~32 MB)?",
-                                    )
+                                    RichText::new(if has_published_release {
+                                        "Download the optional Media Playback add-on (~32 MB), or locate a local libmpv-2.dll?"
+                                    } else {
+                                        "Locate a 64-bit libmpv-2.dll (ABI v2+) on disk to enable Media Playback:"
+                                    })
                                     .size(10.5)
                                     .color(crate::ui_chrome::TEXT_PRIMARY),
                                 );
                                 ui.horizontal_wrapped(|ui| {
-                                    if ui
-                                        .add_enabled(
-                                            !picker_busy,
-                                            egui::Button::new("Download & Enable"),
-                                        )
-                                        .clicked()
+                                    if has_published_release
+                                        && ui
+                                            .add_enabled(
+                                                !picker_busy,
+                                                egui::Button::new("Download & Enable"),
+                                            )
+                                            .clicked()
                                     {
                                         *media_playback_enabled = true;
                                         self.start_media_download(ui.ctx());

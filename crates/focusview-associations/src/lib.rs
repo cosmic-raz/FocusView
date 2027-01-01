@@ -6,11 +6,11 @@ use std::{
 };
 #[cfg(windows)]
 pub mod windows;
-pub const APPLICATION: &str = "FocusView Rust";
-pub const CAPABILITIES: &str = r"Software\FocusViewRust\Capabilities";
-pub const PROG_ID: &str = "FocusViewRust.Media.1";
-pub const PROG_KEY: &str = r"Software\Classes\FocusViewRust.Media.1";
-pub const APP_KEY: &str = r"Software\Classes\Applications\focusview-rust.exe";
+pub const APPLICATION: &str = "FocusView";
+pub const CAPABILITIES: &str = r"Software\FocusView\Capabilities";
+pub const PROG_ID: &str = "FocusView.Media.1";
+pub const PROG_KEY: &str = r"Software\Classes\FocusView.Media.1";
+pub const APP_KEY: &str = r"Software\Classes\Applications\FocusView.exe";
 pub const REGISTERED: &str = r"Software\RegisteredApplications";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
@@ -133,7 +133,7 @@ impl Plan {
         add(
             CAPABILITIES,
             "ApplicationDescription",
-            "A fast, minimalist photo and video viewer for Windows.".into(),
+            "Fast native Windows image, video, and audio viewer, editor, and AI workspace.".into(),
         );
         add(CAPABILITIES, "ApplicationIcon", self.icon());
         add(
@@ -141,7 +141,7 @@ impl Plan {
             "ApplicationPath",
             self.executable.to_string_lossy().into_owned(),
         );
-        add(PROG_KEY, "", "FocusView Rust supported media".into());
+        add(PROG_KEY, "", "FocusView Media File".into());
         add(APP_KEY, "FriendlyAppName", APPLICATION.into());
         for key in [PROG_KEY, APP_KEY] {
             add(&format!(r"{key}\DefaultIcon"), "", self.icon());

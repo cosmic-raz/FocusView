@@ -124,8 +124,7 @@ impl Panel {
             }
             for provider in focusview_cloud::PROVIDERS {
                 focusview_cloud::check(&cancel)?;
-                if provider.requires_api_key()
-                    && backend.has_key(provider, false).unwrap_or(false)
+                if provider.requires_api_key() && backend.has_key(provider, false).unwrap_or(false)
                 {
                     configured.insert(provider);
                 }
@@ -231,10 +230,7 @@ impl Panel {
                         entry.chat = live[0].clone();
                     }
                     self.live_models.insert(Provider::CodexCli, live);
-                } else if let Some(codex_model) = self
-                    .settings
-                    .models
-                    .get_mut(&Provider::CodexCli)
+                } else if let Some(codex_model) = self.settings.models.get_mut(&Provider::CodexCli)
                     && matches!(
                         codex_model.chat.as_str(),
                         "gpt-5" | "o3" | "o4-mini" | "gpt-4.1"
@@ -282,9 +278,9 @@ impl Panel {
                         Provider::OpenRouter,
                         Provider::Ollama,
                     ]
-                        .into_iter()
-                        .find(|p| configured.contains(p))
-                        .or_else(|| configured.iter().next().copied());
+                    .into_iter()
+                    .find(|p| configured.contains(p))
+                    .or_else(|| configured.iter().next().copied());
                     if let Some(first) = preferred {
                         self.settings.provider = first;
                     }

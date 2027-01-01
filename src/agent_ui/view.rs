@@ -104,7 +104,9 @@ impl Panel {
         let mut overflow = false;
         for path in paths {
             if crate::m5_formats::image(path)
-                && !unique.iter().any(|u| crate::live_folder::same_path(u, path))
+                && !unique
+                    .iter()
+                    .any(|u| crate::live_folder::same_path(u, path))
             {
                 if unique.len() >= MAX_ATTACHMENTS {
                     overflow = true;

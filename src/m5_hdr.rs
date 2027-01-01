@@ -206,13 +206,13 @@ fn acquire_worker() -> Result<Arc<Worker>, String> {
     *guard = Some(created.clone());
     Ok(created)
 }
-struct Apartment;
+struct Apartment(std::marker::PhantomData<*mut ()>);
 impl Apartment {
     fn enter() -> windows::core::Result<Self> {
         unsafe {
             RoInitialize(RO_INIT_MULTITHREADED)?;
         }
-        Ok(Self)
+        Ok(Self(std::marker::PhantomData))
     }
 }
 impl Drop for Apartment {
@@ -398,11 +398,17 @@ impl Renderer {
                 }
             }
             let _mapping = Mapping(&staging);
+            let row_bytes = (job.width as usize).saturating_mul(16);
+            if mapped.bits.is_null() || (mapped.pitch as usize) < row_bytes {
+                return Err(windows::core::Error::from_hresult(windows::core::HRESULT(
+                    0x80004005u32 as i32,
+                )));
+            }
             let mut pixels = Vec::with_capacity(job.width as usize * job.height as usize * 4);
             for row in 0..job.height as usize {
                 let bytes = std::slice::from_raw_parts(
                     mapped.bits.add(row * mapped.pitch as usize),
-                    job.width as usize * 16,
+                    row_bytes,
                 );
                 pixels.extend(
                     bytes

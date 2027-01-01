@@ -41,6 +41,30 @@ pub fn destructive_button(label: &str) -> egui::Button<'_> {
         .stroke(egui::Stroke::new(1., egui::Color32::from_rgb(164, 62, 48)))
 }
 
+pub fn add_accent_button(ui: &mut Ui, enabled: bool, label: &str) -> Response {
+    ui.scope(|ui| {
+        let widgets = &mut ui.visuals_mut().widgets;
+        widgets.inactive.bg_fill = crate::ui_chrome::ACCENT;
+        widgets.inactive.weak_bg_fill = crate::ui_chrome::ACCENT;
+        widgets.inactive.bg_stroke = egui::Stroke::new(1., crate::ui_chrome::ACCENT);
+        widgets.hovered.bg_fill = crate::ui_chrome::ACCENT_HOVER;
+        widgets.hovered.weak_bg_fill = crate::ui_chrome::ACCENT_HOVER;
+        widgets.hovered.bg_stroke = egui::Stroke::new(1., crate::ui_chrome::ACCENT_HOVER);
+        widgets.active.bg_fill = crate::ui_chrome::ACCENT;
+        widgets.active.weak_bg_fill = crate::ui_chrome::ACCENT;
+        widgets.active.bg_stroke = egui::Stroke::new(1.5, crate::ui_chrome::TEXT_PRIMARY);
+        ui.add_enabled(
+            enabled,
+            egui::Button::new(
+                egui::RichText::new(label)
+                    .strong()
+                    .color(crate::ui_chrome::CANVAS),
+            ),
+        )
+    })
+    .inner
+}
+
 pub fn dialog_padding(ctx: &egui::Context) -> i8 {
     if ctx.content_rect().height() < 300. || ctx.content_rect().width() < 420. {
         12

@@ -43,6 +43,13 @@ pub fn decode_audio_art(
     let _apartment = Apartment::enter()?;
     decode_mode_in_apartment(path, edge, true, cancelled)
 }
+pub fn decode_audio_art_in_apartment(
+    path: &Path,
+    edge: u32,
+    cancelled: impl FnMut() -> bool,
+) -> Result<Option<ShellThumbnail>, String> {
+    decode_mode_in_apartment(path, edge, true, cancelled)
+}
 fn decode_mode_in_apartment(
     path: &Path,
     edge: u32,
@@ -55,6 +62,7 @@ fn decode_mode_in_apartment(
     if edge == 0 || edge > 256 {
         return Err("Invalid browser thumbnail edge".into());
     }
+    let cloud_only = super::is_cloud_placeholder_or_offline(path);
     let deadline = Instant::now() + Duration::from_secs(4);
     let mut timed_cancel = || cancelled() || Instant::now() >= deadline;
     let Some(file) = await_local(
@@ -68,6 +76,11 @@ fn decode_mode_in_apartment(
         }
         return Ok(None);
     };
+    let options = if cloud_only {
+        ThumbnailOptions::UseCurrentScale | ThumbnailOptions::ReturnOnlyIfCached
+    } else {
+        ThumbnailOptions::UseCurrentScale
+    };
     let Some(thumbnail) = await_local(
         file.GetThumbnailAsync(
             if audio_art {
@@ -76,7 +89,7 @@ fn decode_mode_in_apartment(
                 ThumbnailMode::ListView
             },
             edge,
-            ThumbnailOptions::UseCurrentScale,
+            options,
         )
         .map_err(|e| e.to_string())?,
         &mut timed_cancel,
@@ -98,7 +111,10 @@ fn decode_mode_in_apartment(
     if stream.0.Size().map_err(|e| e.to_string())? > 8 * 1024 * 1024 {
         return Err("Windows thumbnail exceeds the stream budget".into());
     }
-    let Some(pixels) = decode_stream(&stream.0, edge, 4_194_304, false, &mut cancelled)? else {
+    let Some(pixels) = decode_stream(&stream.0, edge, 4_194_304, false, &mut timed_cancel)? else {
+        if Instant::now() >= deadline {
+            return Err("Windows thumbnail stream decode timed out".into());
+        }
         return Ok(None);
     };
     Ok(Some(ShellThumbnail {

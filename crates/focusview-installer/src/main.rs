@@ -47,7 +47,7 @@ fn run() -> Result<()> {
     let root = root
         .or_else(|| {
             std::env::var_os("LOCALAPPDATA")
-                .map(|p| PathBuf::from(p).join("Programs").join("FocusView Rust"))
+                .map(|p| PathBuf::from(p).join("Programs").join("FocusView"))
         })
         .ok_or("LOCALAPPDATA unavailable; supply an absolute --root")?;
     let root: PathBuf = root.components().collect();

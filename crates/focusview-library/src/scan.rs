@@ -305,11 +305,18 @@ fn refresh(
             if depth > limits.depth {
                 return Err("Folder depth limit reached; catalog unchanged.".into());
             }
-            stack.push((
-                fs::read_dir(&path)
-                    .map_err(|e| format!("Cannot read child folder; catalog unchanged: {e}"))?,
-                depth + 1,
-            ));
+            let child_dir = match fs::read_dir(&path) {
+                Ok(dir) => dir,
+                Err(e)
+                    if depth >= 1 && !hint && e.kind() == std::io::ErrorKind::PermissionDenied =>
+                {
+                    continue;
+                }
+                Err(e) => {
+                    return Err(format!("Cannot read child folder; catalog unchanged: {e}"));
+                }
+            };
+            stack.push((child_dir, depth + 1));
         } else if meta.is_file()
             && let Some(kind) = policy.classify(&path)
         {

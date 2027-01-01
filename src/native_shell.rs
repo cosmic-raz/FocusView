@@ -4,6 +4,7 @@
 #![cfg(windows)]
 use std::{
     ffi::c_void,
+    marker::PhantomData,
     os::windows::ffi::OsStrExt,
     path::{Path, PathBuf},
     ptr,
@@ -162,7 +163,7 @@ pub(crate) fn storage_path(path: &Path) -> Result<windows::core::HSTRING, String
     let wide = shell_wide(&absolute)?;
     Ok(windows::core::HSTRING::from_wide(&wide[..wide.len() - 1]))
 }
-struct Apartment;
+struct Apartment(PhantomData<*mut ()>);
 impl Apartment {
     fn enter() -> Result<Self, String> {
         // SAFETY: per-call apartment on our dedicated worker; successful init
@@ -170,7 +171,7 @@ impl Apartment {
         unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }
             .ok()
             .map_err(|e| e.to_string())?;
-        Ok(Self)
+        Ok(Self(PhantomData))
     }
 }
 impl Drop for Apartment {
@@ -404,6 +405,7 @@ pub fn reveal(path: &Path) -> Result<(), String> {
 
 struct Clipboard {
     window: *mut c_void,
+    _not_send_sync: PhantomData<*mut ()>,
 }
 impl Clipboard {
     fn open() -> Result<Self, String> {
@@ -432,7 +434,10 @@ impl Clipboard {
         }
         for _ in 0..8 {
             if unsafe { OpenClipboard(window) } != 0 {
-                return Ok(Self { window });
+                return Ok(Self {
+                    window,
+                    _not_send_sync: PhantomData,
+                });
             }
             std::thread::sleep(std::time::Duration::from_millis(12));
         }
@@ -447,7 +452,10 @@ impl Clipboard {
         }
     }
     fn put(&self, format: u32, bytes: &[u8]) -> Result<(), String> {
-        if format == 0 || bytes.is_empty() || bytes.len() > 128 * 1024 * 1024 + 124 {
+        if format == 0
+            || bytes.is_empty()
+            || bytes.len() > crate::windows_imaging::FINAL_OUTPUT_LIMIT_BYTES + 124
+        {
             return Err("Invalid clipboard payload".into());
         }
         let memory = unsafe { GlobalAlloc(0x0002, bytes.len()) };
@@ -557,31 +565,99 @@ pub fn read_paths() -> Result<ClipboardFiles, String> {
     let clip = Clipboard::open()?;
     read_paths_locked(&clip)
 }
+fn parse_hdrop_bytes(bytes: &[u8]) -> Result<Option<Vec<PathBuf>>, String> {
+    use std::os::windows::ffi::OsStringExt;
+    // DROPFILES header is 20 bytes: DWORD pFiles (0..4), POINT pt (4..12), BOOL fNC (12..16), BOOL fWide (16..20).
+    if bytes.len() < 22 {
+        return Err("Malformed clipboard file list header".into());
+    }
+    let offset = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize;
+    let wide = u32::from_le_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]) != 0;
+    if offset < 20 || offset >= bytes.len() {
+        return Err("Malformed clipboard file list offset".into());
+    }
+    let tail = &bytes[offset..];
+    if wide {
+        let mut paths = Vec::new();
+        let mut units = tail
+            .chunks_exact(2)
+            .map(|c| u16::from_le_bytes([c[0], c[1]]));
+        let mut current = Vec::new();
+        let mut terminated = false;
+        for u in &mut units {
+            if u == 0 {
+                if current.is_empty() {
+                    terminated = true;
+                    break;
+                }
+                if current.len() > 32760 || paths.len() >= 128 {
+                    return Err("Clipboard file list exceeds bounds".into());
+                }
+                let p = PathBuf::from(std::ffi::OsString::from_wide(&current));
+                let lower = p.as_os_str().to_string_lossy().to_ascii_lowercase();
+                if lower.starts_with(r"\\.\") || lower.starts_with(r"\\?\globalroot") {
+                    return Err("Device paths are not accepted from clipboard".into());
+                }
+                paths.push(p);
+                current.clear();
+            } else {
+                current.push(u);
+                if current.len() > 32760 {
+                    return Err("Invalid clipboard path length".into());
+                }
+            }
+        }
+        if !terminated || paths.is_empty() {
+            return Err("Unterminated or empty clipboard file list".into());
+        }
+        Ok(Some(paths))
+    } else {
+        // Legacy ANSI CF_HDROP: verify double-NUL termination exists inside `tail` before
+        // allowing `DragQueryFileW` to convert codepage paths safely within `GlobalSize`.
+        if !tail.windows(2).any(|w| w == [0, 0]) {
+            return Err("Unterminated ANSI clipboard file list".into());
+        }
+        Ok(None)
+    }
+}
+
 fn read_paths_locked(clip: &Clipboard) -> Result<ClipboardFiles, String> {
     use std::os::windows::ffi::OsStringExt;
     let sequence = unsafe { GetClipboardSequenceNumber() };
-    let handle = unsafe { GetClipboardData(15) };
-    if handle.is_null() {
-        return Err("The clipboard does not contain files or folders".into());
-    }
-    let count = unsafe { DragQueryFileW(handle, u32::MAX, ptr::null_mut(), 0) };
-    if count == 0 || count > 128 {
-        return Err("Clipboard file list exceeds 128 items".into());
-    }
-    let mut paths = Vec::with_capacity(count as usize);
-    for index in 0..count {
-        let length = unsafe { DragQueryFileW(handle, index, ptr::null_mut(), 0) };
-        if length == 0 || length > 32760 {
-            return Err("Invalid clipboard path length".into());
+    // Validate `GlobalSize` and `DROPFILES` double-NUL termination BEFORE any Win32 read.
+    let raw_bytes = clip
+        .get_bytes(15, 4 * 1024 * 1024)
+        .map_err(|_| String::from("The clipboard does not contain files or folders"))?;
+    let paths = if let Some(parsed) = parse_hdrop_bytes(&raw_bytes)? {
+        parsed
+    } else {
+        let handle = unsafe { GetClipboardData(15) };
+        if handle.is_null() {
+            return Err("The clipboard does not contain files or folders".into());
         }
-        let mut buffer = vec![0u16; length as usize + 1];
-        if unsafe { DragQueryFileW(handle, index, buffer.as_mut_ptr(), length + 1) } != length {
-            return Err("Clipboard path changed while reading".into());
+        let count = unsafe { DragQueryFileW(handle, u32::MAX, ptr::null_mut(), 0) };
+        if count == 0 || count > 128 {
+            return Err("Clipboard file list exceeds 128 items".into());
         }
-        paths.push(PathBuf::from(std::ffi::OsString::from_wide(
-            &buffer[..length as usize],
-        )));
-    }
+        let mut out = Vec::with_capacity(count as usize);
+        for index in 0..count {
+            let length = unsafe { DragQueryFileW(handle, index, ptr::null_mut(), 0) };
+            if length == 0 || length > 32760 {
+                return Err("Invalid clipboard path length".into());
+            }
+            let mut buffer = vec![0u16; length as usize + 1];
+            if unsafe { DragQueryFileW(handle, index, buffer.as_mut_ptr(), length + 1) } != length {
+                return Err("Clipboard path changed while reading".into());
+            }
+            let p = PathBuf::from(std::ffi::OsString::from_wide(&buffer[..length as usize]));
+            let lower = p.as_os_str().to_string_lossy().to_ascii_lowercase();
+            if lower.starts_with(r"\\.\") || lower.starts_with(r"\\?\globalroot") {
+                return Err("Device paths are not accepted from clipboard".into());
+            }
+            out.push(p);
+        }
+        out
+    };
     let cut = clip
         .get_bytes(drop_format(), 16)
         .ok()
@@ -608,7 +684,11 @@ pub fn bitmap_payload(width: u32, height: u32, rgba: &[u8]) -> Result<Vec<u8>, S
         .checked_mul(u64::from(height))
         .and_then(|n| n.checked_mul(4))
         .ok_or("Bitmap size overflow")?;
-    if width == 0 || height == 0 || bytes > 128 * 1024 * 1024 || bytes as usize != rgba.len() {
+    if width == 0
+        || height == 0
+        || bytes > crate::windows_imaging::FINAL_OUTPUT_LIMIT_BYTES as u64
+        || bytes as usize != rgba.len()
+    {
         return Err("Invalid/oversized clipboard bitmap".into());
     }
     let mut data = vec![0u8; 124];
@@ -650,11 +730,13 @@ pub fn copy_image(
         return Err("Displayed source changed; reload before copying the image.".into());
     }
     let source = focusview_image_output::Source::capture(path, cancel)?;
-    let frame =
-        crate::windows_imaging::decode_full(path, 8192, crate::decoder::MAX_SOURCE_PIXELS, || {
-            cancel.load(std::sync::atomic::Ordering::Acquire)
-        })?
-        .ok_or("Image decoding cancelled")?;
+    let frame = crate::windows_imaging::decode_full(
+        path,
+        crate::windows_imaging::FINAL_MAX_EDGE,
+        crate::decoder::MAX_SOURCE_PIXELS,
+        || cancel.load(std::sync::atomic::Ordering::Acquire),
+    )?
+    .ok_or("Image decoding cancelled")?;
     let pixels = image::RgbaImage::from_raw(frame.width, frame.height, frame.rgba)
         .ok_or("Invalid clipboard image buffer")?;
     let pixels =
@@ -704,13 +786,23 @@ pub fn apply_window_icons(hwnd_raw: usize) {
             && !big.0.is_null()
         {
             let _ = SetClassLongPtrW(hwnd, GCLP_HICON, big.0 as isize);
-            let _ = SendMessageW(hwnd, WM_SETICON, Some(WPARAM(ICON_BIG as usize)), Some(LPARAM(big.0 as isize)));
+            let _ = SendMessageW(
+                hwnd,
+                WM_SETICON,
+                Some(WPARAM(ICON_BIG as usize)),
+                Some(LPARAM(big.0 as isize)),
+            );
         }
         if let Ok(small) = LoadImageW(Some(hinst), res_id, IMAGE_ICON, small_w, small_h, LR_SHARED)
             && !small.0.is_null()
         {
             let _ = SetClassLongPtrW(hwnd, GCLP_HICONSM, small.0 as isize);
-            let _ = SendMessageW(hwnd, WM_SETICON, Some(WPARAM(ICON_SMALL as usize)), Some(LPARAM(small.0 as isize)));
+            let _ = SendMessageW(
+                hwnd,
+                WM_SETICON,
+                Some(WPARAM(ICON_SMALL as usize)),
+                Some(LPARAM(small.0 as isize)),
+            );
         }
     }
 }

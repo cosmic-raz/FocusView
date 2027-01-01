@@ -11,6 +11,9 @@ fn fixture(scale: f32) -> (egui::Context, EditorScreen, TextureHandle) {
     let mut editor = EditorScreen::with_controlled_worker(&ctx, worker, true);
     // Install an actual texture without asynchronous image work. The initial
     // controlled worker reply is deliberately unrelated to this displayed frame.
+    while Arc::strong_count(editor.source.as_ref().unwrap()) > 1 {
+        std::thread::yield_now();
+    }
     editor.request = 0;
     editor.rendering = false;
     editor.render_due = None;

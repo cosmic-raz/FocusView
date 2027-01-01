@@ -172,9 +172,6 @@ fn main() {
             "rc.exe failed compiling assets/focusview.rc"
         );
         println!("cargo:rustc-link-arg-bin=FocusView=/MANIFEST:NO");
-        println!(
-            "cargo:rustc-link-arg-bin=FocusView={}",
-            res_path.display()
-        );
+        println!("cargo:rustc-link-arg-bin=FocusView={}", res_path.display());
     }
 }

@@ -656,36 +656,36 @@ impl Viewer {
             FC::PermanentDelete
         };
         let file_command = clipboard
-                .map(|command| match command {
-                    Clipboard::Copy => {
-                        if focused_file.is_some() {
-                            FC::CopyFile
-                        } else {
-                            FC::CopyImage
-                        }
+            .map(|command| match command {
+                Clipboard::Copy => {
+                    if focused_file.is_some() {
+                        FC::CopyFile
+                    } else {
+                        FC::CopyImage
                     }
-                    Clipboard::CopyPath => FC::CopyPath,
-                    Clipboard::Cut => FC::CutFile,
-                    Clipboard::ShiftDelete => shift_delete,
-                    Clipboard::Paste => FC::Paste,
+                }
+                Clipboard::CopyPath => FC::CopyPath,
+                Clipboard::Cut => FC::CutFile,
+                Clipboard::ShiftDelete => shift_delete,
+                Clipboard::Paste => FC::Paste,
+            })
+            .or_else(|| {
+                ctx.input(|i| {
+                    if key(i, Key::F2, Modifiers::NONE) {
+                        Some(FC::Rename)
+                    } else if key(i, Key::Delete, Modifiers::NONE) {
+                        Some(FC::Recycle)
+                    } else if key(i, Key::Delete, Modifiers::SHIFT) {
+                        Some(shift_delete)
+                    } else if key(i, Key::D, Modifiers::CTRL) {
+                        Some(FC::Favorite)
+                    } else if key(i, Key::N, Modifiers::CTRL | Modifiers::SHIFT) {
+                        Some(FC::NewFolder)
+                    } else {
+                        None
+                    }
                 })
-                .or_else(|| {
-                    ctx.input(|i| {
-                        if key(i, Key::F2, Modifiers::NONE) {
-                            Some(FC::Rename)
-                        } else if key(i, Key::Delete, Modifiers::NONE) {
-                            Some(FC::Recycle)
-                        } else if key(i, Key::Delete, Modifiers::SHIFT) {
-                            Some(shift_delete)
-                        } else if key(i, Key::D, Modifiers::CTRL) {
-                            Some(FC::Favorite)
-                        } else if key(i, Key::N, Modifiers::CTRL | Modifiers::SHIFT) {
-                            Some(FC::NewFolder)
-                        } else {
-                            None
-                        }
-                    })
-                });
+            });
         if let Some(command) = file_command {
             let target = if matches!(command, FC::Paste | FC::NewFolder) {
                 None
@@ -763,10 +763,7 @@ impl Viewer {
         // Left/Right always navigate between files (images, video, audio) so Filmstrip
         // and mixed-folder browsing stay completely consistent.
         let direction = ctx.input(|i| {
-            if slider_owns_arrows
-                || i.modifiers.any()
-                || (still_stage && i.key_down(Key::Space))
-            {
+            if slider_owns_arrows || i.modifiers.any() || (still_stage && i.key_down(Key::Space)) {
                 None
             } else {
                 let right = i.key_down(Key::ArrowRight) || key(i, Key::ArrowRight, Modifiers::NONE);

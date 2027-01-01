@@ -26,15 +26,7 @@ fn menu_command_with_layout(
     } else {
         10.
     };
-    menu_command_row(
-        ui,
-        enabled,
-        label,
-        glyph,
-        shortcut,
-        padding,
-        Some(224.),
-    )
+    menu_command_row(ui, enabled, label, glyph, shortcut, padding, Some(224.))
 }
 
 fn menu_command_row(

@@ -2,8 +2,16 @@ use super::*;
 use std::ptr;
 use windows_sys::Win32::Security::Credentials::*;
 
-fn wide(value: &str) -> Vec<u16> {
-    value.encode_utf16().chain(Some(0)).collect()
+fn checked_wide(value: &str) -> Result<Vec<u16>> {
+    if value.is_empty() || value.contains('\0') {
+        return Err(Error::InvalidRequest);
+    }
+    let mut units: Vec<u16> = value.encode_utf16().collect();
+    if units.len() > 512 {
+        return Err(Error::InvalidRequest);
+    }
+    units.push(0);
+    Ok(units)
 }
 struct Native(*mut CREDENTIALW);
 impl Drop for Native {
@@ -24,7 +32,7 @@ impl Drop for Native {
     }
 }
 fn load(target: &str) -> Result<Option<Native>> {
-    let target = wide(target);
+    let target = checked_wide(target)?;
     let mut pointer = ptr::null_mut();
     // SAFETY: stable NUL-terminated target and writable pointer slot; no
     // enumeration or fallback to a C#/owner credential namespace.
@@ -64,8 +72,8 @@ pub fn read(target: &str) -> Result<Option<Secret>> {
     Secret::new(std::str::from_utf8(bytes).map_err(|_| Error::Credential)?).map(Some)
 }
 pub fn save(target: &str, secret: &Secret) -> Result<()> {
-    let mut target = wide(target);
-    let mut username = wide("FocusViewRust");
+    let mut target = checked_wide(target)?;
+    let mut username = checked_wide("FocusViewRust")?;
     // CredWrite only reads this blob. The immutable secret outlives the call;
     // Windows copies it into its protected per-user credential store.
     let credential = CREDENTIALW {
@@ -84,7 +92,7 @@ pub fn save(target: &str, secret: &Secret) -> Result<()> {
     }
 }
 pub fn remove(target: &str) -> Result<()> {
-    let target = wide(target);
+    let target = checked_wide(target)?;
     // SAFETY: exact bounded Rust-only target; deleting a missing key is idempotent.
     if unsafe { CredDeleteW(target.as_ptr(), CRED_TYPE_GENERIC, 0) } == 0
         && std::io::Error::last_os_error().raw_os_error() != Some(1168)
@@ -117,7 +125,7 @@ mod tests {
         let _cleanup = Cleanup(target.clone());
         assert!(read(&target).unwrap().is_none());
         for mut bytes in [vec![0xff, 0xfe], vec![b'a', 0, b'b'], Vec::new()] {
-            let mut name = wide(&target);
+            let mut name = checked_wide(&target).unwrap();
             let raw = CREDENTIALW {
                 Type: CRED_TYPE_GENERIC,
                 TargetName: name.as_mut_ptr(),

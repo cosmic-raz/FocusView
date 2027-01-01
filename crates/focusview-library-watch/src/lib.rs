@@ -37,6 +37,7 @@ struct State {
     pending: BTreeMap<String, Pending>,
     target: Option<(u64, Vec<PathBuf>)>,
     status: String,
+    on_wake: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 fn within(path: &Path, root: &Path) -> bool {
     let p = path_key(path);
@@ -91,6 +92,9 @@ fn queue_paths(state: &mut State, root: PathBuf, paths: Option<Vec<PathBuf>>, no
             last: now,
             retry_after: None,
         });
+    if let Some(wake) = &state.on_wake {
+        wake();
+    }
 }
 fn absorb(state: &mut State, ticket: u64, event: notify::Result<Event>, now: Instant) {
     if state.epoch != ticket {
@@ -144,7 +148,13 @@ pub struct Monitor {
 }
 impl Monitor {
     pub fn start() -> Result<Self, String> {
-        let state = Arc::new(Mutex::new(State::default()));
+        Self::start_with_wake(|| {})
+    }
+    pub fn start_with_wake(on_wake: impl Fn() + Send + Sync + 'static) -> Result<Self, String> {
+        let state = Arc::new(Mutex::new(State {
+            on_wake: Some(Arc::new(on_wake)),
+            ..State::default()
+        }));
         let stop = Arc::new(AtomicBool::new(false));
         let (wake, rx) = mpsc::sync_channel(1);
         let (shared, stopping) = (state.clone(), stop.clone());
@@ -234,6 +244,24 @@ impl Monitor {
             .map(|(k, _)| k.clone())?;
         s.pending.remove(&key).map(|p| p.change)
     }
+    /// Returns `None` when no watched-folder notifications are waiting to settle (0% idle CPU),
+    /// or `Some(delay)` until the next debounced notification or retry becomes due.
+    pub fn next_due_in(&self) -> Option<Duration> {
+        if self.stop.load(Ordering::Acquire) {
+            return None;
+        }
+        let now = Instant::now();
+        let s = self.state.lock().unwrap_or_else(|p| p.into_inner());
+        s.pending
+            .values()
+            .map(|p| {
+                let due_at = p
+                    .retry_after
+                    .unwrap_or_else(|| (p.last + QUIET).min(p.first + MAX_SETTLE));
+                due_at.saturating_duration_since(now)
+            })
+            .min()
+    }
     pub fn retry(&self, change: Change) {
         let mut s = self.state.lock().unwrap_or_else(|p| p.into_inner());
         if change.epoch != s.epoch
@@ -265,6 +293,9 @@ impl Monitor {
                 last: now,
                 retry_after: Some(retry_after),
             });
+        if let Some(wake) = &s.on_wake {
+            wake();
+        }
     }
     pub fn status(&self) -> String {
         self.state

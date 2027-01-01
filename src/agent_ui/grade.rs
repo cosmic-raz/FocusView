@@ -20,7 +20,9 @@ pub fn extract_grade(text: &str) -> (String, Option<GradeProposal>) {
         let Some(nl_rel) = text[after_ticks..].find('\n') else {
             break;
         };
-        let lang = text[after_ticks..after_ticks + nl_rel].trim().to_ascii_lowercase();
+        let lang = text[after_ticks..after_ticks + nl_rel]
+            .trim()
+            .to_ascii_lowercase();
         let body_start = after_ticks + nl_rel + 1;
         let Some(close_rel) = text[body_start..].find("```") else {
             break;
@@ -118,7 +120,11 @@ fn parse_grade_json(raw: &str) -> Option<GradeProposal> {
     if adj.filter != TonalFilter::None {
         summary.push((
             "Look".into(),
-            format!("{} ({:.0}%)", adj.filter.display_name(), adj.filter_strength),
+            format!(
+                "{} ({:.0}%)",
+                adj.filter.display_name(),
+                adj.filter_strength
+            ),
         ));
     }
     if adj.exposure.abs() >= 0.01 {

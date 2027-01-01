@@ -234,12 +234,16 @@ impl Dialog {
                         };
                         let confirm = ui
                             .push_id(confirm_id(), |ui| {
-                                let button = if matches!(self, Self::PermanentDelete { .. }) {
-                                    crate::ui_accessibility::destructive_button(label)
+                                if matches!(self, Self::Recycle { .. }) {
+                                    crate::ui_accessibility::add_accent_button(ui, valid, label)
                                 } else {
-                                    egui::Button::new(label)
-                                };
-                                ui.add_enabled(valid, button)
+                                    let button = if matches!(self, Self::PermanentDelete { .. }) {
+                                        crate::ui_accessibility::destructive_button(label)
+                                    } else {
+                                        egui::Button::new(label)
+                                    };
+                                    ui.add_enabled(valid, button)
+                                }
                             })
                             .inner;
                         if confirm.clicked() {

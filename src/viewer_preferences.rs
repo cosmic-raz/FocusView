@@ -69,14 +69,22 @@ impl Viewer {
                 }
             }
         }
-        if restored_intent || self.settings.as_ref().is_some_and(|s| s.due()) {
+        if restored_intent {
             let snapshot = self.settings_snapshot();
             let _ = self.settings.as_mut().unwrap().queue(snapshot);
+        } else if !self.in_tray && self.settings.as_ref().is_some_and(|s| s.due()) {
+            let snapshot = self.settings_snapshot();
+            let _ = self.settings.as_mut().unwrap().queue_if_changed(snapshot);
         }
         if let Some(settings) = &mut self.settings {
             settings.dispatch();
         }
-        if self.settings.is_some() {
+        if !self.in_tray
+            && self
+                .settings
+                .as_ref()
+                .is_some_and(|s| !s.readonly && !s.closing)
+        {
             ctx.request_repaint_after(Duration::from_secs(20));
         }
     }

@@ -44,6 +44,7 @@ use crate::{
     edit_model::*,
     edit_worker::{
         EditSource, EditWorker, ExportFormat, ExportOptions, FilterThumbKey, Job, Outcome,
+        ThumbSource,
     },
     geometry::{ViewTransform, wheel_zoom_factor},
     ui_chrome,
@@ -416,9 +417,9 @@ impl EditorScreen {
     fn undo(&mut self) {
         self.erase_tool.reset();
         if self.draft != self.history.current.adjustments {
-            self.draft = self.history.current.adjustments;
-            self.schedule();
-        } else if self.history.undo() {
+            self.commit_draft();
+        }
+        if self.history.undo() {
             self.draft = self.history.current.adjustments;
             self.crop_enabled = false;
             self.schedule();
@@ -467,20 +468,12 @@ impl EditorScreen {
         let Some(source) = &self.source else {
             return;
         };
-        let base = if self.history.current.replacement.is_some() {
-            // Re-render neutral base pixels when an AI upscale/erase replaced the base.
-            let mut neutral = Recipe {
-                replacement: self.history.current.replacement.clone(),
-                ..Recipe::default()
-            };
-            neutral.adjustments = Adjustments::default();
-            crate::edit_pixels::render(&source.pixels, &neutral, Some(320), || false)
-                .unwrap_or_else(|_| source.pixels.clone())
-        } else {
-            source.pixels.clone()
+        let thumb_source = match self.history.current.replacement_arc() {
+            Some(pixels) => ThumbSource::Pixels(pixels),
+            None => ThumbSource::Source(source.clone()),
         };
         self.pending_thumb_key = Some(key);
-        self.worker.request_filter_thumbnails(key, Arc::new(base));
+        self.worker.request_filter_thumbnails(key, thumb_source);
     }
     fn install_filter_thumbnails(
         &mut self,
@@ -550,7 +543,7 @@ impl EditorScreen {
                         ),
                         TextureOptions::LINEAR,
                     );
-                    let thumb_seed = Arc::new(preview.clone());
+                    let thumb_seed = ThumbSource::Pixels(Arc::new(preview));
                     self.original = Some(texture.clone());
                     self.texture = Some(texture);
                     self.source = Some(source);

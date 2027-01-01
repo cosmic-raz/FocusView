@@ -140,7 +140,11 @@ impl Backend {
         annotations: Vec<media::Annotation>,
         skill: skills::Skill,
         cancel: &Cancellation,
-    ) -> Result<(String, Option<Arc<media::Prepared>>, Vec<Arc<media::Prepared>>)> {
+    ) -> Result<(
+        String,
+        Option<Arc<media::Prepared>>,
+        Vec<Arc<media::Prepared>>,
+    )> {
         focusview_cloud::check(cancel)?;
         let instructions = skills::load(&self.skills, skill)?;
         let prepared = input
@@ -241,7 +245,14 @@ impl Backend {
         grant.validate(&wire)?;
         let mut transport = self.transport()?;
         let secret = self.secret(provider, false)?;
-        models::send_with_base(provider, base_url, grant, &secret, transport.as_mut(), cancel)
+        models::send_with_base(
+            provider,
+            base_url,
+            grant,
+            &secret,
+            transport.as_mut(),
+            cancel,
+        )
     }
     pub fn probe_local_models(
         &self,

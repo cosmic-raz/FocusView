@@ -57,7 +57,12 @@ fn media_item_sense(ui: &Ui) -> Sense {
 }
 
 #[cfg(windows)]
-fn file_drag(response: &Response, excluded: Option<Rect>) -> Option<FileDrag> {
+fn file_drag(
+    response: &Response,
+    excluded: Option<Rect>,
+    panel_bounds: Rect,
+    ai_drop_active: bool,
+) -> Option<FileDrag> {
     let ctx = &response.ctx;
     let threshold = ctx.options(|options| options.input_options.max_click_dist);
     let threshold_squared = threshold * threshold;
@@ -82,10 +87,11 @@ fn file_drag(response: &Response, excluded: Option<Rect>) -> Option<FileDrag> {
                 .pointer
                 .total_drag_delta()
                 .is_some_and(|delta| delta.length_sq() > threshold_squared)
-            && input
-                .pointer
-                .interact_pos()
-                .is_some_and(|point| !input.viewport_rect().contains(point));
+            && input.pointer.interact_pos().is_some_and(|point| {
+                !input.viewport_rect().contains(point)
+                    || ((!ai_drop_active || input.modifiers.alt)
+                        && !panel_bounds.expand(8.0).contains(point))
+            });
         if stopped {
             return (
                 false,
@@ -337,7 +343,10 @@ pub fn explorer(
     thumbs: &mut Thumbnails,
     prefs: &mut Preferences,
     loading: bool,
+    ai_drop_active: bool,
 ) -> (Vec<BrowserAction>, Rect) {
+    #[cfg(not(windows))]
+    let _ = ai_drop_active;
     let mut actions = vec![];
     let mut list_back = false;
     let active = nav.active;
@@ -517,30 +526,27 @@ pub fn explorer(
                                 .max_rect(input_rect)
                                 .layout(egui::Layout::left_to_right(egui::Align::Center)),
                         );
-                        let filter = filter_child
-                            .add(
-                                egui::TextEdit::singleline(&mut browser.query)
-                                    .id(filter_id())
-                                    .frame(egui::Frame::NONE)
-                                    .event_filter(egui::EventFilter {
-                                        horizontal_arrows: true,
-                                        vertical_arrows: true,
-                                        escape: true,
-                                        ..Default::default()
-                                    })
-                                    .font(FontId::proportional(10.5))
-                                    .vertical_align(egui::Align::Center)
-                                    .desired_width(input_rect.width())
-                                    .char_limit(4096)
-                                    .hint_text(
-                                        egui::RichText::new("Filter this folder")
-                                            .size(10.)
-                                            .color(crate::ui_chrome::TEXT_MUTED),
-                                    ),
-                            );
-                        if filter.has_focus()
-                            && ui.input(|i| i.key_pressed(egui::Key::Escape))
-                        {
+                        let filter = filter_child.add(
+                            egui::TextEdit::singleline(&mut browser.query)
+                                .id(filter_id())
+                                .frame(egui::Frame::NONE)
+                                .event_filter(egui::EventFilter {
+                                    horizontal_arrows: true,
+                                    vertical_arrows: true,
+                                    escape: true,
+                                    ..Default::default()
+                                })
+                                .font(FontId::proportional(10.5))
+                                .vertical_align(egui::Align::Center)
+                                .desired_width(input_rect.width())
+                                .char_limit(4096)
+                                .hint_text(
+                                    egui::RichText::new("Filter this folder")
+                                        .size(10.)
+                                        .color(crate::ui_chrome::TEXT_MUTED),
+                                ),
+                        );
+                        if filter.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
                             if !browser.query.is_empty() {
                                 browser.query.clear();
                             } else {
@@ -637,12 +643,11 @@ pub fn explorer(
                         let fav_on = browser.favorites_only;
                         let (fav_rect, fav_resp) =
                             ui.allocate_exact_size(vec2(24., 21.), Sense::click());
-                        let fav_resp = focus_visible(fav_resp)
-                            .on_hover_text(if fav_on {
-                                "Showing favorited items only (click to show all)"
-                            } else {
-                                "Filter to favorited items"
-                            });
+                        let fav_resp = focus_visible(fav_resp).on_hover_text(if fav_on {
+                            "Showing favorited items only (click to show all)"
+                        } else {
+                            "Filter to favorited items"
+                        });
                         ui.painter().rect_filled(
                             fav_rect,
                             3.,
@@ -690,9 +695,8 @@ pub fn explorer(
                             let (sort_rect, sort_resp) =
                                 ui.allocate_exact_size(vec2(24., 21.), Sense::click());
                             let sort_resp = focus_visible(sort_resp).on_hover_text(sort_tip);
-                            let active_sort =
-                                browser.sort_field != crate::browser::SortField::Name
-                                    || browser.descending;
+                            let active_sort = browser.sort_field != crate::browser::SortField::Name
+                                || browser.descending;
                             ui.painter().rect_filled(
                                 sort_rect,
                                 3.,
@@ -954,6 +958,8 @@ pub fn explorer(
                                         if let Some(drag) = file_drag(
                                             &response,
                                             Some(explorer_item::favorite_bounds(rect, mode)),
+                                            ui.max_rect(),
+                                            ai_drop_active,
                                         ) {
                                             actions
                                                 .push(BrowserAction::DragFile(path.clone(), drag));

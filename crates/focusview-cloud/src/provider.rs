@@ -74,15 +74,7 @@ impl Provider {
                 false,
                 false,
             ),
-            Self::Ollama => (
-                "Local AI (Ollama)",
-                "llava",
-                None,
-                true,
-                false,
-                false,
-                true,
-            ),
+            Self::Ollama => ("Local AI (Ollama)", "llava", None, true, false, false, true),
             Self::OpenAI => (
                 "OpenAI",
                 "gpt-5",
@@ -101,15 +93,7 @@ impl Provider {
                 true,
                 true,
             ),
-            Self::Claude => (
-                "Claude",
-                "claude-sonnet-5",
-                None,
-                true,
-                false,
-                false,
-                true,
-            ),
+            Self::Claude => ("Claude", "claude-sonnet-5", None, true, false, false, true),
             Self::OpenRouter => (
                 "OpenRouter",
                 "openai/gpt-5",

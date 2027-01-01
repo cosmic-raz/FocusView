@@ -12,6 +12,8 @@ impl Viewer {
             };
             self.held_navigation.reset();
             self.stop_slideshow();
+            #[cfg(windows)]
+            self.suspend_media_for_modal_or_editor();
             let orientation = self.orientation.confirmed.get(&path);
             self.editor = Some(crate::edit_ui::EditorScreen::for_viewer_export(
                 ctx,
@@ -231,7 +233,10 @@ impl Viewer {
                 {
                     self.request(self.nav.active, index);
                     if let Some(previous) = previous
-                        && !crate::m5_formats::audio(&path)
+                        && matches!(
+                            crate::m5_formats::classify(&path),
+                            Some(crate::m5_formats::Route::Native)
+                        )
                     {
                         let orientation = self.orientation.confirmed.get(&path);
                         self.editor = Some(previous.reopen_for_navigation(ctx, path, orientation));
@@ -269,9 +274,8 @@ impl Viewer {
                     }
                     crate::edit_ui::EditorEvent::Open(path) => self.open_target(&path),
                     crate::edit_ui::EditorEvent::Saved { path, overwrite } => {
-                        if overwrite {
-                            self.remove_orientation(&path);
-                        }
+                        let _ = overwrite;
+                        self.remove_orientation(&path);
                         self.open_target(&path);
                     }
                     crate::edit_ui::EditorEvent::Quit => quit = true,

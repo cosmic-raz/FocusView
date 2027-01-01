@@ -17,7 +17,7 @@ use std::{
 
 #[path = "edit_worker_runtime.rs"]
 mod runtime;
-pub use runtime::EditWorker;
+pub use runtime::{EditWorker, ThumbSource};
 
 pub const EDIT_PREVIEW_EDGE: u32 = 1600;
 pub const FILTER_THUMB_SIZE: [u32; 2] = [108, 80];
@@ -647,6 +647,8 @@ fn save_output(
     drop(writer);
     canceled(cancel)?;
     if overwrite {
+        preserve_overwrite_metadata(&source.path, &staging, options.format, size);
+        canceled(cancel)?;
         // Check again after encoding. A failed comparison, cancellation or
         // replacement leaves the immutable draft available to retry as a copy.
         if fingerprint(&target, cancel)? != source.sha256 {
@@ -671,6 +673,332 @@ fn save_output(
     }
     // No cancellation failure after this point: the copy now exists.
     Ok(size)
+}
+
+const MAX_METADATA_CONTAINER_BYTES: u64 = 128 * 1024 * 1024;
+
+/// Best-effort preservation of non-dimensional camera/text metadata on Overwrite
+/// for JPEG (`APP1` EXIF/GPS/XMP + `APP13` IPTC) and PNG (`eXIf`, `tEXt`, `zTXt`, `iTXt`).
+/// Resets EXIF/XMP `Orientation` to `1` (since pixels are already oriented), updates
+/// EXIF pixel dimensions, and unlinks any embedded IFD1 thumbnail so cropped content never leaks.
+fn preserve_overwrite_metadata(
+    source_path: &Path,
+    staged_path: &Path,
+    format: ExportFormat,
+    size: [u32; 2],
+) {
+    let Ok(src_meta) = std::fs::metadata(source_path) else {
+        return;
+    };
+    let Ok(dst_meta) = std::fs::metadata(staged_path) else {
+        return;
+    };
+    if src_meta.len() > MAX_METADATA_CONTAINER_BYTES
+        || dst_meta.len() > MAX_METADATA_CONTAINER_BYTES
+    {
+        return;
+    }
+    let patched = match format {
+        ExportFormat::Jpeg => {
+            let (Ok(src), Ok(dst)) = (std::fs::read(source_path), std::fs::read(staged_path))
+            else {
+                return;
+            };
+            inject_jpeg_metadata(&src, &dst, size)
+        }
+        ExportFormat::Png => {
+            let (Ok(src), Ok(dst)) = (std::fs::read(source_path), std::fs::read(staged_path))
+            else {
+                return;
+            };
+            inject_png_metadata(&src, &dst, size)
+        }
+        _ => None,
+    };
+    if let Some(bytes) = patched
+        && let Ok(mut f) = std::fs::OpenOptions::new()
+            .write(true)
+            .truncate(true)
+            .open(staged_path)
+    {
+        if f.write_all(&bytes).is_ok() {
+            let _ = f.sync_all();
+        }
+    }
+}
+
+fn inject_jpeg_metadata(src: &[u8], dst: &[u8], size: [u32; 2]) -> Option<Vec<u8>> {
+    if src.len() < 4 || dst.len() < 4 || src[..2] != [0xFF, 0xD8] || dst[..2] != [0xFF, 0xD8] {
+        return None;
+    }
+    let mut preserved = Vec::new();
+    let mut pos = 2usize;
+    while pos + 4 <= src.len() {
+        if src[pos] != 0xFF {
+            break;
+        }
+        while pos < src.len() && src[pos] == 0xFF {
+            pos += 1;
+        }
+        if pos >= src.len() {
+            break;
+        }
+        let marker = src[pos];
+        pos += 1;
+        if marker == 0xD9 || marker == 0xDA {
+            break;
+        }
+        if marker == 0x01 || (0xD0..=0xD7).contains(&marker) {
+            continue;
+        }
+        if pos + 2 > src.len() {
+            break;
+        }
+        let seg_len = u16::from_be_bytes([src[pos], src[pos + 1]]) as usize;
+        if seg_len < 2 || pos + seg_len > src.len() {
+            break;
+        }
+        let payload = &src[pos + 2..pos + seg_len];
+        if marker == 0xE1 {
+            if let Some(tiff) = payload.strip_prefix(b"Exif\0\0") {
+                let mut patched_tiff = tiff.to_vec();
+                patch_tiff_orientation_and_dims(&mut patched_tiff, size);
+                let total_len = 2 + 6 + patched_tiff.len();
+                if let Ok(len16) = u16::try_from(total_len) {
+                    preserved.extend_from_slice(&[0xFF, 0xE1]);
+                    preserved.extend_from_slice(&len16.to_be_bytes());
+                    preserved.extend_from_slice(b"Exif\0\0");
+                    preserved.extend_from_slice(&patched_tiff);
+                }
+            } else if payload.starts_with(b"http://ns.adobe.com/xap/1.0/\0") {
+                let patched_xmp = patch_xmp_orientation(payload);
+                let total_len = 2 + patched_xmp.len();
+                if let Ok(len16) = u16::try_from(total_len) {
+                    preserved.extend_from_slice(&[0xFF, 0xE1]);
+                    preserved.extend_from_slice(&len16.to_be_bytes());
+                    preserved.extend_from_slice(&patched_xmp);
+                }
+            }
+        } else if marker == 0xED {
+            preserved.extend_from_slice(&[0xFF, 0xED]);
+            preserved.extend_from_slice(&(seg_len as u16).to_be_bytes());
+            preserved.extend_from_slice(payload);
+        }
+        pos += seg_len;
+    }
+    if preserved.is_empty() {
+        return None;
+    }
+    // Insert right after SOI (and APP0 JFIF if present at offset 2).
+    let mut insert_at = 2usize;
+    if dst.len() >= 6 && dst[2] == 0xFF && dst[3] == 0xE0 {
+        let app0_len = u16::from_be_bytes([dst[4], dst[5]]) as usize;
+        if app0_len >= 2 && 4 + app0_len <= dst.len() {
+            insert_at = 4 + app0_len;
+        }
+    }
+    let mut out = Vec::with_capacity(dst.len() + preserved.len());
+    out.extend_from_slice(&dst[..insert_at]);
+    out.extend_from_slice(&preserved);
+    out.extend_from_slice(&dst[insert_at..]);
+    Some(out)
+}
+
+fn inject_png_metadata(src: &[u8], dst: &[u8], size: [u32; 2]) -> Option<Vec<u8>> {
+    const SIG: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
+    if !src.starts_with(SIG) || !dst.starts_with(SIG) {
+        return None;
+    }
+    let mut preserved = Vec::new();
+    let mut pos = 8usize;
+    while pos + 12 <= src.len() {
+        let len = u32::from_be_bytes(src[pos..pos + 4].try_into().ok()?) as usize;
+        let kind: [u8; 4] = src[pos + 4..pos + 8].try_into().ok()?;
+        let end = pos.checked_add(12)?.checked_add(len)?;
+        if end > src.len() {
+            break;
+        }
+        let data = &src[pos + 8..pos + 8 + len];
+        if &kind == b"eXIf" {
+            let mut patched = data.to_vec();
+            patch_tiff_orientation_and_dims(&mut patched, size);
+            write_png_chunk(&mut preserved, kind, &patched);
+        } else if matches!(&kind, b"tEXt" | b"zTXt" | b"iTXt") {
+            write_png_chunk(&mut preserved, kind, data);
+        } else if &kind == b"IEND" {
+            break;
+        }
+        pos = end;
+    }
+    if preserved.is_empty() {
+        return None;
+    }
+    // Insert right before the first IDAT chunk in `dst`.
+    let mut dpos = 8usize;
+    let mut insert_at = None;
+    while dpos + 12 <= dst.len() {
+        let len = u32::from_be_bytes(dst[dpos..dpos + 4].try_into().ok()?) as usize;
+        let kind: [u8; 4] = dst[dpos + 4..dpos + 8].try_into().ok()?;
+        if &kind == b"IDAT" {
+            insert_at = Some(dpos);
+            break;
+        }
+        dpos = dpos.checked_add(12)?.checked_add(len)?;
+    }
+    let insert_at = insert_at?;
+    let mut out = Vec::with_capacity(dst.len() + preserved.len());
+    out.extend_from_slice(&dst[..insert_at]);
+    out.extend_from_slice(&preserved);
+    out.extend_from_slice(&dst[insert_at..]);
+    Some(out)
+}
+
+fn write_png_chunk(out: &mut Vec<u8>, kind: [u8; 4], data: &[u8]) {
+    let Ok(len) = u32::try_from(data.len()) else {
+        return;
+    };
+    out.extend_from_slice(&len.to_be_bytes());
+    out.extend_from_slice(&kind);
+    out.extend_from_slice(data);
+    let mut crc = 0xFFFF_FFFFu32;
+    for &b in kind.iter().chain(data.iter()) {
+        crc ^= u32::from(b);
+        for _ in 0..8 {
+            crc = if crc & 1 != 0 {
+                (crc >> 1) ^ 0xEDB8_8320
+            } else {
+                crc >> 1
+            };
+        }
+    }
+    out.extend_from_slice(&(!crc).to_be_bytes());
+}
+
+fn patch_xmp_orientation(payload: &[u8]) -> Vec<u8> {
+    let header = b"http://ns.adobe.com/xap/1.0/\0";
+    let Some(xml_bytes) = payload.strip_prefix(header) else {
+        return payload.to_vec();
+    };
+    let Ok(mut xml) = std::str::from_utf8(xml_bytes).map(str::to_owned) else {
+        return payload.to_vec();
+    };
+    for old in ['2', '3', '4', '5', '6', '7', '8'] {
+        xml = xml.replace(
+            &format!("tiff:Orientation=\"{old}\""),
+            "tiff:Orientation=\"1\"",
+        );
+        xml = xml.replace(&format!("tiff:Orientation='{old}'"), "tiff:Orientation='1'");
+        xml = xml.replace(
+            &format!("<tiff:Orientation>{old}</tiff:Orientation>"),
+            "<tiff:Orientation>1</tiff:Orientation>",
+        );
+    }
+    let mut out = Vec::with_capacity(header.len() + xml.len());
+    out.extend_from_slice(header);
+    out.extend_from_slice(xml.as_bytes());
+    out
+}
+
+fn patch_tiff_orientation_and_dims(tiff: &mut [u8], [new_w, new_h]: [u32; 2]) {
+    if tiff.len() < 8 {
+        return;
+    }
+    let le = match &tiff[0..2] {
+        b"II" => true,
+        b"MM" => false,
+        _ => return,
+    };
+    let r16 = |buf: &[u8], off: usize| -> u16 {
+        let b = [buf[off], buf[off + 1]];
+        if le {
+            u16::from_le_bytes(b)
+        } else {
+            u16::from_be_bytes(b)
+        }
+    };
+    let r32 = |buf: &[u8], off: usize| -> u32 {
+        let b = [buf[off], buf[off + 1], buf[off + 2], buf[off + 3]];
+        if le {
+            u32::from_le_bytes(b)
+        } else {
+            u32::from_be_bytes(b)
+        }
+    };
+    let w16 = |buf: &mut [u8], off: usize, v: u16| {
+        let b = if le { v.to_le_bytes() } else { v.to_be_bytes() };
+        buf[off..off + 2].copy_from_slice(&b);
+    };
+    let w32 = |buf: &mut [u8], off: usize, v: u32| {
+        let b = if le { v.to_le_bytes() } else { v.to_be_bytes() };
+        buf[off..off + 4].copy_from_slice(&b);
+    };
+    if r16(tiff, 2) != 42 {
+        return;
+    }
+    let ifd0 = r32(tiff, 4) as usize;
+    if ifd0 < 8 || ifd0.checked_add(2).is_none_or(|n| n > tiff.len()) {
+        return;
+    }
+    let count = r16(tiff, ifd0) as usize;
+    let Some(entries_end) = count
+        .checked_mul(12)
+        .and_then(|n| ifd0.checked_add(2 + n))
+        .filter(|&end| end.checked_add(4).is_some_and(|total| total <= tiff.len()))
+    else {
+        return;
+    };
+    let mut exif_ifd = None;
+    for i in 0..count {
+        let off = ifd0 + 2 + i * 12;
+        let tag = r16(tiff, off);
+        let ty = r16(tiff, off + 2);
+        let cnt = r32(tiff, off + 4);
+        if tag == 0x0112 && ty == 3 && cnt == 1 {
+            w16(tiff, off + 8, 1);
+            w16(tiff, off + 10, 0);
+        } else if (tag == 0x0100 || tag == 0x0101) && cnt == 1 {
+            let dim = if tag == 0x0100 { new_w } else { new_h };
+            if ty == 3 && dim <= u32::from(u16::MAX) {
+                w16(tiff, off + 8, dim as u16);
+                w16(tiff, off + 10, 0);
+            } else if ty == 4 {
+                w32(tiff, off + 8, dim);
+            }
+        } else if tag == 0x8769 && ty == 4 && cnt == 1 {
+            exif_ifd = Some(r32(tiff, off + 8) as usize);
+        }
+    }
+    // Unlink any stale IFD1 embedded thumbnail while keeping ExifIFD/GPSInfoIFD intact.
+    w32(tiff, entries_end, 0);
+
+    if let Some(eifd) = exif_ifd
+        && eifd >= 8
+        && eifd.checked_add(2).is_some_and(|n| n <= tiff.len())
+    {
+        let ecount = r16(tiff, eifd) as usize;
+        if let Some(eend) = ecount
+            .checked_mul(12)
+            .and_then(|n| eifd.checked_add(2 + n))
+            .filter(|&end| end <= tiff.len())
+        {
+            let _ = eend;
+            for j in 0..ecount {
+                let off = eifd + 2 + j * 12;
+                let tag = r16(tiff, off);
+                let ty = r16(tiff, off + 2);
+                let cnt = r32(tiff, off + 4);
+                if (tag == 0xA002 || tag == 0xA003) && cnt == 1 {
+                    let dim = if tag == 0xA002 { new_w } else { new_h };
+                    if ty == 3 && dim <= u32::from(u16::MAX) {
+                        w16(tiff, off + 8, dim as u16);
+                        w16(tiff, off + 10, 0);
+                    } else if ty == 4 {
+                        w32(tiff, off + 8, dim);
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]

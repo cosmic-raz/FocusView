@@ -67,14 +67,12 @@ struct Bridge {
     service: Arc<dyn FilmstripHost>,
 }
 fn callback(userdata: *mut c_void, f: impl FnOnce(&Bridge) -> u32) -> u32 {
-    if userdata.is_null() {
+    let ptr = userdata.cast::<Bridge>();
+    if ptr.is_null() || !ptr.is_aligned() {
         return abi::INVALID;
     }
-    // SAFETY: pointer is a stable boxed Bridge, retained for the active instance.
-    catch_unwind(AssertUnwindSafe(|| {
-        f(unsafe { &*userdata.cast::<Bridge>() })
-    }))
-    .unwrap_or(abi::FAILED)
+    // SAFETY: pointer is a stable aligned boxed Bridge, retained for the active instance.
+    catch_unwind(AssertUnwindSafe(|| f(unsafe { &*ptr }))).unwrap_or(abi::FAILED)
 }
 unsafe extern "C" fn available(userdata: *mut c_void) -> u32 {
     callback(userdata, |b| {
@@ -138,18 +136,19 @@ impl Instance {
         }
     }
     fn destroy(&mut self) -> Result<()> {
-        if self.pointer.is_null() {
+        let ptr = std::mem::replace(&mut self.pointer, std::ptr::null_mut());
+        if ptr.is_null() {
             self.free_all_bridges();
             return Ok(());
         }
-        // SAFETY: module remains loaded; the creator destroys its live instance.
-        status(
-            unsafe { self.module.api.destroy.expect("validated ABI")(self.pointer) },
+        // SAFETY: module remains loaded; `self.pointer` was cleared first so a failed
+        // disposal can never double-destroy `ptr` on subsequent `Drop`.
+        let res = status(
+            unsafe { self.module.api.destroy.expect("validated ABI")(ptr) },
             Error::DisposalFailed,
-        )?;
-        self.pointer = std::ptr::null_mut();
+        );
         self.free_all_bridges();
-        Ok(())
+        res
     }
 }
 impl Drop for Instance {

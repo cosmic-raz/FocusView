@@ -44,11 +44,7 @@ impl Dialog {
             error: String::new(),
         })
     }
-    pub fn new_with_initial_text(
-        captured: Arc<Info>,
-        property: Property,
-        initial: String,
-    ) -> Self {
+    pub fn new_with_initial_text(captured: Arc<Info>, property: Property, initial: String) -> Self {
         Self {
             captured,
             property,

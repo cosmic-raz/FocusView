@@ -14,7 +14,7 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
 };
 pub type Result<T> = std::result::Result<T, String>;
-pub const MAX_SOURCE_BYTES: u64 = 128 * 1024 * 1024;
+pub const MAX_SOURCE_BYTES: u64 = 512 * 1024 * 1024;
 #[derive(Clone, Debug)]
 pub struct Source {
     identity: Identity,
@@ -30,7 +30,7 @@ pub(crate) fn check(cancel: &AtomicBool) -> Result<()> {
 fn fingerprint(source: &Identity, cancel: &AtomicBool) -> Result<[u8; 32]> {
     check(cancel)?;
     if source.bytes == 0 || source.bytes > MAX_SOURCE_BYTES {
-        return Err("Image source exceeds the 1 byte–128 MiB budget.".into());
+        return Err("Image source exceeds the 1 byte–512 MiB budget.".into());
     }
     if !source.current() {
         return Err("Image source changed or disappeared; result discarded.".into());

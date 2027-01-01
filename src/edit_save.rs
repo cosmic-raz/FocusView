@@ -185,7 +185,7 @@ impl EditorScreen {
             "Overwrite original image?",
             460.,
             |ui| {
-                ui.label("Saving these edits will replace the original file. FocusView cannot undo this.");
+                ui.label("Saving these edits will replace the original file (JPEG/PNG camera & text metadata are preserved with updated orientation; TIFF/BMP/WebP write clean pixel data). FocusView cannot undo this.");
                 ui.add_space(6.);
                 crate::ui_fonts::request(ctx, &filename);
                 let row = egui::Frame::new()

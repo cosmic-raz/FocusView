@@ -197,7 +197,9 @@ impl EditorScreen {
         }
         ui.label("Live preview; Apply groups these controls into one undo step.");
         let before = self.draft;
-        focus_visible(ui.checkbox(&mut self.draft.auto_enhance, "AUTO ENHANCE"));
+        let pointer_down = ui.input(|i| i.pointer.primary_down());
+        let mut commit_now =
+            focus_visible(ui.checkbox(&mut self.draft.auto_enhance, "AUTO ENHANCE")).changed();
         for (value, label, min, max) in [
             (&mut self.draft.exposure, "Exposure EV", -2.0, 2.0),
             (&mut self.draft.brightness, "Brightness", -100.0, 100.0),
@@ -213,10 +215,19 @@ impl EditorScreen {
             (&mut self.draft.clarity, "Clarity", -100.0, 100.0),
             (&mut self.draft.vignette, "Vignette", 0.0, 100.0),
         ] {
-            focus_visible(ui.add(egui::Slider::new(value, min..=max).text(label)));
+            let resp = focus_visible(ui.add(egui::Slider::new(value, min..=max).text(label)));
+            if resp.drag_stopped()
+                || resp.double_clicked()
+                || (resp.changed() && !resp.dragged() && !pointer_down)
+            {
+                commit_now = true;
+            }
         }
         if before != self.draft {
             self.schedule();
+        }
+        if commit_now {
+            self.commit_draft();
         }
         ui.horizontal_wrapped(|ui| {
             if button(ui, "APPLY ADJUSTMENTS").clicked() {
@@ -232,7 +243,7 @@ impl EditorScreen {
         ui.label("Non-destructive SDR tonal presets");
         if self.draft.filter != TonalFilter::None {
             let before = self.draft.filter_strength;
-            focus_visible(
+            let resp = focus_visible(
                 ui.add(
                     egui::Slider::new(&mut self.draft.filter_strength, 0.0..=100.0)
                         .suffix("%")
@@ -242,6 +253,12 @@ impl EditorScreen {
             if (self.draft.filter_strength - before).abs() > f32::EPSILON {
                 self.schedule();
             }
+            if resp.drag_stopped()
+                || resp.double_clicked()
+                || (resp.changed() && !resp.dragged() && !ui.input(|i| i.pointer.primary_down()))
+            {
+                self.commit_draft();
+            }
         }
         for filter in TonalFilter::ALL {
             if choice(ui, self.draft.filter == filter, filter.label()).clicked() {
@@ -249,6 +266,7 @@ impl EditorScreen {
                 if filter == TonalFilter::None {
                     self.draft.filter_strength = 100.0;
                 }
+                self.commit_draft();
                 self.schedule();
             }
         }

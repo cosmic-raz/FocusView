@@ -120,7 +120,11 @@ impl Fallbacks {
         if self.closing {
             return;
         }
-        self.pending |= ctx.data_mut(|d| d.remove_temp::<u8>(requests()).unwrap_or(0));
+        let absorbed = ctx.data_mut(|d| d.remove_temp::<u8>(requests()).unwrap_or(0));
+        if absorbed != 0 {
+            self.pending |= absorbed;
+            ctx.data_mut(|d| d.insert_temp(attempts(), self.attempted | self.pending));
+        }
         if let Some(task) = &mut self.task {
             if !task.stopped() {
                 return;
@@ -155,7 +159,7 @@ impl Fallbacks {
         }
         let group = 1 << next.trailing_zeros();
         self.attempted |= group;
-        ctx.data_mut(|d| d.insert_temp(attempts(), self.attempted));
+        ctx.data_mut(|d| d.insert_temp(attempts(), self.attempted | self.pending));
         let remaining = TOTAL_LIMIT.saturating_sub(self.bytes).min(FONT_LIMIT);
         if remaining == 0 {
             return;

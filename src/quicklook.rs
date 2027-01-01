@@ -111,10 +111,12 @@ pub fn sync_run_at_startup(enabled: bool) -> Result<(), String> {
     };
 
     const SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-    const VALUE_NAME: &str = "FocusViewRust";
+    const VALUE_NAME: &str = "FocusView";
+    const LEGACY_VALUE_NAME: &str = "FocusViewRust";
 
     let subkey_w: Vec<u16> = SUBKEY.encode_utf16().chain(Some(0)).collect();
     let value_w: Vec<u16> = VALUE_NAME.encode_utf16().chain(Some(0)).collect();
+    let legacy_w: Vec<u16> = LEGACY_VALUE_NAME.encode_utf16().chain(Some(0)).collect();
     let mut hkey = HKEY::default();
 
     // SAFETY: Standard Win32 registry open/create under HKCU with NUL-terminated UTF-16 strings.
@@ -135,6 +137,11 @@ pub fn sync_run_at_startup(enabled: bool) -> Result<(), String> {
         return Err(format!(
             "Could not open Windows startup registry key ({status:?})."
         ));
+    }
+
+    // Always clean up legacy pre-1.0.2 `FocusViewRust` Run value so users never get two tray launches.
+    unsafe {
+        let _ = RegDeleteValueW(hkey, PCWSTR(legacy_w.as_ptr()));
     }
 
     let result = if enabled {
@@ -319,8 +326,8 @@ pub fn bring_window_to_foreground(hwnd_raw: usize) {
         Foundation::HWND,
         System::Threading::{AttachThreadInput, GetCurrentThreadId},
         UI::WindowsAndMessaging::{
-            BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId, IsIconic, SW_RESTORE,
-            SW_SHOW, SetForegroundWindow, ShowWindow,
+            BringWindowToTop, GetForegroundWindow, GetWindowThreadProcessId, IsHungAppWindow,
+            IsIconic, SW_RESTORE, SW_SHOW, SetForegroundWindow, ShowWindow,
         },
     };
     if hwnd_raw == 0 {
@@ -335,7 +342,7 @@ pub fn bring_window_to_foreground(hwnd_raw: usize) {
             let _ = ShowWindow(hwnd, SW_SHOW);
         }
         let fg = GetForegroundWindow();
-        let fg_tid = if !fg.0.is_null() {
+        let fg_tid = if !fg.0.is_null() && !IsHungAppWindow(fg).as_bool() {
             GetWindowThreadProcessId(fg, None)
         } else {
             0
@@ -563,8 +570,11 @@ pub fn restore_window_from_quickview(
 #[cfg(windows)]
 mod win_impl {
     use super::*;
+    use std::cell::Cell;
     use std::collections::VecDeque;
+    use std::panic::{AssertUnwindSafe, catch_unwind};
     use std::sync::atomic::{AtomicIsize, AtomicU32, AtomicUsize};
+    use std::sync::mpsc;
     use std::thread::JoinHandle;
     use windows::{
         Win32::{
@@ -594,13 +604,14 @@ mod win_impl {
                     DestroyMenu, DestroyWindow, DispatchMessageW, FindWindowExW, GA_ROOT,
                     GUITHREADINFO, GetAncestor, GetClassNameW, GetCursorPos, GetForegroundWindow,
                     GetGUIThreadInfo, GetMessageW, GetWindowThreadProcessId, HC_ACTION, HHOOK,
-                    HICON, IDI_APPLICATION, KBDLLHOOKSTRUCT, LoadIconW, MF_CHECKED, MF_SEPARATOR,
-                    MF_STRING, MF_UNCHECKED, MSG, PostMessageW, PostQuitMessage,
-                    PostThreadMessageW, RegisterClassExW, SetForegroundWindow, SetWindowsHookExW,
-                    TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_RETURNCMD, TPM_RIGHTBUTTON,
-                    TrackPopupMenuEx, TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL,
-                    WM_APP, WM_CONTEXTMENU, WM_DESTROY, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK,
-                    WM_LBUTTONUP, WM_QUIT, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSEXW,
+                    HICON, IDI_APPLICATION, IsHungAppWindow, KBDLLHOOKSTRUCT, LoadIconW,
+                    MF_CHECKED, MF_SEPARATOR, MF_STRING, MF_UNCHECKED, MSG, PM_NOREMOVE,
+                    PeekMessageW, PostMessageW, PostQuitMessage, PostThreadMessageW,
+                    RegisterClassExW, SetForegroundWindow, SetWindowsHookExW, TPM_BOTTOMALIGN,
+                    TPM_LEFTALIGN, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenuEx,
+                    TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL, WM_APP, WM_CONTEXTMENU,
+                    WM_DESTROY, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDBLCLK, WM_LBUTTONUP, WM_NCDESTROY,
+                    WM_QUIT, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSEXW,
                 },
             },
         },
@@ -690,13 +701,15 @@ mod win_impl {
 
     struct WorkerState {
         shared: Arc<Shared>,
-        tray_added: bool,
+        tray_added: Cell<bool>,
         icon: HICON,
     }
 
     pub struct QuickLookService {
         shared: Option<Arc<Shared>>,
         host_hwnd: Arc<AtomicIsize>,
+        tray_stopping: Arc<AtomicBool>,
+        hook_stopping: Arc<AtomicBool>,
         tray_thread: Option<JoinHandle<()>>,
         hook_thread: Option<JoinHandle<()>>,
         last_hook: bool,
@@ -708,6 +721,8 @@ mod win_impl {
             Self {
                 shared: None,
                 host_hwnd: Arc::new(AtomicIsize::new(0)),
+                tray_stopping: Arc::new(AtomicBool::new(false)),
+                hook_stopping: Arc::new(AtomicBool::new(false)),
                 tray_thread: None,
                 hook_thread: None,
                 last_hook: false,
@@ -756,6 +771,7 @@ mod win_impl {
             }
 
             if self.tray_thread.is_none() {
+                self.tray_stopping.store(false, Ordering::Release);
                 let shared = Arc::new(Shared {
                     events: Mutex::new(VecDeque::new()),
                     hook_wanted: AtomicBool::new(state.enabled),
@@ -765,11 +781,14 @@ mod win_impl {
                 });
                 let worker_shared = Arc::clone(&shared);
                 let host_slot = Arc::clone(&self.host_hwnd);
+                let stopping = Arc::clone(&self.tray_stopping);
+                let (ready_tx, ready_rx) = mpsc::sync_channel(1);
                 match std::thread::Builder::new()
                     .name("focusview-quickview-tray".into())
-                    .spawn(move || run_tray_thread(worker_shared, host_slot))
+                    .spawn(move || run_tray_thread(worker_shared, host_slot, stopping, ready_tx))
                 {
                     Ok(handle) => {
+                        let _ = ready_rx.recv_timeout(std::time::Duration::from_secs(2));
                         self.shared = Some(shared);
                         self.tray_thread = Some(handle);
                         self.last_hook = state.enabled;
@@ -784,11 +803,17 @@ mod win_impl {
             // Manage the dedicated pure WH_KEYBOARD_LL thread independently of COM/tray.
             HOOK_ENABLED.store(state.enabled, Ordering::Release);
             if state.enabled && self.hook_thread.is_none() {
+                self.hook_stopping.store(false, Ordering::Release);
+                let stopping = Arc::clone(&self.hook_stopping);
+                let (ready_tx, ready_rx) = mpsc::sync_channel(1);
                 match std::thread::Builder::new()
                     .name("focusview-quickview-hook".into())
-                    .spawn(run_hook_thread)
+                    .spawn(move || run_hook_thread(stopping, ready_tx))
                 {
-                    Ok(handle) => self.hook_thread = Some(handle),
+                    Ok(handle) => {
+                        let _ = ready_rx.recv_timeout(std::time::Duration::from_secs(2));
+                        self.hook_thread = Some(handle);
+                    }
                     Err(err) => tracing::warn!(%err, "Could not start QuickView hook thread"),
                 }
             } else if !state.enabled && self.hook_thread.is_some() {
@@ -823,6 +848,7 @@ mod win_impl {
         }
 
         fn stop_hook_thread(&mut self) {
+            self.hook_stopping.store(true, Ordering::Release);
             HOOK_ENABLED.store(false, Ordering::Release);
             HOLD_SESSION_ACTIVE.store(false, Ordering::Release);
             let tid = HOOK_THREAD_ID.swap(0, Ordering::AcqRel);
@@ -850,6 +876,7 @@ mod win_impl {
 
         pub fn shutdown(&mut self) {
             self.stop_hook_thread();
+            self.tray_stopping.store(true, Ordering::Release);
             let raw = self.host_hwnd.swap(0, Ordering::AcqRel);
             if raw != 0 {
                 // SAFETY: Instruct our hidden tray window to clean up and exit its message loop.
@@ -879,7 +906,13 @@ mod win_impl {
 
     /// Dedicated pure-hook message-pump thread. Never performs COM, disk I/O, or modal menus,
     /// guaranteeing `<0.02 ms` hook callbacks so Windows never times out `WH_KEYBOARD_LL`.
-    fn run_hook_thread() {
+    fn run_hook_thread(stopping: Arc<AtomicBool>, ready_tx: mpsc::SyncSender<()>) {
+        let mut msg = MSG::default();
+        // Force Win32 to create this thread's message queue BEFORE publishing `HOOK_THREAD_ID`
+        // so `PostThreadMessageW(tid, WM_QUIT)` can never fail with `ERROR_INVALID_THREAD_ID`.
+        unsafe {
+            let _ = PeekMessageW(&mut msg, None, 0, 0, PM_NOREMOVE);
+        }
         let tid = unsafe { GetCurrentThreadId() };
         HOOK_THREAD_ID.store(tid, Ordering::Release);
 
@@ -888,13 +921,16 @@ mod win_impl {
             unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(low_level_keyboard_proc), hmod, 0) };
         let Ok(hhook) = hook else {
             HOOK_THREAD_ID.store(0, Ordering::Release);
+            let _ = ready_tx.send(());
             return;
         };
         HOOK_HANDLE.store(hhook.0 as isize, Ordering::Release);
+        let _ = ready_tx.send(());
 
-        let mut msg = MSG::default();
         // SAFETY: Standard Win32 message loop required for WH_KEYBOARD_LL delivery.
-        while unsafe { GetMessageW(&mut msg, None, 0, 0) }.as_bool() {
+        while !stopping.load(Ordering::Acquire)
+            && unsafe { GetMessageW(&mut msg, None, 0, 0) }.as_bool()
+        {
             unsafe {
                 let _ = TranslateMessage(&msg);
                 DispatchMessageW(&msg);
@@ -909,7 +945,12 @@ mod win_impl {
         }
     }
 
-    fn run_tray_thread(shared: Arc<Shared>, host_slot: Arc<AtomicIsize>) {
+    fn run_tray_thread(
+        shared: Arc<Shared>,
+        host_slot: Arc<AtomicIsize>,
+        stopping: Arc<AtomicBool>,
+        ready_tx: mpsc::SyncSender<()>,
+    ) {
         // SAFETY: STA COM initialization for IShellWindows queries on this dedicated thread.
         let com_ok = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_ok();
 
@@ -939,10 +980,10 @@ mod win_impl {
 
         let state = Box::new(WorkerState {
             shared,
-            tray_added: false,
+            tray_added: Cell::new(false),
             icon,
         });
-        let state_ptr = Box::into_raw(state);
+        let state_ptr: *const WorkerState = Box::into_raw(state);
 
         // SAFETY: Hidden top-level helper window for `Shell_NotifyIconW` & COM selection dispatch.
         let hwnd = unsafe {
@@ -963,8 +1004,9 @@ mod win_impl {
         };
 
         let Ok(hwnd) = hwnd else {
+            let _ = ready_tx.send(());
             unsafe {
-                drop(Box::from_raw(state_ptr));
+                drop(Box::from_raw(state_ptr.cast_mut()));
                 if com_ok {
                     CoUninitialize();
                 }
@@ -974,14 +1016,20 @@ mod win_impl {
 
         host_slot.store(hwnd.0 as isize, Ordering::Release);
         TRAY_HOST_HWND.store(hwnd.0 as isize, Ordering::Release);
+        let _ = ready_tx.send(());
 
-        unsafe {
-            let state_ref = &mut *state_ptr;
-            apply_tray_sync(hwnd, state_ref);
+        if !stopping.load(Ordering::Acquire) {
+            // SAFETY: Shared immutable borrow (`&WorkerState`); `tray_added` uses `Cell<bool>`
+            // so re-entrant `wnd_proc` invocations can never violate stacked borrows.
+            unsafe {
+                apply_tray_sync(hwnd, &*state_ptr);
+            }
         }
 
         let mut msg = MSG::default();
-        while unsafe { GetMessageW(&mut msg, None, 0, 0) }.as_bool() {
+        while !stopping.load(Ordering::Acquire)
+            && unsafe { GetMessageW(&mut msg, None, 0, 0) }.as_bool()
+        {
             unsafe {
                 let _ = TranslateMessage(&msg);
                 DispatchMessageW(&msg);
@@ -992,29 +1040,34 @@ mod win_impl {
         host_slot.store(0, Ordering::Release);
 
         unsafe {
-            let mut state = Box::from_raw(state_ptr);
-            if state.tray_added {
-                remove_tray(hwnd);
-                state.tray_added = false;
+            if windows::Win32::UI::WindowsAndMessaging::IsWindow(Some(hwnd)).as_bool() {
+                let _ = DestroyWindow(hwnd);
             }
+            let state = Box::from_raw(state_ptr.cast_mut());
+            if state.tray_added.get() {
+                remove_tray(hwnd);
+                state.tray_added.set(false);
+            }
+            drop(state);
             if com_ok {
                 CoUninitialize();
             }
         }
     }
 
-    unsafe fn apply_tray_sync(hwnd: HWND, state: &mut WorkerState) {
+    unsafe fn apply_tray_sync(hwnd: HWND, state: &WorkerState) {
         let want_hook = state.shared.hook_wanted.load(Ordering::Acquire);
         let want_tray = state.shared.tray_wanted.load(Ordering::Acquire) || want_hook;
+        let was_added = state.tray_added.get();
 
-        if want_tray && !state.tray_added {
+        if want_tray && !was_added {
             unsafe { add_or_update_tray(hwnd, state.icon, want_hook, false) };
-            state.tray_added = true;
-        } else if want_tray && state.tray_added {
+            state.tray_added.set(true);
+        } else if want_tray && was_added {
             unsafe { add_or_update_tray(hwnd, state.icon, want_hook, true) };
-        } else if !want_tray && state.tray_added {
+        } else if !want_tray && was_added {
             unsafe { remove_tray(hwnd) };
-            state.tray_added = false;
+            state.tray_added.set(false);
         }
     }
 
@@ -1097,23 +1150,42 @@ mod win_impl {
         wparam: WPARAM,
         lparam: LPARAM,
     ) -> LRESULT {
+        catch_unwind(AssertUnwindSafe(|| unsafe {
+            wnd_proc_inner(hwnd, msg, wparam, lparam)
+        }))
+        .unwrap_or(LRESULT(0))
+    }
+
+    unsafe fn wnd_proc_inner(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
         use windows::Win32::UI::WindowsAndMessaging::{
             CREATESTRUCTW, GWLP_USERDATA, GetWindowLongPtrW, SetWindowLongPtrW, WM_NCCREATE,
         };
 
         if msg == WM_NCCREATE {
-            let cs = unsafe { &*(lparam.0 as *const CREATESTRUCTW) };
-            unsafe {
-                SetWindowLongPtrW(hwnd, GWLP_USERDATA, cs.lpCreateParams as isize);
+            let cs_ptr = lparam.0 as *const CREATESTRUCTW;
+            if !cs_ptr.is_null() && cs_ptr.is_aligned() {
+                let cs = unsafe { &*cs_ptr };
+                unsafe {
+                    SetWindowLongPtrW(hwnd, GWLP_USERDATA, cs.lpCreateParams as isize);
+                }
             }
             return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
         }
 
-        let ptr = unsafe { GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut WorkerState };
-        if ptr.is_null() {
+        if msg == WM_NCDESTROY {
+            unsafe {
+                SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+            }
             return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
         }
-        let state = unsafe { &mut *ptr };
+
+        let ptr = unsafe { GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const WorkerState };
+        if ptr.is_null() || !ptr.is_aligned() {
+            return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
+        }
+        // SAFETY: Shared immutable `&WorkerState` valid for the window's entire lifetime
+        // until `WM_NCDESTROY` clears `GWLP_USERDATA` before `Box::from_raw`.
+        let state = unsafe { &*ptr };
 
         match msg {
             WM_APP_SYNC => {
@@ -1125,13 +1197,13 @@ mod win_impl {
                 let hold_gen = lparam.0 as usize;
                 let allow_media = state.shared.allow_media.load(Ordering::Acquire);
                 if let Some(path) = query_selected_file(fg)
-                    && path.is_file()
                     && is_quicklook_previewable_path(&path, allow_media)
                 {
+                    let is_unc = path.as_os_str().to_string_lossy().starts_with(r"\\");
+                    if !is_unc && !path.is_file() {
+                        return LRESULT(0);
+                    }
                     // Guard against fast Space release in Hold mode before COM query returned.
-                    // Note: do NOT check `GetAsyncKeyState(VK_SPACE)` here because swallowing
-                    // `WM_KEYDOWN` in `WH_KEYBOARD_LL` intentionally prevents Windows from
-                    // marking Space down in the OS async key state table.
                     if hold_gen != 0
                         && (!HOLD_SESSION_ACTIVE.load(Ordering::Acquire)
                             || HOLD_GENERATION.load(Ordering::Acquire) != hold_gen)
@@ -1163,9 +1235,8 @@ mod win_impl {
             }
             WM_APP_SHUTDOWN => {
                 unsafe {
-                    if state.tray_added {
+                    if state.tray_added.replace(false) {
                         remove_tray(hwnd);
-                        state.tray_added = false;
                     }
                     let _ = DestroyWindow(hwnd);
                 }
@@ -1173,9 +1244,8 @@ mod win_impl {
             }
             WM_DESTROY => {
                 unsafe {
-                    if state.tray_added {
+                    if state.tray_added.replace(false) {
                         remove_tray(hwnd);
-                        state.tray_added = false;
                     }
                     PostQuitMessage(0);
                 }
@@ -1230,9 +1300,26 @@ mod win_impl {
         lparam: LPARAM,
     ) -> LRESULT {
         let hhook = HHOOK(HOOK_HANDLE.load(Ordering::Relaxed) as *mut _);
-        if code == HC_ACTION as i32 && HOOK_ENABLED.load(Ordering::Relaxed) {
+        catch_unwind(AssertUnwindSafe(|| unsafe {
+            low_level_keyboard_inner(hhook, code, wparam, lparam)
+        }))
+        .unwrap_or_else(|_| unsafe { CallNextHookEx(Some(hhook), code, wparam, lparam) })
+    }
+
+    unsafe fn low_level_keyboard_inner(
+        hhook: HHOOK,
+        code: i32,
+        wparam: WPARAM,
+        lparam: LPARAM,
+    ) -> LRESULT {
+        let kb_ptr = lparam.0 as *const KBDLLHOOKSTRUCT;
+        if code == HC_ACTION as i32
+            && HOOK_ENABLED.load(Ordering::Relaxed)
+            && !kb_ptr.is_null()
+            && kb_ptr.is_aligned()
+        {
             let msg = wparam.0 as u32;
-            let info = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
+            let info = unsafe { &*kb_ptr };
             // `LLKHF_INJECTED` = 0x10; ignore synthetic/injected keys.
             if (info.flags.0 & 0x10) == 0 {
                 // Space release: clear keydown state and immediately close Hold-to-Preview sessions.
@@ -1364,6 +1451,9 @@ mod win_impl {
     /// Queries the single currently selected filesystem path in a foreground File Explorer
     /// or Desktop window using `IShellWindows` -> `IShellBrowser` -> `IFolderView2`.
     fn query_selected_file(fg: HWND) -> Option<PathBuf> {
+        if fg.0.is_null() || unsafe { IsHungAppWindow(fg) }.as_bool() {
+            return None;
+        }
         let fg_class = read_class_name(fg)?;
         let is_desktop = matches!(fg_class.as_str(), "Progman" | "WorkerW");
 

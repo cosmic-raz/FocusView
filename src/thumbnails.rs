@@ -397,7 +397,12 @@ impl Thumbnails {
         if let Some(worker) = &self.worker {
             worker.submit(self.epoch, std::mem::take(&mut self.requested), paused);
         }
-        if paused {
+        if paused
+            && self
+                .worker
+                .as_ref()
+                .is_some_and(Worker::has_unfinished_work)
+        {
             ctx.request_repaint_after(std::time::Duration::from_millis(80));
         }
     }

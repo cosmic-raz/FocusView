@@ -12,15 +12,17 @@ impl Fixture {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         std::fs::create_dir(&root).unwrap();
-        for index in 0..10 {
-            image::RgbaImage::from_pixel(2, 2, image::Rgba([index, 90, 80, 255]))
+        for index in 0..(MAX_RESULTS + 2) {
+            image::RgbaImage::from_pixel(2, 2, image::Rgba([index as u8, 90, 80, 255]))
                 .save(root.join(format!("{index}.png")))
                 .unwrap();
         }
         Self(root)
     }
     fn paths(&self) -> Vec<PathBuf> {
-        (0..10).map(|i| self.0.join(format!("{i}.png"))).collect()
+        (0..(MAX_RESULTS + 2))
+            .map(|i| self.0.join(format!("{i}.png")))
+            .collect()
     }
 }
 impl Drop for Fixture {
@@ -72,11 +74,16 @@ fn active_thumbnail_stop_refuses_late_work_and_drop_joins_without_a_final_poll()
     let before = std::fs::read(&path).unwrap();
     let (entered_tx, entered_rx) = mpsc::channel();
     let (release_tx, release_rx) = mpsc::channel();
+    let release_rx = std::sync::Mutex::new(release_rx);
     let acknowledged = Arc::new(AtomicBool::new(false));
     let observed = acknowledged.clone();
     let mut worker = Worker::start_with(egui::Context::default(), move |path, cancel| {
         entered_tx.send(()).unwrap();
-        release_rx.recv_timeout(Duration::from_secs(4)).unwrap();
+        release_rx
+            .lock()
+            .unwrap()
+            .recv_timeout(Duration::from_secs(4))
+            .unwrap();
         observed.store(cancel(), Ordering::Release);
         pixels(path)
     });
@@ -129,6 +136,7 @@ fn a_new_epoch_reloads_the_same_path_without_publishing_old_pixels() {
     let path = fixture.paths().remove(0);
     let (entered_tx, entered_rx) = mpsc::channel();
     let (release_tx, release_rx) = mpsc::channel();
+    let release_rx = std::sync::Mutex::new(release_rx);
     let calls = Arc::new(AtomicUsize::new(0));
     let observed_calls = calls.clone();
     let acknowledged = Arc::new(AtomicBool::new(false));
@@ -136,7 +144,11 @@ fn a_new_epoch_reloads_the_same_path_without_publishing_old_pixels() {
     let worker = Worker::start_with(egui::Context::default(), move |path, cancel| {
         if observed_calls.fetch_add(1, Ordering::Relaxed) == 0 {
             entered_tx.send(()).unwrap();
-            release_rx.recv_timeout(Duration::from_secs(4)).unwrap();
+            release_rx
+                .lock()
+                .unwrap()
+                .recv_timeout(Duration::from_secs(4))
+                .unwrap();
             observed.store(cancel(), Ordering::Release);
         }
         pixels(path)
@@ -157,10 +169,9 @@ fn a_new_epoch_reloads_the_same_path_without_publishing_old_pixels() {
 fn a_single_file_panic_reports_failure_and_the_next_thumbnail_still_decodes() {
     let fixture = Fixture::new();
     let paths = fixture.paths();
-    let mut first = true;
+    let first = AtomicBool::new(true);
     let worker = Worker::start_with(egui::Context::default(), move |path, _| {
-        if first {
-            first = false;
+        if first.swap(false, Ordering::AcqRel) {
             panic!("controlled thumbnail panic");
         }
         pixels(path)

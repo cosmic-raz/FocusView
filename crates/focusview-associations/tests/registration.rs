@@ -43,9 +43,9 @@ impl Store for Memory {
 }
 fn plan() -> Plan {
     #[cfg(windows)]
-    let path = Path::new(r"C:\Synthetic Folder\FocusView Rust\focusview-rust.exe");
+    let path = Path::new(r"C:\Synthetic Folder\FocusView\FocusView.exe");
     #[cfg(not(windows))]
-    let path = Path::new("/synthetic folder/focusview-rust.exe");
+    let path = Path::new("/synthetic folder/FocusView.exe");
     Plan::new(path, [".PNG".into(), " .jpg ".into(), ".png".into()]).unwrap()
 }
 #[test]
@@ -59,9 +59,11 @@ fn independent_quoted_plan_never_writes_extension_defaults_or_userchoice() {
     for address in plan.values().keys() {
         assert!(!address.key.contains("UserChoice"));
         assert!(!address.key.starts_with(r"Software\Classes\."));
-        assert!(!address.key.contains(r"Software\FocusView\"));
+        assert!(!address.key.contains(r"Software\FocusViewRust\"));
         assert!(
-            address.key.contains("FocusViewRust")
+            address.key.contains(r"Software\FocusView\")
+                || address.key == PROG_KEY
+                || address.key.starts_with(&format!("{PROG_KEY}\\"))
                 || address.key == REGISTERED
                 || address.key == APP_KEY
                 || address.key.starts_with(&format!("{APP_KEY}\\"))
@@ -192,7 +194,7 @@ fn explicit_portable_copy_replacement_rechecks_old_ownership_and_old_uninstall_r
             .parent()
             .unwrap()
             .join("moved")
-            .join("focusview-rust.exe"),
+            .join("FocusView.exe"),
         [".png".into()],
     )
     .unwrap();

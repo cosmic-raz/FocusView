@@ -7,7 +7,8 @@ use std::{
     io::Read,
     path::{Path, PathBuf},
 };
-pub const APP_ID: &str = "FocusView.Rust.Independent";
+pub const APP_ID: &str = "FocusView";
+const LEGACY_APP_ID: &str = "FocusView.Rust.Independent";
 pub(crate) const MANIFEST: &str = "package.json";
 const MAX_CONTROL: usize = 2 * 1024 * 1024;
 #[derive(Debug)]
@@ -54,7 +55,7 @@ fn hex(s: &str, n: usize) -> bool {
 impl Manifest {
     pub fn validate(&self) -> Result<()> {
         if self.schema != 1
-            || self.application != APP_ID
+            || (self.application != APP_ID && self.application != LEGACY_APP_ID)
             || self.architecture != "windows-x86_64"
             || self.version.is_empty()
             || self.version.len() > 80
@@ -115,8 +116,14 @@ impl Manifest {
                 }
             }
         }
+        if !self
+            .files
+            .iter()
+            .any(|f| f.path == "FocusView.exe" || f.path == "focusview-rust.exe")
+        {
+            return Err("Required package member missing: FocusView.exe".into());
+        }
         for required in [
-            "focusview-rust.exe",
             "focusview_filmstrip_component.dll",
             "vcruntime140.dll",
             "third-party.json",

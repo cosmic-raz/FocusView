@@ -171,6 +171,7 @@ struct PaneSurface {
     painted_generation: Option<u64>,
     view: ViewTransform,
     loading: bool,
+    hdr_refused: bool,
     message: String,
     detail: DetailState,
     detail_ready_at: Option<Instant>,
@@ -774,7 +775,11 @@ impl Viewer {
             || !self.panes[self.nav.active.index()]
                 .presented
                 .as_ref()
-                .is_some_and(|p| p.editor_safe)
+                .is_some_and(|p| {
+                    p.editor_safe
+                        && (p.source_size.contains(&0)
+                            || crate::edit_model::check_size(p.source_size).is_ok())
+                })
             || !self.nav.selected_path(self.nav.active).is_some_and(|p| {
                 matches!(
                     crate::m5_formats::classify(p),
@@ -824,6 +829,8 @@ impl Viewer {
         self.erase.hide();
         self.prefetch.cancel();
         self.invalidate_refinement();
+        #[cfg(windows)]
+        self.suspend_media_for_modal_or_editor();
         self.cancel_animation(Pane::Primary);
         self.cancel_animation(Pane::Compare);
         self.held_navigation.reset();
@@ -1031,6 +1038,7 @@ impl Viewer {
     /// preserve its preview request and offer single-file navigation rather
     /// than silently navigating stale files from the previous directory.
     fn fallback_after_scan_error(&mut self, error: &str) {
+        self.browser.history_intent = None;
         if let Some(opening) = self.opening.as_ref()
             && opening.folder_generation == self.folder_generation
         {
@@ -1321,6 +1329,7 @@ impl Viewer {
             surface.view.fit();
         }
         surface.loading = true;
+        surface.hdr_refused = false;
         surface.message.clear();
         self.global_message.clear();
         if self
@@ -1461,7 +1470,12 @@ impl Viewer {
         let Some(primary) = self.nav.selected[Pane::Primary.index()] else {
             return;
         };
-        let Some(index) = self.nav.files.iter().position(|file| file == path) else {
+        let Some(index) = self
+            .nav
+            .files
+            .iter()
+            .position(|file| crate::live_folder::same_path(file, path))
+        else {
             return;
         };
         if crate::m5_formats::audio(path)
@@ -1534,6 +1548,18 @@ impl Viewer {
     }
 
     fn toggle_wipe(&mut self) {
+        #[cfg(windows)]
+        if !self.nav.wipe
+            && (self.videos.iter().any(Option::is_some)
+                || [Pane::Primary, Pane::Compare].into_iter().any(|pane| {
+                    self.nav
+                        .selected_path(pane)
+                        .is_some_and(|p| crate::m5_formats::playback(p))
+                }))
+        {
+            self.global_message = "Compare wipe is available for still images only.".into();
+            return;
+        }
         self.nav.toggle_wipe();
         if self.nav.wipe {
             let primary = self.panes[Pane::Primary.index()].view;
@@ -1631,7 +1657,7 @@ impl Viewer {
                 .nav
                 .selected_path(pane)
                 .is_some_and(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("png")));
-            png_selected && (surface.loading || !surface.message.is_empty())
+            png_selected && (surface.loading || surface.hdr_refused)
         });
         self.display.poll(ctx, hdr_active);
         let generation = crate::m5_display::generation();
@@ -1678,6 +1704,7 @@ impl Viewer {
             }
             self.force_pixels[i] = true;
             self.panes[i].loading = true;
+            self.panes[i].hdr_refused = false;
             self.panes[i].provisional = None;
             self.panes[i].message.clear();
             self.panes[i].detail = DetailState::Preview;
@@ -1778,74 +1805,94 @@ impl Viewer {
                     && ctx.input(|i| i.pointer.button_down(egui::PointerButton::Middle))
             })
             .map(|(pane, _)| pane);
-        let active = lens_pane.unwrap_or(self.nav.active);
-        let pane = active.index();
-        if self.panes[pane].detail != DetailState::Preview || self.panes[pane].view.gliding() {
-            return;
-        }
-        let Some(ready_at) = self.panes[pane].detail_ready_at else {
+        let primary_candidate = lens_pane.unwrap_or(self.nav.active);
+        let candidates: &[Pane] = if lens_pane.is_none() && self.nav.compare {
+            if primary_candidate == Pane::Primary {
+                &[Pane::Primary, Pane::Compare]
+            } else {
+                &[Pane::Compare, Pane::Primary]
+            }
+        } else if primary_candidate == Pane::Primary {
+            &[Pane::Primary]
+        } else {
+            &[Pane::Compare]
+        };
+        let Some(full_stage) = self.last_stage else {
             return;
         };
-        if Instant::now() < ready_at {
-            ctx.request_repaint_after(ready_at.saturating_duration_since(Instant::now()));
+        for &active in candidates {
+            let pane = active.index();
+            if self.panes[pane].detail != DetailState::Preview || self.panes[pane].view.gliding() {
+                continue;
+            }
+            let Some(ready_at) = self.panes[pane].detail_ready_at else {
+                continue;
+            };
+            if Instant::now() < ready_at {
+                ctx.request_repaint_after(ready_at.saturating_duration_since(Instant::now()));
+                continue;
+            }
+            let Some(shown) = &self.panes[pane].presented else {
+                continue;
+            };
+            if !self
+                .nav
+                .is_current(active, self.nav.generations[pane], &shown.path)
+            {
+                continue;
+            }
+            if shown.preview_size == [shown.source_size[0] as usize, shown.source_size[1] as usize]
+            {
+                self.panes[pane].detail = DetailState::SourceResolution;
+                continue;
+            }
+            let stage = if !self.nav.compare || self.nav.wipe {
+                full_stage
+            } else {
+                Self::split_stage_rect(full_stage, active)
+            };
+            let orientation = self.orientation.confirmed.get(&shown.path);
+            let decoded = orientation.dimensions(shown.preview_size.map(|edge| edge as u32));
+            if lens_pane.is_none()
+                && !self.panes[pane].view.needs_more_pixels(
+                    self.displayed_size(shown),
+                    decoded,
+                    stage,
+                    ctx.pixels_per_point(),
+                )
+            {
+                continue;
+            }
+            if shown.backend == decoder::DecodeBackend::Portable {
+                self.panes[pane].detail =
+                    DetailState::Limited("PREVIEW / NATIVE REFINEMENT UNAVAILABLE".into());
+                continue;
+            }
+            let gpu_edge = u32::try_from(ctx.input(|i| i.max_texture_side)).unwrap_or(u32::MAX);
+            #[cfg(windows)]
+            if let Err(reason) = crate::windows_imaging::full_pixel_bytes(
+                shown.source_size[0],
+                shown.source_size[1],
+                gpu_edge,
+            ) {
+                self.panes[pane].detail = DetailState::Limited(format!("PREVIEW / {reason}"));
+                continue;
+            }
+            let request = DetailRequest {
+                pane: active,
+                generation: self.nav.generations[pane],
+                path: shown.path.clone(),
+                stamp: shown.stamp,
+                source_size: shown.source_size,
+                gpu_edge,
+            };
+            self.prefetch.cancel();
+            self.panes[pane].detail = match self.refinement.schedule(request) {
+                Ok(ticket) => DetailState::Queued(ticket),
+                Err(error) => DetailState::Limited(format!("PREVIEW / {error}")),
+            };
             return;
         }
-        let Some(shown) = &self.panes[pane].presented else {
-            return;
-        };
-        if !self
-            .nav
-            .is_current(active, self.nav.generations[pane], &shown.path)
-        {
-            return;
-        }
-        if shown.preview_size == [shown.source_size[0] as usize, shown.source_size[1] as usize] {
-            self.panes[pane].detail = DetailState::SourceResolution;
-            return;
-        }
-        let Some(stage) = self.active_stage_rect(ctx) else {
-            return;
-        };
-        let orientation = self.orientation.confirmed.get(&shown.path);
-        let decoded = orientation.dimensions(shown.preview_size.map(|edge| edge as u32));
-        if lens_pane.is_none()
-            && !self.panes[pane].view.needs_more_pixels(
-                self.displayed_size(shown),
-                decoded,
-                stage,
-                ctx.pixels_per_point(),
-            )
-        {
-            return;
-        }
-        if shown.backend == decoder::DecodeBackend::Portable {
-            self.panes[pane].detail =
-                DetailState::Limited("PREVIEW / NATIVE REFINEMENT UNAVAILABLE".into());
-            return;
-        }
-        let gpu_edge = u32::try_from(ctx.input(|i| i.max_texture_side)).unwrap_or(u32::MAX);
-        #[cfg(windows)]
-        if let Err(reason) = crate::windows_imaging::full_pixel_bytes(
-            shown.source_size[0],
-            shown.source_size[1],
-            gpu_edge,
-        ) {
-            self.panes[pane].detail = DetailState::Limited(format!("PREVIEW / {reason}"));
-            return;
-        }
-        let request = DetailRequest {
-            pane: active,
-            generation: self.nav.generations[pane],
-            path: shown.path.clone(),
-            stamp: shown.stamp,
-            source_size: shown.source_size,
-            gpu_edge,
-        };
-        self.prefetch.cancel();
-        self.panes[pane].detail = match self.refinement.schedule(request) {
-            Ok(ticket) => DetailState::Queued(ticket),
-            Err(error) => DetailState::Limited(format!("PREVIEW / {error}")),
-        };
     }
 
     fn poll_decoder(&mut self, ctx: &egui::Context) {
@@ -1973,6 +2020,7 @@ impl Viewer {
                             Some(crate::analysis_ui::current::preview(&result.path, &frame));
                     }
                     self.force_pixels[pane] = false;
+                    self.panes[pane].hdr_refused = false;
                     self.panes[pane].message.clear();
                     self.panes[pane].detail = DetailState::Preview;
                     self.panes[pane].detail_ready_at = Some(Instant::now() + SETTLE_DELAY);
@@ -2017,11 +2065,14 @@ impl Viewer {
                         self.live_retries[pane] -= 1;
                         self.live_retry_at[pane] =
                             Some(Instant::now() + Duration::from_millis(600));
+                        self.panes[pane].hdr_refused = false;
                         self.panes[pane].message =
                             "FILE IS BEING UPDATED · RETRYING (LAST GOOD PIXELS MAY BE SHOWN)"
                                 .into();
                         ctx.request_repaint_after(Duration::from_millis(600));
                     } else {
+                        self.panes[pane].hdr_refused =
+                            error.contains("HDR") || error.contains("PQ ");
                         self.panes[pane].message = format!("IMAGE ERROR: {error} · F5 TO RETRY");
                     }
                     tracing::warn!(pane = ?result.pane, %error, "decoder error");
@@ -2196,8 +2247,10 @@ impl Viewer {
         }
         self.settings_window.visible = false;
         self.shortcut_reference.visible = false;
+        self.editor = None;
         #[cfg(windows)]
         {
+            self.always_on_top = false;
             self.media_overlays.close_interactive();
             self.media_overlays.osd.clear();
             self.media_overlays
@@ -2223,7 +2276,17 @@ impl Viewer {
         self.folder_ticket
             .store(self.folder_generation, Ordering::Release);
         self.recent_gpu.clear();
+        self.thumbnails.reset();
+        self.invalidate_refinement();
         self.prefetch.cancel();
+        if self
+            .settings
+            .as_ref()
+            .is_some_and(|s| s.loaded && !s.readonly && !s.closing)
+        {
+            let snapshot = self.settings_snapshot();
+            let _ = self.settings.as_mut().unwrap().queue_if_changed(snapshot);
+        }
         ctx.send_viewport_cmd_to(
             egui::ViewportId::ROOT,
             egui::ViewportCommand::WindowLevel(egui::WindowLevel::Normal),
@@ -2245,10 +2308,8 @@ impl Viewer {
         let was_in_tray = self.in_tray;
         let saved_bounds = self.saved_bounds_before_quicklook.take();
         #[cfg(windows)]
-        let target_bounds = crate::quicklook::normal_restore_bounds(
-            self.main_hwnd.unwrap_or(0),
-            saved_bounds,
-        );
+        let target_bounds =
+            crate::quicklook::normal_restore_bounds(self.main_hwnd.unwrap_or(0), saved_bounds);
         #[cfg(not(windows))]
         let target_bounds = saved_bounds;
         self.quickview_anchor_hwnd = 0;
@@ -2312,6 +2373,12 @@ impl Viewer {
         if let Some(rx) = &self.tray_handoff {
             rx.set_in_tray(self.in_tray);
             if let Some(req) = rx.take_pending() {
+                if req.quit {
+                    self.explicit_quit = true;
+                    self.in_tray = false;
+                    self.request_window_close(ctx);
+                    return;
+                }
                 self.promote_quicklook_to_app(ctx);
                 if let Some(path) = req.path {
                     self.open_target(&path);
@@ -2340,9 +2407,7 @@ impl Viewer {
                             // visible as a full app window — never overwrite saved normal
                             // bounds while hidden in tray or already in QuickView.
                             #[cfg(windows)]
-                            if !was_in_tray
-                                && let Some(hwnd) = self.main_hwnd
-                            {
+                            if !was_in_tray && let Some(hwnd) = self.main_hwnd {
                                 self.saved_bounds_before_quicklook =
                                     crate::quicklook::capture_window_bounds(hwnd);
                             }
@@ -2451,6 +2516,7 @@ impl Viewer {
             self.browser.cancel_address_edit();
             return;
         }
+        let ai_drop_active = self.agent.visible && !self.agent.is_busy();
         let (actions, bounds) = browser_ui::explorer(
             ui,
             &mut self.browser,
@@ -2458,6 +2524,7 @@ impl Viewer {
             &mut self.thumbnails,
             &mut self.preferences,
             self.folder_loading,
+            ai_drop_active,
         );
         let grip_bounds = Rect::from_min_max(
             pos2(bounds.right() - 10., bounds.top()),
@@ -2494,6 +2561,7 @@ impl Viewer {
         if !self.filmstrip {
             return;
         }
+        let ai_drop_active = self.agent.visible && !self.agent.is_busy();
         for action in browser_ui::filmstrip(
             ui,
             &mut self.browser,
@@ -2501,6 +2569,7 @@ impl Viewer {
             &mut self.thumbnails,
             &mut self.preferences,
             self.folder_loading,
+            ai_drop_active,
         ) {
             self.browse_action(action);
         }
@@ -2741,11 +2810,8 @@ impl Viewer {
             let display = self.panes[pane.index()]
                 .view
                 .display_size(source, viewport, ppp);
-            let can_pan =
-                display.x > viewport.width() + 1.0 || display.y > viewport.height() + 1.0;
-            let force_drag = ui
-                .ctx()
-                .input(|i| i.modifiers.alt || i.modifiers.shift);
+            let can_pan = display.x > viewport.width() + 1.0 || display.y > viewport.height() + 1.0;
+            let force_drag = ui.ctx().input(|i| i.modifiers.alt || i.modifiers.shift);
             let allow_stage_drag = !annotating
                 && self.agent.visible
                 && !self.agent.is_busy()
@@ -2896,9 +2962,10 @@ impl Viewer {
             .as_ref()
             .map(|p| {
                 let sz = self.displayed_size(p);
-                let disp = self.panes[pane]
-                    .view
-                    .display_size(sz, bounds, ui.ctx().pixels_per_point());
+                let disp =
+                    self.panes[pane]
+                        .view
+                        .display_size(sz, bounds, ui.ctx().pixels_per_point());
                 disp.x > bounds.width() + 1.0 || disp.y > bounds.height() + 1.0
             })
             .unwrap_or(false);
@@ -3095,12 +3162,14 @@ impl Viewer {
             let card_size = vec2(204., 48.);
             let content = ctx.content_rect();
             let raw_min = pos + vec2(14., 14.);
-            let clamped_x = raw_min
-                .x
-                .clamp(content.left() + 8., (content.right() - card_size.x - 8.).max(content.left() + 8.));
-            let clamped_y = raw_min
-                .y
-                .clamp(content.top() + 8., (content.bottom() - card_size.y - 8.).max(content.top() + 8.));
+            let clamped_x = raw_min.x.clamp(
+                content.left() + 8.,
+                (content.right() - card_size.x - 8.).max(content.left() + 8.),
+            );
+            let clamped_y = raw_min.y.clamp(
+                content.top() + 8.,
+                (content.bottom() - card_size.y - 8.).max(content.top() + 8.),
+            );
             let card_rect = Rect::from_min_size(pos2(clamped_x, clamped_y), card_size);
             painter.rect_filled(card_rect, 6., PANEL);
             painter.rect_stroke(
@@ -3245,7 +3314,10 @@ impl Viewer {
                     );
                     let label_rect = Rect::from_min_max(
                         pos2(status.left() + 6., status.top()),
-                        pos2((status.right() - 26.).max(status.left() + 20.), status.bottom()),
+                        pos2(
+                            (status.right() - 26.).max(status.left() + 20.),
+                            status.bottom(),
+                        ),
                     );
                     crate::ui_accessibility::announce(
                         ui.put(
@@ -3319,6 +3391,7 @@ impl eframe::App for Viewer {
         #[cfg(windows)]
         if !slideshow_minimized
             && !self.in_tray
+            && self.editor.is_none()
             && (self.videos.iter().any(Option::is_some) || self.audio_queue.is_some())
         {
             self.poll_videos(ctx, false);
@@ -3411,11 +3484,7 @@ impl eframe::App for Viewer {
         {
             self.media_overlays.in_canvas_more_open = false;
         }
-        #[cfg(windows)]
-        let hide_top_bar = self.fullscreen_video_cinema();
-        #[cfg(not(windows))]
-        let hide_top_bar = false;
-        if hide_top_bar {
+        if self.fullscreen {
             #[cfg(windows)]
             if let Some(window) = &self.native_gestures {
                 window.set_captions(vec![]);
@@ -3501,7 +3570,9 @@ impl eframe::App for Viewer {
         }
         self.thumbnails.begin_frame(
             &ctx,
-            self.explorer || self.filmstrip || self.ai_workspace.uses_thumbnails(self.agent.visible),
+            self.explorer
+                || self.filmstrip
+                || self.ai_workspace.uses_thumbnails(self.agent.visible),
         );
         if self.viewer_export_pending()
             || self.agent.consent_open()
@@ -3673,8 +3744,7 @@ impl eframe::App for Viewer {
         self.show_media_overlays(&ctx);
         #[cfg(windows)]
         self.sync_video_airspace(&ctx);
-        let paused =
-            self.folder_loading || self.file_worker.busy || self.held_navigation.active();
+        let paused = self.folder_loading || self.file_worker.busy || self.held_navigation.active();
         self.thumbnails.end_frame(&ctx, paused);
         self.finish_close(&ctx, false, false);
         #[cfg(windows)]
@@ -4171,15 +4241,24 @@ mod tests {
         ctx.run_ui(key_event(Key::Space, true, true), |ui| {
             consumed = viewer.handle_quickview_keys(ui.ctx());
             space_remained = ui.ctx().input(|i| {
-                i.events
-                    .iter()
-                    .any(|e| matches!(e, egui::Event::Key { key: Key::Space, .. }))
+                i.events.iter().any(|e| {
+                    matches!(
+                        e,
+                        egui::Event::Key {
+                            key: Key::Space,
+                            ..
+                        }
+                    )
+                })
             });
         })
         .textures_delta
         .clear();
         assert!(!consumed);
-        assert!(!space_remained, "Hold Space repeat must be stripped from egui");
+        assert!(
+            !space_remained,
+            "Hold Space repeat must be stripped from egui"
+        );
         assert!(viewer.quicklook_preview);
 
         ctx.run_ui(key_event(Key::Space, false, false), |ui| {

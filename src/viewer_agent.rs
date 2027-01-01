@@ -238,9 +238,17 @@ impl Viewer {
                         .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(&name))
                 }) {
                     if self.editor.is_none() {
-                        self.nav.open_compare(index);
-                        self.request(Pane::Compare, index);
-                        self.agent.status = format!("Comparing with {name}.");
+                        let target = self.nav.files[index].clone();
+                        let prev_cmp = self.nav.selected[Pane::Compare.index()];
+                        let was_cmp = self.nav.compare;
+                        self.compare_with_thumbnail(&target);
+                        if self.nav.compare
+                            && (!was_cmp || self.nav.selected[Pane::Compare.index()] != prev_cmp)
+                        {
+                            self.agent.status = format!("Comparing with {name}.");
+                        } else if !self.global_message.is_empty() {
+                            self.agent.status = self.global_message.clone();
+                        }
                     } else {
                         self.agent.status = "Exit Editor to compare side-by-side.".into();
                     }
@@ -252,35 +260,37 @@ impl Viewer {
             Some(crate::agent_ui::Action::WriteMetadata { title, keywords }) => {
                 #[cfg(windows)]
                 {
-                    if let Some(path) = self.nav.selected_path(self.nav.active).cloned() {
-                        let cancel = std::sync::atomic::AtomicBool::new(false);
-                        let info_res = focusview_metadata_windows::locale::decimal().and_then(
-                            |dec| focusview_metadata_windows::info::read(&path, &cancel, &dec),
-                        );
-                        match info_res {
-                            Ok(info) => {
-                                let (prop, initial) = if let Some(t) = title {
-                                    (focusview_metadata_edit::value::Property::Title, t)
-                                } else if let Some(k) = keywords {
-                                    (focusview_metadata_edit::value::Property::Keywords, k)
-                                } else {
-                                    return;
+                    let (prop, initial) = if let Some(t) = title {
+                        (focusview_metadata_edit::value::Property::Title, t)
+                    } else if let Some(k) = keywords {
+                        (focusview_metadata_edit::value::Property::Keywords, k)
+                    } else {
+                        return;
+                    };
+                    let pane = self.nav.active;
+                    if let Some(path) = self.nav.selected_path(pane).cloned() {
+                        let stamp_res = self.panes[pane.index()]
+                            .presented
+                            .as_ref()
+                            .filter(|shown| crate::live_folder::same_path(&shown.path, &path))
+                            .map(|shown| Ok(shown.stamp))
+                            .unwrap_or_else(|| crate::decoder::SourceStamp::read(&path));
+                        match stamp_res {
+                            Ok(stamp) => {
+                                let capture = crate::metadata_runtime::Capture {
+                                    pane: pane.index(),
+                                    generation: self.nav.generations[pane.index()],
+                                    path,
+                                    stamp,
                                 };
-                                self.metadata_edit = Some(
-                                    crate::metadata_edit_ui::Dialog::new_with_initial_text(
-                                        std::sync::Arc::new(info),
-                                        prop,
-                                        initial,
-                                    ),
-                                );
-                                self.agent.status =
-                                    "Opened metadata editor pre-filled with AI suggestion.".into();
+                                self.agent.status = "Reading image metadata…".into();
+                                self.metadata
+                                    .request_agent_edit(ctx, capture, prop, initial);
                                 ctx.request_repaint();
                             }
                             Err(err) => {
-                                self.agent.status = format!(
-                                    "Metadata write unavailable for this file format: {err}"
-                                );
+                                self.agent.status =
+                                    format!("Metadata write unavailable for this file: {err}");
                             }
                         }
                     }
@@ -330,6 +340,8 @@ impl Viewer {
                     self.erase.hide();
                     self.prefetch.cancel();
                     self.invalidate_refinement();
+                    #[cfg(windows)]
+                    self.suspend_media_for_modal_or_editor();
                     self.cancel_animation(Pane::Primary);
                     self.cancel_animation(Pane::Compare);
                     self.held_navigation.reset();
@@ -341,7 +353,8 @@ impl Viewer {
                 }
                 if let Some(editor) = &mut self.editor {
                     editor.apply_ai_grade(adjustments);
-                    self.agent.status = "Applied AI color grade in Editor (non-destructive).".into();
+                    self.agent.status =
+                        "Applied AI color grade in Editor (non-destructive).".into();
                     ctx.request_repaint();
                 } else {
                     self.agent.status = "Open a still image first to apply a color grade.".into();
@@ -355,8 +368,8 @@ impl Viewer {
                         .iter()
                         .position(|p| crate::live_folder::same_path(p, &path))
                     {
-                        self.nav.open_compare(index);
-                        self.request(Pane::Compare, index);
+                        let target = self.nav.files[index].clone();
+                        self.compare_with_thumbnail(&target);
                     } else {
                         self.open_target(&path);
                     }
@@ -396,14 +409,24 @@ impl Viewer {
     }
 
     fn save_generated_image_to_folder(&mut self, src: &Path, ctx: &egui::Context) {
-        if !src.is_file() {
-            self.agent.status = "Generated image file no longer exists on disk.".into();
+        if !crate::agent_ui::cards::is_safe_generated_preview_file(src) {
+            self.agent.status =
+                "Refused to copy file outside FocusView's generated preview sandbox.".into();
             return;
         }
         let Some(dir) = self.browser.directory.clone() else {
             self.agent.status = "Open a folder first to save this image into it.".into();
             return;
         };
+        if let Ok(dmeta) = std::fs::symlink_metadata(&dir) {
+            if !dmeta.is_dir() || focusview_file_identity::is_reparse_or_link(&dir, &dmeta) {
+                self.agent.status = "Destination must be a real folder, not a link.".into();
+                return;
+            }
+        } else {
+            self.agent.status = "Destination folder is unavailable.".into();
+            return;
+        }
         if src
             .parent()
             .is_some_and(|parent| crate::live_folder::same_path(parent, &dir))
@@ -414,24 +437,61 @@ impl Viewer {
             ctx.request_repaint();
             return;
         }
-        let stem = src
+        let stem: String = src
             .file_stem()
             .map(|s| s.to_string_lossy().into_owned())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| "generated".into());
-        let ext = src
+            .unwrap_or_else(|| "generated".into())
+            .chars()
+            .filter(|c| {
+                !matches!(c, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*')
+                    && !c.is_control()
+            })
+            .take(120)
+            .collect();
+        let stem = stem.trim().trim_matches('.').trim();
+        let stem = if stem.is_empty() { "generated" } else { stem };
+        let ext: String = src
             .extension()
             .map(|e| e.to_string_lossy().into_owned())
-            .filter(|e| !e.is_empty())
-            .unwrap_or_else(|| "png".into());
-        let mut dst = dir.join(format!("{stem}.{ext}"));
+            .unwrap_or_else(|| "png".into())
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric())
+            .take(8)
+            .collect();
+        let ext = if ext.is_empty() { "png" } else { ext.as_str() };
+        let base_name = format!("{stem}.{ext}");
+        if crate::file_actions::validate_name(&base_name).is_err() {
+            self.agent.status = "Generated image filename is invalid on Windows.".into();
+            return;
+        }
+        let mut dst = dir.join(&base_name);
         let mut suffix = 2u32;
         while dst.exists() && suffix < 10_000 {
             dst = dir.join(format!("{stem}_{suffix}.{ext}"));
             suffix += 1;
         }
-        match std::fs::copy(src, &dst) {
-            Ok(_) => {
+        let copy_res: Result<(), String> = {
+            #[cfg(windows)]
+            {
+                let cancel = std::sync::atomic::AtomicBool::new(false);
+                crate::native_shell::copy_no_replace(src, &dst, &cancel)
+            }
+            #[cfg(not(windows))]
+            {
+                std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&dst)
+                    .and_then(|mut out| {
+                        let mut inp = std::fs::File::open(src)?;
+                        std::io::copy(&mut inp, &mut out)?;
+                        out.sync_all()
+                    })
+                    .map_err(|e| e.to_string())
+            }
+        };
+        match copy_res {
+            Ok(()) => {
                 let saved_name = dst
                     .file_name()
                     .unwrap_or_default()
@@ -478,16 +538,33 @@ impl Viewer {
             self.agent.status = "No matching files needed renaming.".into();
             return;
         }
-        // Map filenames back to exact existing paths in `self.nav.files`.
+        // Map filenames back to exact existing regular (non-reparse) files in `self.nav.files`.
         let mut moves: Vec<(PathBuf, PathBuf)> = Vec::with_capacity(plan.len());
         let mut source_keys = std::collections::BTreeSet::new();
         for (old_name, new_name) in &plan {
+            if crate::file_actions::validate_name(new_name).is_err() {
+                continue;
+            }
             let Some(src) = self.nav.files.iter().find(|p| {
                 p.file_name()
                     .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(old_name))
             }) else {
                 continue;
             };
+            let Ok(meta) = std::fs::symlink_metadata(src) else {
+                self.agent.status = format!(
+                    "Rename cancelled: '{}' is no longer accessible.",
+                    src.file_name().unwrap_or_default().to_string_lossy()
+                );
+                return;
+            };
+            if !meta.is_file() || focusview_file_identity::is_reparse_or_link(src, &meta) {
+                self.agent.status = format!(
+                    "Rename cancelled: '{}' is a link or reparse point.",
+                    src.file_name().unwrap_or_default().to_string_lossy()
+                );
+                return;
+            }
             let dst = dir.join(new_name);
             source_keys.insert(src.to_string_lossy().to_ascii_lowercase());
             moves.push((src.clone(), dst));
@@ -510,7 +587,7 @@ impl Viewer {
         match run_two_phase_rename(&dir, &moves) {
             Ok(undo_pairs) => {
                 let count = undo_pairs.len();
-                self.ai_workspace.last_rename_undo = Some(undo_pairs);
+                self.ai_workspace.last_rename_undo = Some((dir, undo_pairs));
                 self.ai_workspace.clear_folder_selection();
                 self.agent.applied_rename_cards.insert(card_index);
                 self.agent.has_rename_undo = true;
@@ -528,26 +605,67 @@ impl Viewer {
     }
 
     fn undo_agent_batch_rename(&mut self, ctx: &egui::Context) {
-        let Some(dir) = self.browser.directory.clone() else {
-            return;
-        };
-        let Some(undo_pairs) = self.ai_workspace.last_rename_undo.take() else {
+        let Some((undo_dir, undo_pairs)) = self.ai_workspace.last_rename_undo.take() else {
             self.agent.has_rename_undo = false;
             self.agent.status = "Nothing to undo.".into();
             return;
         };
-        match run_two_phase_rename(&dir, &undo_pairs) {
+        let mut source_keys = std::collections::BTreeSet::new();
+        for (src, _) in &undo_pairs {
+            let Ok(meta) = std::fs::symlink_metadata(src) else {
+                let name = src
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned();
+                self.ai_workspace.last_rename_undo = Some((undo_dir, undo_pairs));
+                self.agent.status = format!("Cannot undo: '{name}' was moved or deleted.");
+                return;
+            };
+            if !meta.is_file() || focusview_file_identity::is_reparse_or_link(src, &meta) {
+                let name = src
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned();
+                self.ai_workspace.last_rename_undo = Some((undo_dir, undo_pairs));
+                self.agent.status = format!("Cannot undo: '{name}' is a link or reparse point.");
+                return;
+            }
+            source_keys.insert(src.to_string_lossy().to_ascii_lowercase());
+        }
+        for (_, dst) in &undo_pairs {
+            let key = dst.to_string_lossy().to_ascii_lowercase();
+            if !source_keys.contains(&key) && dst.exists() {
+                let name = dst
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned();
+                self.ai_workspace.last_rename_undo = Some((undo_dir, undo_pairs));
+                self.agent.status = format!("Cannot undo: '{name}' already exists in folder.");
+                return;
+            }
+        }
+        match run_two_phase_rename(&undo_dir, &undo_pairs) {
             Ok(restored) => {
                 let count = restored.len();
                 self.agent.has_rename_undo = false;
                 self.agent.applied_rename_cards.clear();
                 self.agent.status = format!("Undid rename ({count} files restored).");
                 self.global_message = format!("Restored {count} original filenames.");
-                self.browse_action(BrowserAction::Refresh);
+                if self
+                    .browser
+                    .directory
+                    .as_ref()
+                    .is_some_and(|cur| crate::live_folder::same_path(cur, &undo_dir))
+                {
+                    self.browse_action(BrowserAction::Refresh);
+                }
                 ctx.request_repaint();
             }
             Err(err) => {
-                self.ai_workspace.last_rename_undo = Some(undo_pairs);
+                self.ai_workspace.last_rename_undo = Some((undo_dir, undo_pairs));
                 self.agent.status = format!("Could not undo rename: {err}");
                 self.browse_action(BrowserAction::Refresh);
             }
@@ -555,13 +673,31 @@ impl Viewer {
     }
 }
 
+fn rename_step(from: &Path, to: &Path) -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        crate::native_shell::rename_no_replace(from, to)
+    }
+    #[cfg(not(windows))]
+    {
+        if to.exists() {
+            return Err("Destination already exists".into());
+        }
+        std::fs::rename(from, to).map_err(|e| e.to_string())
+    }
+}
+
 /// Collision-safe two-phase rename in a single directory: moves every source to a unique
-/// temporary name first, then moves each temp file to its final destination. Rolls back
-/// automatically if any step fails. Returns reverse `(new, old)` pairs for 1-click Undo.
+/// temporary name first using non-replacing `MoveFileW`, then moves each temp file to its
+/// final destination. Rolls back automatically if any step fails.
 fn run_two_phase_rename(
     dir: &Path,
     moves: &[(PathBuf, PathBuf)],
 ) -> Result<Vec<(PathBuf, PathBuf)>, String> {
+    let dir_meta = std::fs::symlink_metadata(dir).map_err(|e| e.to_string())?;
+    if !dir_meta.is_dir() || focusview_file_identity::is_reparse_or_link(dir, &dir_meta) {
+        return Err("Folder must be a real directory, not a link.".into());
+    }
     let nonce = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_nanos());
@@ -569,9 +705,9 @@ fn run_two_phase_rename(
     // Phase 1: move each source to a unique temporary path in `dir`.
     for (idx, (src, dst)) in moves.iter().enumerate() {
         let tmp = dir.join(format!(".__fv_rename_{nonce}_{idx}.tmp"));
-        if let Err(err) = std::fs::rename(src, &tmp) {
+        if let Err(err) = rename_step(src, &tmp) {
             for (orig, tmp_done, _) in staged.iter().rev() {
-                let _ = std::fs::rename(tmp_done, orig);
+                let _ = rename_step(tmp_done, orig);
             }
             return Err(format!(
                 "Could not stage '{}': {err}",
@@ -583,13 +719,13 @@ fn run_two_phase_rename(
     // Phase 2: move each temp path to its final target name.
     let mut completed: Vec<(PathBuf, PathBuf)> = Vec::with_capacity(staged.len());
     for (idx, (orig, tmp, dst)) in staged.iter().enumerate() {
-        if let Err(err) = std::fs::rename(tmp, dst) {
+        if let Err(err) = rename_step(tmp, dst) {
             // Roll back already-completed and remaining staged files cleanly.
             for (new_done, orig_done) in completed.iter().rev() {
-                let _ = std::fs::rename(new_done, orig_done);
+                let _ = rename_step(new_done, orig_done);
             }
             for (orig_rem, tmp_rem, _) in staged[idx..].iter().rev() {
-                let _ = std::fs::rename(tmp_rem, orig_rem);
+                let _ = rename_step(tmp_rem, orig_rem);
             }
             return Err(format!(
                 "Could not rename to '{}': {err}",

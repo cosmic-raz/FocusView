@@ -28,10 +28,46 @@ pub fn register(plan: &Plan) -> Result<()> {
     plan.register(&mut Registry::current_user())
 }
 pub fn unregister(plan: &Plan) -> Result<bool> {
-    plan.unregister(&mut Registry::current_user())
+    let removed = plan.unregister(&mut Registry::current_user())?;
+    cleanup_legacy_focusview_rust_registration(plan.executable());
+    Ok(removed)
+}
+fn cleanup_legacy_focusview_rust_registration(executable: &Path) {
+    let Some(cap_key) = open(
+        HKEY_CURRENT_USER,
+        r"Software\FocusViewRust\Capabilities",
+        KEY_READ,
+    )
+    .ok()
+    .flatten() else {
+        return;
+    };
+    let exe_str = executable.to_string_lossy();
+    let owned = matches!(
+        query(&cap_key, "ApplicationPath"),
+        Ok(Some(Value::Text(v))) if v.eq_ignore_ascii_case(&exe_str)
+    );
+    drop(cap_key);
+    if !owned {
+        return;
+    }
+    if let Ok(Some(reg_key)) = open(HKEY_CURRENT_USER, REGISTERED, KEY_WRITE) {
+        unsafe {
+            let _ = RegDeleteValueW(reg_key.0, wide("FocusView Rust").as_ptr());
+        }
+    }
+    for tree in [
+        r"Software\FocusViewRust",
+        r"Software\Classes\FocusViewRust.Media.1",
+        r"Software\Classes\Applications\focusview-rust.exe",
+    ] {
+        unsafe {
+            let _ = RegDeleteTreeW(HKEY_CURRENT_USER, wide(tree).as_ptr());
+        }
+    }
 }
 pub fn open_default_apps() -> Result<()> {
-    let uri = wide("ms-settings:defaultapps?registeredAppUser=FocusView%20Rust");
+    let uri = wide("ms-settings:defaultapps?registeredAppUser=FocusView");
     let result = unsafe {
         windows_sys::Win32::UI::Shell::ShellExecuteW(
             ptr::null_mut(),
@@ -126,7 +162,7 @@ impl Registry {
         {
             return Err(Error::InvalidPath);
         }
-        let path = format!(r"Software\FocusViewRust\Tests\{name}");
+        let path = format!(r"Software\FocusView\Tests\{name}");
         // Avoid adopting or deleting an existing test key on a nonce collision.
         if open(HKEY_CURRENT_USER, &path, KEY_READ)?.is_some() {
             return Err(Error::Conflict);

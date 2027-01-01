@@ -652,7 +652,10 @@ impl LibraryPanel {
             .changed()
         {
             if self.watch_enabled {
-                match focusview_library_watch::Monitor::start() {
+                let wake_ctx = ui.ctx().clone();
+                match focusview_library_watch::Monitor::start_with_wake(move || {
+                    wake_ctx.request_repaint();
+                }) {
                     Ok(watch) => self.watch = Some(watch),
                     Err(error) => {
                         self.watch_enabled = false;

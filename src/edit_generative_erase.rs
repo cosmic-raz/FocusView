@@ -261,7 +261,12 @@ impl EditorScreen {
             return;
         }
         match result.and_then(|image| {
-            self.accept_generated_pixels(previous, image.size, image.rgba, "Generative erase")
+            let mut next_base = previous;
+            if !next_base.strokes.is_empty() && !self.erase_tool.strokes.is_empty() {
+                next_base.strokes =
+                    filter_markup_outside_erase_mask(&next_base.strokes, &self.erase_tool.strokes);
+            }
+            self.accept_generated_pixels(next_base, image.size, image.rgba, "Generative erase")
         }) {
             Ok(()) => {
                 self.erase_tool.status =
@@ -445,4 +450,70 @@ fn full_button(ui: &mut Ui, width: f32, label: &str, enabled: bool) -> bool {
         focus_visible(ui.add_sized(vec2(width, 28.), egui::Button::new(label))).clicked()
     })
     .inner
+}
+
+fn filter_markup_outside_erase_mask(
+    strokes: &[Markup],
+    mask_strokes: &[MaskStroke],
+) -> Vec<Markup> {
+    strokes
+        .iter()
+        .filter(|markup| {
+            let markup_half = markup.width_percent / 200.0;
+            for mseg in markup.points.windows(2) {
+                let mid = [
+                    (mseg[0][0] + mseg[1][0]) * 0.5,
+                    (mseg[0][1] + mseg[1][1]) * 0.5,
+                ];
+                if !markup.visible_at(mseg[0])
+                    && !markup.visible_at(mseg[1])
+                    && !markup.visible_at(mid)
+                {
+                    continue;
+                }
+                for erase in mask_strokes {
+                    let threshold = erase.radius + markup_half;
+                    if erase.points.len() == 1 {
+                        let p = [erase.points[0].x, erase.points[0].y];
+                        if focusview_edit::edit_pixels::point_segment_distance(p, mseg[0], mseg[1])
+                            <= threshold
+                        {
+                            return false;
+                        }
+                    } else {
+                        for eseg in erase.points.windows(2) {
+                            let c = [eseg[0].x, eseg[0].y];
+                            let d = [eseg[1].x, eseg[1].y];
+                            if segments_within_radius(mseg[0], mseg[1], c, d, threshold) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+            true
+        })
+        .cloned()
+        .collect()
+}
+
+fn segments_within_radius(a: [f32; 2], b: [f32; 2], c: [f32; 2], d: [f32; 2], radius: f32) -> bool {
+    if (0..2).any(|axis| {
+        a[axis].min(b[axis]) > c[axis].max(d[axis]) + radius
+            || c[axis].min(d[axis]) > a[axis].max(b[axis]) + radius
+    }) {
+        return false;
+    }
+    let cross = |p: [f32; 2], q: [f32; 2], r: [f32; 2]| {
+        (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    };
+    if cross(a, b, c) * cross(a, b, d) <= 0.0 && cross(c, d, a) * cross(c, d, b) <= 0.0 {
+        return true;
+    }
+    use focusview_edit::edit_pixels::point_segment_distance;
+    point_segment_distance(a, c, d)
+        .min(point_segment_distance(b, c, d))
+        .min(point_segment_distance(c, a, b))
+        .min(point_segment_distance(d, a, b))
+        <= radius
 }

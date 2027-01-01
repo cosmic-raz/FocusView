@@ -115,20 +115,54 @@ fn valid_id(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
+fn ensure_safe_history_dir(dir: &Path) -> std::io::Result<()> {
+    let meta = fs::symlink_metadata(dir)?;
+    if !meta.is_dir() || focusview_file_identity::is_reparse_or_link(dir, &meta) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "history directory must not be a symlink or reparse point",
+        ));
+    }
+    Ok(())
+}
+
 pub fn save(dir: &Path, session: &SavedSession) -> std::io::Result<()> {
     if !valid_id(&session.id) || session.entries.is_empty() {
         return Ok(());
     }
     fs::create_dir_all(dir)?;
+    ensure_safe_history_dir(dir)?;
     let target = dir.join(format!("{}.json", session.id));
-    let temp = dir.join(format!("{}.tmp", session.id));
+    if let Ok(meta) = fs::symlink_metadata(&target)
+        && focusview_file_identity::is_reparse_or_link(&target, &meta)
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "history target is a symlink or reparse point",
+        ));
+    }
+    let temp = dir.join(format!("{}.{}.tmp", session.id, std::process::id()));
+    if let Ok(meta) = fs::symlink_metadata(&temp) {
+        if focusview_file_identity::is_reparse_or_link(&temp, &meta) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "history temp path is a symlink or reparse point",
+            ));
+        }
+        let _ = fs::remove_file(&temp);
+    }
     let bytes = serde_json::to_vec_pretty(session).map_err(std::io::Error::other)?;
     if bytes.len() as u64 > MAX_SESSION_BYTES {
         return Ok(());
     }
-    fs::write(&temp, bytes)?;
-    if target.exists() {
-        let _ = fs::remove_file(&target);
+    {
+        use std::io::Write;
+        let mut f = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)?;
+        f.write_all(&bytes)?;
+        f.sync_all()?;
     }
     fs::rename(&temp, &target)?;
     prune_old_sessions(dir);
@@ -136,6 +170,9 @@ pub fn save(dir: &Path, session: &SavedSession) -> std::io::Result<()> {
 }
 
 pub fn list(dir: &Path) -> Vec<SessionSummary> {
+    if ensure_safe_history_dir(dir).is_err() {
+        return Vec::new();
+    }
     let Ok(read_dir) = fs::read_dir(dir) else {
         return Vec::new();
     };
@@ -145,10 +182,13 @@ pub fn list(dir: &Path) -> Vec<SessionSummary> {
         if path.extension().and_then(|e| e.to_str()) != Some("json") {
             continue;
         }
-        let Ok(meta) = entry.metadata() else {
+        let Ok(meta) = fs::symlink_metadata(&path) else {
             continue;
         };
-        if !meta.is_file() || meta.len() > MAX_SESSION_BYTES {
+        if !meta.is_file()
+            || focusview_file_identity::is_reparse_or_link(&path, &meta)
+            || meta.len() > MAX_SESSION_BYTES
+        {
             continue;
         }
         let Ok(bytes) = fs::read(&path) else {
@@ -175,12 +215,15 @@ pub fn list(dir: &Path) -> Vec<SessionSummary> {
 }
 
 pub fn load(dir: &Path, id: &str) -> Option<SavedSession> {
-    if !valid_id(id) {
+    if !valid_id(id) || ensure_safe_history_dir(dir).is_err() {
         return None;
     }
     let path = dir.join(format!("{id}.json"));
-    let meta = fs::metadata(&path).ok()?;
-    if !meta.is_file() || meta.len() > MAX_SESSION_BYTES {
+    let meta = fs::symlink_metadata(&path).ok()?;
+    if !meta.is_file()
+        || focusview_file_identity::is_reparse_or_link(&path, &meta)
+        || meta.len() > MAX_SESSION_BYTES
+    {
         return None;
     }
     let bytes = fs::read(&path).ok()?;
@@ -188,18 +231,58 @@ pub fn load(dir: &Path, id: &str) -> Option<SavedSession> {
 }
 
 pub fn delete(dir: &Path, id: &str) {
-    if valid_id(id) {
-        let _ = fs::remove_file(dir.join(format!("{id}.json")));
+    if valid_id(id) && ensure_safe_history_dir(dir).is_ok() {
+        let path = dir.join(format!("{id}.json"));
+        if let Ok(meta) = fs::symlink_metadata(&path)
+            && meta.is_file()
+            && !focusview_file_identity::is_reparse_or_link(&path, &meta)
+        {
+            let _ = fs::remove_file(path);
+        }
     }
 }
 
 fn prune_old_sessions(dir: &Path) {
-    let summaries = list(dir);
-    if summaries.len() <= MAX_SESSIONS {
+    if ensure_safe_history_dir(dir).is_err() {
         return;
     }
-    for old in &summaries[MAX_SESSIONS..] {
-        delete(dir, &old.id);
+    let Ok(read_dir) = fs::read_dir(dir) else {
+        return;
+    };
+    let mut all: Vec<(u64, String)> = Vec::new();
+    for entry in read_dir.flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if !meta.is_file()
+            || focusview_file_identity::is_reparse_or_link(&path, &meta)
+            || meta.len() > MAX_SESSION_BYTES
+        {
+            continue;
+        }
+        let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if !valid_id(stem) {
+            continue;
+        }
+        let stamp = meta
+            .modified()
+            .ok()
+            .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+            .map_or(0, |d| d.as_secs());
+        all.push((stamp, stem.to_owned()));
+    }
+    if all.len() <= MAX_SESSIONS {
+        return;
+    }
+    all.sort_by(|a, b| b.0.cmp(&a.0));
+    for (_, old_id) in &all[MAX_SESSIONS..] {
+        delete(dir, old_id);
     }
 }
 
@@ -223,10 +306,7 @@ mod tests {
 
     #[test]
     fn saves_lists_loads_and_deletes_sessions_cleanly() {
-        let dir = std::env::temp_dir().join(format!(
-            "focusview-history-test-{}",
-            new_session_id()
-        ));
+        let dir = std::env::temp_dir().join(format!("focusview-history-test-{}", new_session_id()));
         let session = SavedSession {
             id: "chat-test-1".into(),
             title: "Stock QC review".into(),
@@ -242,12 +322,14 @@ mod tests {
                     content: "Review for Adobe Stock".into(),
                     model: None,
                     attachments: vec!["batch_32.png".into()],
+                    attachment_paths: vec![],
                 },
                 ChatEntry {
                     role: "ASSISTANT".into(),
                     content: "Strong side lighting.".into(),
                     model: Some("gemini-4-neon-high".into()),
                     attachments: vec![],
+                    attachment_paths: vec![],
                 },
             ],
         };

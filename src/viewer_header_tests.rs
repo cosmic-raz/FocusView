@@ -176,3 +176,60 @@ fn passive_filename_and_image_stage_do_not_cover_window_drag_and_resize_targets(
         assert_eq!(viewer.nav.selected, selection);
     }
 }
+
+#[test]
+fn fullscreen_image_hides_top_title_bar_and_expands_stage_edge_to_edge() {
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let cc = eframe::CreationContext::_new_kittest(ctx.clone());
+    let mut viewer = Viewer::new(&cc, None, crate::performance::Trace::default());
+    viewer
+        .nav
+        .replace_folder(vec![PathBuf::from("delivery_0022.jpg")], Some(0));
+
+    let screen = Rect::from_min_size(Pos2::ZERO, vec2(1920., 1080.));
+    let mut frame = eframe::Frame::_new_kittest();
+
+    // Windowed: 40 pt custom title bar is shown at top.
+    let mut windowed_out = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(screen),
+            ..Default::default()
+        },
+        |ui| eframe::App::ui(&mut viewer, ui, &mut frame),
+    );
+    windowed_out.textures_delta.clear();
+    let windowed_stage = viewer.last_stage.expect("windowed stage");
+    assert!(
+        (windowed_stage.top() - 40.).abs() < 0.1,
+        "windowed image stage should start below 40 pt title bar, got {windowed_stage:?}"
+    );
+
+    // Fullscreen: title bar and window caption controls are hidden; image stage fills 100% edge-to-edge.
+    viewer.fullscreen = true;
+    let mut fullscreen_out = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(screen),
+            ..Default::default()
+        },
+        |ui| eframe::App::ui(&mut viewer, ui, &mut frame),
+    );
+    fullscreen_out.textures_delta.clear();
+    assert_eq!(
+        viewer.last_stage,
+        Some(screen),
+        "fullscreen image stage must fill 100% edge-to-edge of screen_rect"
+    );
+    let nodes = &fullscreen_out
+        .platform_output
+        .accesskit_update
+        .as_ref()
+        .unwrap()
+        .nodes;
+    for caption_btn in ["Minimize", "Maximize", "Restore"] {
+        assert!(
+            !nodes.iter().any(|(_, n)| n.label() == Some(caption_btn)),
+            "fullscreen must omit window caption button {caption_btn}"
+        );
+    }
+}

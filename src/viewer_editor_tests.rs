@@ -625,6 +625,64 @@ fn m9_accepted_audio_navigation_exits_photo_editor_instead_of_reopening_it() {
 }
 
 #[test]
+fn accepted_video_or_animated_navigation_exits_editor_and_saved_copy_clears_stale_orientation() {
+    for non_native in ["owned-clip.mp4", "owned-motion.gif"] {
+        let ctx = egui::Context::default();
+        let cc = eframe::CreationContext::_new_kittest(ctx.clone());
+        let mut viewer = Viewer::new(&cc, None, crate::performance::Trace::default());
+        let worker = crate::edit_worker::EditWorker::controlled(ctx.clone(), |_, _| {
+            Err("No non-native editor decode expected".into())
+        });
+        let editor = crate::edit_ui::EditorScreen::with_controlled_worker(&ctx, worker, true);
+        let original = editor.source_path.clone();
+        let next = original.with_file_name(non_native);
+        viewer.nav.files = vec![original, next.clone()];
+        viewer.nav.selected[0] = Some(0);
+        viewer.editor = Some(editor);
+        viewer.apply_editor_event(
+            &ctx,
+            Some(crate::edit_ui::EditorEvent::Navigate(next.clone())),
+        );
+        assert!(
+            viewer.editor.is_none(),
+            "Navigating onto {non_native} must exit EditorScreen cleanly"
+        );
+        assert_eq!(viewer.nav.selected_path(Pane::Primary), Some(&next));
+    }
+
+    let ctx = egui::Context::default();
+    let cc = eframe::CreationContext::_new_kittest(ctx.clone());
+    let mut viewer = Viewer::new(&cc, None, crate::performance::Trace::default());
+    let worker = crate::edit_worker::EditWorker::controlled(ctx.clone(), |_, _| {
+        Err("No save decode expected".into())
+    });
+    let editor = crate::edit_ui::EditorScreen::with_controlled_worker(&ctx, worker, false);
+    let exported = std::env::temp_dir().join("reused-export.jpg");
+    viewer
+        .orientation
+        .confirmed
+        .set(&exported, focusview_edit::Orientation::from_parts(1, false))
+        .unwrap();
+    assert_ne!(
+        viewer.orientation.confirmed.get(&exported),
+        Default::default()
+    );
+    viewer.editor = Some(editor);
+    viewer.apply_editor_event(
+        &ctx,
+        Some(crate::edit_ui::EditorEvent::Saved {
+            path: exported.clone(),
+            overwrite: false,
+        }),
+    );
+    assert_eq!(
+        viewer.orientation.confirmed.get(&exported),
+        Default::default(),
+        "Saved copy must clear stale viewer_transforms entry at exported path"
+    );
+}
+
+#[test]
 fn editor_filmstrip_and_open_intents_retain_dirty_draft_before_navigation() {
     for folder_open in [false, true] {
         let ctx = egui::Context::default();

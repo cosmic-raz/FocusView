@@ -375,7 +375,10 @@ pub fn build(request: &Request, streaming: bool) -> Result<WireRequest> {
         Provider::Claude => "https://api.anthropic.com/v1/messages".into(),
         Provider::OpenRouter => "https://openrouter.ai/api/v1/chat/completions".into(),
         Provider::MiniMax => "https://api.minimax.io/v1/chat/completions".into(),
-        Provider::Ollama => format!("{}/chat/completions", local_base_url(request.base_url.as_deref())?),
+        Provider::Ollama => format!(
+            "{}/chat/completions",
+            local_base_url(request.base_url.as_deref())?
+        ),
         Provider::CodexCli | Provider::AntigravityCli => return Err(Error::Unsupported),
     };
     let body = serde_json::to_vec(&body).map_err(|_| Error::InvalidRequest)?;

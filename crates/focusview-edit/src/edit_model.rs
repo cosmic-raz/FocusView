@@ -5,11 +5,11 @@ use image::RgbaImage;
 use serde::{Deserialize, Serialize};
 use std::{collections::VecDeque, fmt, sync::Arc};
 
-pub const MAX_EDIT_BYTES: u64 = 128 * 1024 * 1024;
-pub const MAX_EDIT_EDGE: u32 = 8192;
+pub const MAX_EDIT_BYTES: u64 = 400_000_000;
+pub const MAX_EDIT_EDGE: u32 = 16_384;
 pub const MAX_OPERATIONS: usize = 64;
 pub const MAX_HISTORY: usize = 64;
-const MAX_HISTORY_REPLACEMENT_BYTES: usize = 256 * 1024 * 1024;
+const MAX_HISTORY_REPLACEMENT_BYTES: usize = 512 * 1024 * 1024;
 pub const MAX_STROKES: usize = 128;
 pub const MAX_POINTS: usize = 16384;
 
@@ -264,7 +264,7 @@ pub fn check_size(size: [u32; 2]) -> Result<(), String> {
         || size[1] > MAX_EDIT_EDGE
         || u64::from(size[0]) * u64::from(size[1]) * 4 > MAX_EDIT_BYTES
     {
-        return Err("Editor output exceeds 8192 pixels per side or 128 MiB RGBA8. No downscaled copy is silently exported.".into());
+        return Err("Editor output exceeds 16384 pixels per side or 100 MP (400 MB) RGBA8. No downscaled copy is silently exported.".into());
     }
     Ok(())
 }
@@ -536,6 +536,9 @@ impl Recipe {
             .as_ref()
             .map_or(0, |image| Arc::as_ptr(&image.0) as usize)
     }
+    pub fn replacement_arc(&self) -> Option<Arc<RgbaImage>> {
+        self.replacement.as_ref().map(|image| image.0.clone())
+    }
     pub fn from_replacement(size: [u32; 2], rgba: Vec<u8>) -> Result<Self, String> {
         check_size(size)?;
         let expected = size[0] as usize * size[1] as usize * 4;
@@ -659,22 +662,42 @@ impl History {
         true
     }
     fn trim_replacement_history(&mut self) {
+        if self.undo.len() <= 1 {
+            return;
+        }
         let mut distinct = Vec::new();
-        let mut bytes = 0;
-        let mut fits = |recipe: &Recipe| {
-            if let Some(image) = &recipe.replacement {
+        if let Some(image) = &self.current.replacement {
+            distinct.push(Arc::as_ptr(&image.0));
+        }
+        if let Some(image) = &self.saved.replacement {
+            let ptr = Arc::as_ptr(&image.0);
+            if !distinct.contains(&ptr) {
+                distinct.push(ptr);
+            }
+        }
+        let mut bytes = 0usize;
+        let mut keep_from = self.undo.len() - 1;
+        for (rev_idx, step) in self.undo.iter().enumerate().rev() {
+            if let Some(image) = &step.recipe.replacement {
                 let identity = Arc::as_ptr(&image.0);
                 if !distinct.contains(&identity) {
-                    bytes += image.0.as_raw().len();
+                    let added = image.0.as_raw().len();
+                    // Always retain at least the most recent undo step (`rev_idx == self.undo.len() - 1`)
+                    // so 1-step Undo is guaranteed even after a 100 MP AI upscale or erase.
+                    if rev_idx < self.undo.len() - 1
+                        && bytes.saturating_add(added) > MAX_HISTORY_REPLACEMENT_BYTES
+                    {
+                        keep_from = rev_idx + 1;
+                        break;
+                    }
+                    bytes = bytes.saturating_add(added);
                     distinct.push(identity);
                 }
             }
-            bytes <= MAX_HISTORY_REPLACEMENT_BYTES
-        };
-        fits(&self.current);
-        fits(&self.saved);
-        if let Some(index) = self.undo.iter().rev().position(|step| !fits(&step.recipe)) {
-            self.undo.drain(..self.undo.len() - index);
+            keep_from = rev_idx;
+        }
+        if keep_from > 0 {
+            self.undo.drain(..keep_from);
         }
     }
     pub fn undo(&mut self) -> bool {
@@ -892,8 +915,10 @@ mod tests {
         assert_eq!(legacy_decoded.filter_strength, 100.0);
         assert_eq!(legacy_decoded.fade, 0.0);
         assert_eq!(legacy_decoded.grain, 0.0);
-        assert!(check_size([8193, 1]).is_err());
-        assert!(check_size([8192, 8192]).is_err());
+        assert!(check_size([8192, 8192]).is_ok());
+        assert!(check_size([10_000, 10_000]).is_ok());
+        assert!(check_size([16_385, 1]).is_err());
+        assert!(check_size([16_384, 16_384]).is_err());
         let mut r = Recipe::default();
         for _ in 0..MAX_OPERATIONS {
             r.apply_geometry(Geometry::FlipHorizontal, [2, 2]).unwrap();
